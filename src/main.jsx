@@ -807,7 +807,7 @@ createRoot(document.getElementById("root")).render(
             />
 
             {/* Pages admin sans Header et Footer */}
-            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/connexionDossoSouleymane/createurmamansalipapadaoudadosso" element={<AdminLogin />} />
 
             <Route path="/admin" element={<AdminLayout />}>
               <Route path="dashboard" element={<AdminDashboard />} />
