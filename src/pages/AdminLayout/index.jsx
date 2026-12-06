@@ -225,7 +225,7 @@ function AdminLayout() {
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
-    navigate("/admin");
+    navigate("/admin/connexionDossoSouleymane/createurmamansalipapadaoudadosso");
   };
 
   return (
