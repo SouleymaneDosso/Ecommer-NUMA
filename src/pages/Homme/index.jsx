@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo, useContext } from "react";
 import styled, { keyframes } from "styled-components";
 import {
@@ -67,7 +66,9 @@ const PageWrapper = styled.main`
       : "linear-gradient(180deg,#fff,#fafafa 45%,#fff)"};
 
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-  transition: background .3s ease, color .3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
   overflow-x: hidden;
 `;
 
@@ -86,19 +87,18 @@ const Hero = styled.section`
       : "radial-gradient(circle at 80% 20%,#eee,#fafafa 45%,#fff)"};
 
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
 
-  @media(max-width:768px) {
+  @media (max-width: 768px) {
     min-height: 280px;
     padding: 50px 20px 35px;
   }
 `;
 
 const HeroInner = styled.div`
-  width: min(1300px,100%);
+  width: min(1300px, 100%);
   margin: auto;
-  animation: ${fadeUp} .8s ease;
+  animation: ${fadeUp} 0.8s ease;
 `;
 
 const Eyebrow = styled.div`
@@ -106,10 +106,10 @@ const Eyebrow = styled.div`
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  font-size: .72rem;
+  font-size: 0.72rem;
   letter-spacing: 3px;
   text-transform: uppercase;
-  opacity: .65;
+  opacity: 0.65;
 
   &::before {
     content: "";
@@ -121,33 +121,22 @@ const Eyebrow = styled.div`
 
 const HeroTitle = styled.h1`
   margin: 0;
-  font-size: clamp(3.5rem,9vw,8rem);
-  line-height: .88;
-  letter-spacing: -.07em;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  line-height: 0.88;
+  letter-spacing: -0.07em;
   font-weight: 700;
   text-transform: uppercase;
 `;
-
-const HeroBottom = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
-  margin-top: 35px;
-`;
-
-
-
 
 /* =========================================================
    CONTENT
 ========================================================= */
 
 const Content = styled.div`
-  width: min(1300px,88%);
+  width: min(1300px, 88%);
   margin: 0 auto;
 
-  @media(max-width:768px) {
+  @media (max-width: 768px) {
     width: calc(100% - 32px);
   }
 `;
@@ -175,10 +164,9 @@ const Toolbar = styled.section`
   backdrop-filter: blur(18px);
 
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
 
-  @media(max-width:650px) {
+  @media (max-width: 650px) {
     gap: 12px;
   }
 `;
@@ -189,13 +177,13 @@ const ToolbarInfo = styled.div`
   gap: 5px;
 
   strong {
-    font-size: .82rem;
+    font-size: 0.82rem;
     font-weight: 600;
   }
 
   span {
-    font-size: .68rem;
-    opacity: .5;
+    font-size: 0.68rem;
+    opacity: 0.5;
   }
 `;
 
@@ -209,21 +197,20 @@ const FilterTrigger = styled.button`
   padding: 13px 17px;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.13)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.13)")};
 
   background: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
   color: inherit;
 
   cursor: pointer;
-  transition: .25s ease;
+  transition: 0.25s ease;
 
   &:hover {
     border-color: currentColor;
     transform: translateY(-2px);
   }
 
-  @media(max-width:650px) {
+  @media (max-width: 650px) {
     min-width: 145px;
     padding: 12px;
     gap: 12px;
@@ -235,7 +222,7 @@ const TriggerLeft = styled.div`
   align-items: center;
   gap: 10px;
 
-  font-size: .75rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -243,7 +230,7 @@ const TriggerLeft = styled.div`
 
 const TriggerArrow = styled(FiChevronDown)`
   font-size: 17px;
-  transition: transform .3s ease;
+  transition: transform 0.3s ease;
   transform: rotate(${({ $open }) => ($open ? "180deg" : "0deg")});
 `;
 
@@ -256,10 +243,10 @@ const FilterBackdrop = styled.div`
   inset: 0;
   z-index: 2000;
 
-  background: rgba(0,0,0,.62);
+  background: rgba(0, 0, 0, 0.62);
   backdrop-filter: blur(5px);
 
-  animation: ${backdropIn} .25s ease;
+  animation: ${backdropIn} 0.25s ease;
 `;
 
 const FilterPanel = styled.div`
@@ -276,14 +263,14 @@ const FilterPanel = styled.div`
   background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
 
-  box-shadow: 0 20px 80px rgba(0,0,0,.3);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.3);
   border-radius: 8px;
   overflow: hidden;
 
-  animation: ${drawerIn} .35s cubic-bezier(.2,.8,.2,1);
+  animation: ${drawerIn} 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  @media(max-width:480px) {
-    top: 12px;
+  @media (max-width: 480px) {
+    top: 50px;
     right: 10px;
     width: calc(100% - 20px);
     height: calc(100dvh - 24px);
@@ -298,8 +285,7 @@ const PanelHeader = styled.div`
   padding: 27px 28px;
 
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)")};
 `;
 
 const PanelHeading = styled.div`
@@ -308,16 +294,16 @@ const PanelHeading = styled.div`
   gap: 6px;
 
   span {
-    font-size: .65rem;
+    font-size: 0.65rem;
     letter-spacing: 2px;
-    opacity: .5;
+    opacity: 0.5;
     text-transform: uppercase;
   }
 
   strong {
     font-size: 1.35rem;
     font-weight: 600;
-    letter-spacing: -.5px;
+    letter-spacing: -0.5px;
   }
 `;
 
@@ -330,17 +316,15 @@ const CloseButton = styled.button`
   justify-content: center;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.1)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.1)")};
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#202020" : "#f6f6f6"};
+  background: ${({ $isdark }) => ($isdark ? "#202020" : "#f6f6f6")};
 
   color: inherit;
   cursor: pointer;
   font-size: 18px;
 
-  transition: .25s ease;
+  transition: 0.25s ease;
 
   &:hover {
     transform: rotate(90deg);
@@ -358,11 +342,10 @@ const PanelBody = styled.div`
   }
 
   &::-webkit-scrollbar-thumb {
-    background: ${({ $isdark }) =>
-      $isdark ? "#444" : "#ddd"};
+    background: ${({ $isdark }) => ($isdark ? "#444" : "#ddd")};
   }
 
-  @media(max-width:480px) {
+  @media (max-width: 480px) {
     padding: 22px 20px;
   }
 `;
@@ -374,13 +357,13 @@ const SectionLabel = styled.div`
 
   margin-bottom: 17px;
 
-  font-size: .7rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 
   span:last-child {
-    opacity: .45;
+    opacity: 0.45;
     font-weight: 400;
   }
 `;
@@ -396,7 +379,7 @@ const SearchIcon = styled(FiSearch)`
   top: 50%;
   transform: translateY(-50%);
   font-size: 17px;
-  opacity: .45;
+  opacity: 0.45;
 `;
 
 const SearchInput = styled.input`
@@ -406,24 +389,22 @@ const SearchInput = styled.input`
   padding: 15px 42px 15px 45px;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.1)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.1)")};
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#1d1d1d" : "#f8f8f8"};
+  background: ${({ $isdark }) => ($isdark ? "#1d1d1d" : "#f8f8f8")};
 
   color: inherit;
   outline: none;
-  font-size: .85rem;
+  font-size: 16px;
 
-  transition: .25s ease;
+  transition: 0.25s ease;
 
   &:focus {
     border-color: currentColor;
   }
 
   &::placeholder {
-    opacity: .4;
+    opacity: 0.4;
   }
 `;
 
@@ -443,8 +424,7 @@ const ClearSearch = styled.button`
   align-items: center;
   justify-content: center;
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#333" : "#e9e9e9"};
+  background: ${({ $isdark }) => ($isdark ? "#333" : "#e9e9e9")};
 
   color: inherit;
   cursor: pointer;
@@ -476,32 +456,24 @@ const CategoryItem = styled.button`
           : "rgba(0,0,0,.07)"};
 
   background: ${({ $active, $isdark }) =>
-    $active
-      ? $isdark
-        ? "#fff"
-        : "#111"
-      : "transparent"};
+    $active ? ($isdark ? "#fff" : "#111") : "transparent"};
 
   color: ${({ $active, $isdark }) =>
-    $active
-      ? $isdark
-        ? "#111"
-        : "#fff"
-      : "inherit"};
+    $active ? ($isdark ? "#111" : "#fff") : "inherit"};
 
   text-align: left;
   cursor: pointer;
 
-  transition: .22s ease;
+  transition: 0.22s ease;
 
   span {
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: ${({ $active }) => ($active ? "700" : "500")};
   }
 
   small {
-    font-size: .7rem;
-    opacity: .6;
+    font-size: 0.7rem;
+    opacity: 0.6;
   }
 
   &:hover {
@@ -535,20 +507,16 @@ const SortOption = styled.button`
           : "rgba(0,0,0,.08)"};
 
   background: ${({ $active, $isdark }) =>
-    $active
-      ? $isdark
-        ? "rgba(255,255,255,.07)"
-        : "#f6f6f6"
-      : "transparent"};
+    $active ? ($isdark ? "rgba(255,255,255,.07)" : "#f6f6f6") : "transparent"};
 
   color: inherit;
   cursor: pointer;
   text-align: left;
 
-  transition: .2s ease;
+  transition: 0.2s ease;
 
   span {
-    font-size: .8rem;
+    font-size: 0.8rem;
   }
 
   &:hover {
@@ -567,21 +535,11 @@ const CheckCircle = styled.div`
   border-radius: 50%;
 
   background: ${({ $active, $isdark }) =>
-    $active
-      ? $isdark
-        ? "#fff"
-        : "#111"
-      : "transparent"};
+    $active ? ($isdark ? "#fff" : "#111") : "transparent"};
 
   border: 1px solid
     ${({ $active, $isdark }) =>
-      $active
-        ? $isdark
-          ? "#fff"
-          : "#111"
-        : $isdark
-          ? "#555"
-          : "#ccc"};
+      $active ? ($isdark ? "#fff" : "#111") : $isdark ? "#555" : "#ccc"};
 
   color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
   font-size: 11px;
@@ -595,13 +553,11 @@ const PanelFooter = styled.div`
   padding: 20px 28px;
 
   border-top: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)")};
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#141414" : "#fff"};
+  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
 
-  @media(max-width:480px) {
+  @media (max-width: 480px) {
     padding: 17px 20px;
   }
 `;
@@ -610,19 +566,18 @@ const ResetButton = styled.button`
   padding: 15px 10px;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.2)" : "#ddd"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.2)" : "#ddd")};
 
   background: transparent;
   color: inherit;
 
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: .7px;
+  letter-spacing: 0.7px;
   text-transform: uppercase;
 
   cursor: pointer;
-  transition: .25s ease;
+  transition: 0.25s ease;
 
   &:hover {
     border-color: currentColor;
@@ -637,25 +592,22 @@ const ApplyButton = styled.button`
   align-items: center;
   gap: 10px;
 
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
 
-  color: ${({ $isdark }) =>
-    $isdark ? "#111" : "#fff"};
+  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
 
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: .7px;
+  letter-spacing: 0.7px;
   text-transform: uppercase;
 
   cursor: pointer;
-  transition: .25s ease;
+  transition: 0.25s ease;
 
   &:hover {
-    opacity: .8;
+    opacity: 0.8;
     transform: translateY(-2px);
   }
 `;
@@ -680,14 +632,12 @@ const ActiveTag = styled.button`
   padding: 8px 11px;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.17)" : "#e4e4e4"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.17)" : "#e4e4e4")};
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#191919" : "#fff"};
+  background: ${({ $isdark }) => ($isdark ? "#191919" : "#fff")};
 
   color: inherit;
-  font-size: .68rem;
+  font-size: 0.68rem;
   cursor: pointer;
 `;
 
@@ -697,22 +647,22 @@ const ActiveTag = styled.button`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: 18px;
   row-gap: 55px;
-  animation: ${fadeIn} .6s ease;
+  animation: ${fadeIn} 0.6s ease;
 
-  @media(max-width:1100px) {
-    grid-template-columns: repeat(3,minmax(0,1fr));
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  @media(max-width:780px) {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+  @media (max-width: 780px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 10px;
     row-gap: 35px;
   }
 
-  @media(max-width:480px) {
+  @media (max-width: 480px) {
     column-gap: 8px;
     row-gap: 30px;
   }
@@ -721,7 +671,7 @@ const Grid = styled.div`
 const ProductCard = styled.article`
   min-width: 0;
   cursor: pointer;
-  animation: ${fadeUp} .55s ease both;
+  animation: ${fadeUp} 0.55s ease both;
 
   &:hover .product-image {
     transform: scale(1.045);
@@ -754,7 +704,9 @@ const ProductImage = styled.img`
   object-fit: cover;
 
   opacity: ${({ $active }) => ($active ? 1 : 0)};
-  transition: opacity .45s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+  transition:
+    opacity 0.45s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 `;
 
 const ProductOverlay = styled.div`
@@ -766,21 +718,21 @@ const ProductOverlay = styled.div`
   justify-content: space-between;
   padding: 14px;
 
-  background: linear-gradient(to top,rgba(0,0,0,.48),transparent 45%);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.48), transparent 45%);
 
   opacity: 0;
-  transition: opacity .3s ease;
+  transition: opacity 0.3s ease;
 
   pointer-events: none;
 
-  @media(max-width:780px) {
+  @media (max-width: 780px) {
     display: none;
   }
 `;
 
 const OverlayText = styled.span`
   color: white;
-  font-size: .65rem;
+  font-size: 0.65rem;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 `;
@@ -799,13 +751,13 @@ const QuickButton = styled.button`
   background: white;
   color: #111;
 
-  font-size: .65rem;
+  font-size: 0.65rem;
   font-weight: 700;
   cursor: pointer;
 
   transform: translateY(12px);
   opacity: 0;
-  transition: .3s ease;
+  transition: 0.3s ease;
   pointer-events: auto;
 `;
 
@@ -817,19 +769,19 @@ const Badge = styled.div`
 
   padding: 7px 9px;
 
-  background: rgba(255,255,255,.94);
+  background: rgba(255, 255, 255, 0.94);
   color: #111;
 
-  font-size: .56rem;
+  font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 1.3px;
   text-transform: uppercase;
 
-  @media(max-width:480px) {
+  @media (max-width: 480px) {
     top: 7px;
     left: 7px;
     padding: 5px 7px;
-    font-size: .48rem;
+    font-size: 0.48rem;
   }
 `;
 
@@ -843,14 +795,14 @@ const DiscountBadge = styled.div`
   background: #a43b32;
   color: white;
 
-  font-size: .58rem;
+  font-size: 0.58rem;
   font-weight: 800;
 
-  @media(max-width:600px) {
+  @media (max-width: 600px) {
     left: 7px;
     bottom: 7px;
     padding: 5px 6px;
-    font-size: .48rem;
+    font-size: 0.48rem;
   }
 `;
 
@@ -867,12 +819,12 @@ const ProductTop = styled.div`
 
 const ProductTitle = styled.h2`
   margin: 0;
-  font-size: .86rem;
+  font-size: 0.86rem;
   line-height: 1.35;
   font-weight: 500;
 
-  @media(max-width:480px) {
-    font-size: .74rem;
+  @media (max-width: 480px) {
+    font-size: 0.74rem;
   }
 `;
 
@@ -885,21 +837,21 @@ const PriceRow = styled.div`
 `;
 
 const ProductPrice = styled.span`
-  font-size: .86rem;
+  font-size: 0.86rem;
   font-weight: 700;
 
-  @media(max-width:480px) {
-    font-size: .76rem;
+  @media (max-width: 480px) {
+    font-size: 0.76rem;
   }
 `;
 
 const OldPrice = styled.span`
-  font-size: .76rem;
+  font-size: 0.76rem;
   text-decoration: line-through;
-  opacity: .45;
+  opacity: 0.45;
 
-  @media(max-width:480px) {
-    font-size: .68rem;
+  @media (max-width: 480px) {
+    font-size: 0.68rem;
   }
 `;
 
@@ -910,11 +862,11 @@ const Gadget = styled.span`
   background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
   color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
 
-  font-size: .5rem;
-  letter-spacing: .8px;
+  font-size: 0.5rem;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
 
-  @media(max-width:480px) {
+  @media (max-width: 480px) {
     display: none;
   }
 `;
@@ -925,14 +877,13 @@ const Validation = styled.div`
   gap: 4px;
   margin-top: 5px;
 
-  font-size: .56rem;
+  font-size: 0.56rem;
   font-weight: 600;
 
-  color: ${({ $disponible }) =>
-    $disponible ? "#39815b" : "#b04439"};
+  color: ${({ $disponible }) => ($disponible ? "#39815b" : "#b04439")};
 
-  @media(max-width:600px) {
-    font-size: .47rem;
+  @media (max-width: 600px) {
+    font-size: 0.47rem;
   }
 `;
 
@@ -954,19 +905,18 @@ const LoadMore = styled.button`
   padding: 15px 25px;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.25)" : "#111"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.25)" : "#111")};
 
   background: transparent;
   color: inherit;
 
   cursor: pointer;
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 
-  transition: .25s ease;
+  transition: 0.25s ease;
 
   &:hover {
     background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
@@ -992,8 +942,7 @@ const EmptyState = styled.div`
   padding: 40px;
 
   border: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)")};
 `;
 
 const EmptyIcon = styled.div`
@@ -1020,8 +969,8 @@ const EmptyText = styled.p`
   margin: 0;
   max-width: 430px;
   line-height: 1.7;
-  opacity: .6;
-  font-size: .9rem;
+  opacity: 0.6;
+  font-size: 0.9rem;
 `;
 
 /* =========================================================
@@ -1029,20 +978,20 @@ const EmptyText = styled.p`
 ========================================================= */
 
 const SkeletonGrid = styled.div`
-  width: min(1300px,88%);
+  width: min(1300px, 88%);
   margin: 60px auto;
 
   display: grid;
-  grid-template-columns: repeat(4,1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 18px;
 
-  @media(max-width:1100px) {
-    grid-template-columns: repeat(3,1fr);
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  @media(max-width:780px) {
+  @media (max-width: 780px) {
     width: calc(100% - 32px);
-    grid-template-columns: repeat(2,1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
   }
 `;
@@ -1075,24 +1024,24 @@ const ModalOverlay = styled.div`
   justify-content: center;
 
   padding: 20px;
-  background: rgba(0,0,0,.65);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(10px);
-  animation: ${fadeIn} .25s ease;
+  animation: ${fadeIn} 0.25s ease;
 `;
 
 const ModalContent = styled.div`
   position: relative;
-  width: min(440px,100%);
+  width: min(440px, 100%);
   padding: 45px 35px;
 
   background: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
 
   text-align: center;
-  box-shadow: 0 30px 100px rgba(0,0,0,.3);
-  animation: ${fadeUp} .35s ease;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.3);
+  animation: ${fadeUp} 0.35s ease;
 
-  @media(max-width:480px) {
+  @media (max-width: 480px) {
     padding: 35px 22px;
   }
 `;
@@ -1143,8 +1092,8 @@ const ModalText = styled.p`
   margin: 0 auto;
   max-width: 330px;
   line-height: 1.7;
-  opacity: .65;
-  font-size: .9rem;
+  opacity: 0.65;
+  font-size: 0.9rem;
 `;
 
 const ModalButton = styled.button`
@@ -1158,12 +1107,12 @@ const ModalButton = styled.button`
 
   cursor: pointer;
   font-weight: 700;
-  letter-spacing: .5px;
-  transition: .25s ease;
+  letter-spacing: 0.5px;
+  transition: 0.25s ease;
 
   &:hover {
     transform: translateY(-2px);
-    opacity: .88;
+    opacity: 0.88;
   }
 `;
 
@@ -1256,13 +1205,7 @@ export default function Homme() {
 
   const calculStock = (stockParVariation = {}) => {
     return Object.values(stockParVariation).reduce((total, tailles) => {
-      return (
-        total +
-        Object.values(tailles).reduce(
-          (v, n) => v + Number(n),
-          0
-        )
-      );
+      return total + Object.values(tailles).reduce((v, n) => v + Number(n), 0);
     }, 0);
   };
 
@@ -1273,9 +1216,7 @@ export default function Homme() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/produits`
-        );
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/produits`);
 
         if (!res.ok) {
           throw new Error("Impossible de récupérer les produits.");
@@ -1287,7 +1228,7 @@ export default function Homme() {
           (p) =>
             p.images?.length &&
             p.genre?.toLowerCase() === "homme" &&
-            !(p.precommande === true && p.disponible === false)
+            !(p.precommande === true && p.disponible === false),
         );
 
         setProducts(valid);
@@ -1327,9 +1268,7 @@ export default function Homme() {
     })
       .then((res) => res.json())
       .then((data) => {
-        setFavorites(
-          data.map((f) => f.productId?._id).filter(Boolean)
-        );
+        setFavorites(data.map((f) => f.productId?._id).filter(Boolean));
       })
       .catch(console.error);
   }, [token]);
@@ -1356,16 +1295,14 @@ export default function Homme() {
           body: JSON.stringify({
             productId: id,
           }),
-        }
+        },
       );
 
       const data = await res.json();
 
       if (res.ok) {
         if (data.active) {
-          setFavorites((prev) =>
-            prev.includes(id) ? prev : [...prev, id]
-          );
+          setFavorites((prev) => (prev.includes(id) ? prev : [...prev, id]));
         } else {
           setFavorites((prev) => prev.filter((f) => f !== id));
         }
@@ -1387,8 +1324,7 @@ export default function Homme() {
         const updated = { ...prev };
 
         products.forEach((p) => {
-          updated[p._id] =
-            ((prev[p._id] || 0) + 1) % p.images.length;
+          updated[p._id] = ((prev[p._id] || 0) + 1) % p.images.length;
         });
 
         return updated;
@@ -1405,14 +1341,12 @@ export default function Homme() {
   const categoryCounts = useMemo(() => {
     return {
       tout: products.length,
-      haut: products.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "haut"
-      ).length,
-      bas: products.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "bas"
-      ).length,
+      haut: products.filter((p) => p.categorie?.toLowerCase().trim() === "haut")
+        .length,
+      bas: products.filter((p) => p.categorie?.toLowerCase().trim() === "bas")
+        .length,
       chaussure: products.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "chaussure"
+        (p) => p.categorie?.toLowerCase().trim() === "chaussure",
       ).length,
     };
   }, [products]);
@@ -1438,14 +1372,11 @@ export default function Homme() {
     let filtered =
       filter === "tout"
         ? [...products]
-        : products.filter(
-            (p) =>
-              p.categorie?.toLowerCase().trim() === filter
-          );
+        : products.filter((p) => p.categorie?.toLowerCase().trim() === filter);
 
     if (search.trim()) {
       filtered = filtered.filter((p) =>
-        p.title?.toLowerCase().includes(search.toLowerCase().trim())
+        p.title?.toLowerCase().includes(search.toLowerCase().trim()),
       );
     }
 
@@ -1504,14 +1435,10 @@ export default function Homme() {
 
   return (
     <PageWrapper $isdark={$isdark}>
-
-
       <Content>
-
         {/* TOOLBAR */}
 
         <Toolbar $isdark={$isdark}>
-
           <ToolbarInfo>
             <strong>Notre sélection</strong>
             <span>
@@ -1533,63 +1460,43 @@ export default function Homme() {
 
             <TriggerArrow $open={showFilters} />
           </FilterTrigger>
-
         </Toolbar>
 
         {/* ACTIVE FILTERS */}
 
-        {(filter !== "tout" ||
-          sort !== "default" ||
-          search.trim()) && (
-
+        {(filter !== "tout" || sort !== "default" || search.trim()) && (
           <ActiveFilters>
-
             {filter !== "tout" && (
-              <ActiveTag
-                $isdark={$isdark}
-                onClick={() => setFilter("tout")}
-              >
+              <ActiveTag $isdark={$isdark} onClick={() => setFilter("tout")}>
                 {categories.find((c) => c.value === filter)?.label}
                 <FiX />
               </ActiveTag>
             )}
 
             {sort !== "default" && (
-              <ActiveTag
-                $isdark={$isdark}
-                onClick={() => setSort("default")}
-              >
+              <ActiveTag $isdark={$isdark} onClick={() => setSort("default")}>
                 {sortOptions.find((s) => s.value === sort)?.label}
                 <FiX />
               </ActiveTag>
             )}
 
             {search.trim() && (
-              <ActiveTag
-                $isdark={$isdark}
-                onClick={() => setSearch("")}
-              >
+              <ActiveTag $isdark={$isdark} onClick={() => setSearch("")}>
                 {search}
                 <FiX />
               </ActiveTag>
             )}
 
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={resetFilters}
-            >
+            <ActiveTag $isdark={$isdark} onClick={resetFilters}>
               Tout effacer
             </ActiveTag>
-
           </ActiveFilters>
         )}
 
         {/* PRODUCTS */}
 
         <Grid>
-
           {filteredProducts.length === 0 ? (
-
             <EmptyState $isdark={$isdark}>
               <EmptyIcon $isdark={$isdark}>
                 <FiShoppingBag />
@@ -1598,17 +1505,12 @@ export default function Homme() {
               <EmptyTitle>Aucun produit trouvé</EmptyTitle>
 
               <EmptyText>
-                Nous n'avons trouvé aucune pièce correspondant à
-                votre recherche. Essayez une autre catégorie ou un
-                autre terme.
+                Nous n'avons trouvé aucune pièce correspondant à votre
+                recherche. Essayez une autre catégorie ou un autre terme.
               </EmptyText>
-
             </EmptyState>
-
           ) : (
-
             filteredProducts.map((p, index) => {
-
               const isFav = favorites.includes(p._id);
               const totalStock = calculStock(p.stockParVariation);
 
@@ -1623,46 +1525,33 @@ export default function Homme() {
                 prixAvant > prixActuel;
 
               const reduction = hasDiscount
-                ? Math.round(
-                    ((prixAvant - prixActuel) / prixAvant) * 100
-                  )
+                ? Math.round(((prixAvant - prixActuel) / prixAvant) * 100)
                 : 0;
 
               return (
-
                 <ProductCard
                   key={p._id}
                   style={{
-                    animationDelay: `${Math.min(index * .04, .4)}s`,
+                    animationDelay: `${Math.min(index * 0.04, 0.4)}s`,
                   }}
                   onClick={() => navigate(`/produit/${p._id}`)}
                 >
-
                   <ImageWrapper $isdark={$isdark}>
-
                     {p.images.map((img, imageIndex) => (
-
                       <ProductImage
                         className="product-image"
                         key={imageIndex}
                         src={img.url}
                         alt={p.title}
                         loading="lazy"
-                        $active={
-                          imageIndexes[p._id] === imageIndex
-                        }
+                        $active={imageIndexes[p._id] === imageIndex}
                       />
-
                     ))}
 
-                    {p.badge && (
-                      <Badge>{p.badge}</Badge>
-                    )}
+                    {p.badge && <Badge>{p.badge}</Badge>}
 
                     {hasDiscount && (
-                      <DiscountBadge>
-                        -{reduction}%
-                      </DiscountBadge>
+                      <DiscountBadge>-{reduction}%</DiscountBadge>
                     )}
 
                     <Boutonsfavoris
@@ -1674,7 +1563,6 @@ export default function Homme() {
                     />
 
                     <ProductOverlay className="product-overlay">
-
                       <OverlayText>Découvrir</OverlayText>
 
                       <QuickButton
@@ -1687,27 +1575,19 @@ export default function Homme() {
                         Voir la pièce
                         <FiArrowRight />
                       </QuickButton>
-
                     </ProductOverlay>
-
                   </ImageWrapper>
 
                   <CardContent>
-
                     <ProductTop>
-
                       <ProductTitle>{p.title}</ProductTitle>
 
                       {p.gadget && (
-                        <Gadget $isdark={$isdark}>
-                          {p.gadget}
-                        </Gadget>
+                        <Gadget $isdark={$isdark}>{p.gadget}</Gadget>
                       )}
-
                     </ProductTop>
 
                     <PriceRow>
-
                       <ProductPrice>
                         {prixActuel.toLocaleString("fr-FR")} FCFA
                       </ProductPrice>
@@ -1717,11 +1597,9 @@ export default function Homme() {
                           {prixAvant.toLocaleString("fr-FR")} FCFA
                         </OldPrice>
                       )}
-
                     </PriceRow>
 
                     <Validation $disponible={totalStock > 0}>
-
                       {totalStock > 10 ? (
                         <>
                           <FiCheckCircle />
@@ -1738,26 +1616,18 @@ export default function Homme() {
                           Épuisé
                         </>
                       )}
-
                     </Validation>
-
                   </CardContent>
-
                 </ProductCard>
-
               );
             })
-
           )}
-
         </Grid>
 
         {/* LOAD MORE */}
 
         {allFilteredProducts.length > limit && (
-
           <LoadMoreWrapper>
-
             <LoadMore
               $isdark={$isdark}
               onClick={() => setLimit((prev) => prev + 12)}
@@ -1765,11 +1635,8 @@ export default function Homme() {
               Voir plus
               <FiArrowRight />
             </LoadMore>
-
           </LoadMoreWrapper>
-
         )}
-
       </Content>
 
       {/* =====================================================
@@ -1777,7 +1644,6 @@ export default function Homme() {
       ===================================================== */}
 
       {showFilters && (
-
         <FilterBackdrop
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
@@ -1785,7 +1651,6 @@ export default function Homme() {
             }
           }}
         >
-
           <FilterPanel
             $isdark={$isdark}
             role="dialog"
@@ -1793,11 +1658,9 @@ export default function Homme() {
             aria-label="Filtres des produits"
             onMouseDown={(e) => e.stopPropagation()}
           >
-
             {/* HEADER */}
 
             <PanelHeader $isdark={$isdark}>
-
               <PanelHeading>
                 <span>NUMA / COLLECTION HOMME</span>
                 <strong>Filtrer & Trier</strong>
@@ -1810,13 +1673,11 @@ export default function Homme() {
               >
                 <FiX />
               </CloseButton>
-
             </PanelHeader>
 
             {/* BODY */}
 
             <PanelBody $isdark={$isdark}>
-
               {/* SEARCH */}
 
               <SectionLabel>
@@ -1825,7 +1686,6 @@ export default function Homme() {
               </SectionLabel>
 
               <SearchBox>
-
                 <SearchIcon />
 
                 <SearchInput
@@ -1839,14 +1699,10 @@ export default function Homme() {
                 />
 
                 {search && (
-                  <ClearSearch
-                    $isdark={$isdark}
-                    onClick={() => setSearch("")}
-                  >
+                  <ClearSearch $isdark={$isdark} onClick={() => setSearch("")}>
                     <FiX />
                   </ClearSearch>
                 )}
-
               </SearchBox>
 
               {/* CATEGORIES */}
@@ -1857,9 +1713,7 @@ export default function Homme() {
               </SectionLabel>
 
               <CategoryList>
-
                 {categories.map((category) => (
-
                   <CategoryItem
                     key={category.value}
                     $active={filter === category.value}
@@ -1869,17 +1723,11 @@ export default function Homme() {
                       setLimit(12);
                     }}
                   >
-
                     <span>{category.label}</span>
 
-                    <small>
-                      {categoryCounts[category.value]} pièces
-                    </small>
-
+                    <small>{categoryCounts[category.value]} pièces</small>
                   </CategoryItem>
-
                 ))}
-
               </CategoryList>
 
               {/* SORT */}
@@ -1890,9 +1738,7 @@ export default function Homme() {
               </SectionLabel>
 
               <SortList>
-
                 {sortOptions.map((option) => (
-
                   <SortOption
                     key={option.value}
                     $active={sort === option.value}
@@ -1902,7 +1748,6 @@ export default function Homme() {
                       setLimit(12);
                     }}
                   >
-
                     <span>{option.label}</span>
 
                     <CheckCircle
@@ -1911,23 +1756,15 @@ export default function Homme() {
                     >
                       {sort === option.value && <FiCheck />}
                     </CheckCircle>
-
                   </SortOption>
-
                 ))}
-
               </SortList>
-
             </PanelBody>
 
             {/* FOOTER */}
 
             <PanelFooter $isdark={$isdark}>
-
-              <ResetButton
-                $isdark={$isdark}
-                onClick={resetFilters}
-              >
+              <ResetButton $isdark={$isdark} onClick={resetFilters}>
                 Réinitialiser
               </ResetButton>
 
@@ -1938,13 +1775,9 @@ export default function Homme() {
                 Voir {allFilteredProducts.length} pièces
                 <FiArrowRight />
               </ApplyButton>
-
             </PanelFooter>
-
           </FilterPanel>
-
         </FilterBackdrop>
-
       )}
 
       {/* =====================================================
@@ -1952,13 +1785,8 @@ export default function Homme() {
       ===================================================== */}
 
       <ModalOverlay $show={showModal}>
-
         <ModalContent $isdark={$isdark}>
-
-          <ModalClose
-            $isdark={$isdark}
-            onClick={() => setShowModal(false)}
-          >
+          <ModalClose $isdark={$isdark} onClick={() => setShowModal(false)}>
             <FiX />
           </ModalClose>
 
@@ -1969,8 +1797,8 @@ export default function Homme() {
           <ModalTitle>Connexion requise</ModalTitle>
 
           <ModalText>
-            Connectez-vous à votre compte pour ajouter cette pièce
-            à vos favoris et retrouver votre sélection plus tard.
+            Connectez-vous à votre compte pour ajouter cette pièce à vos favoris
+            et retrouver votre sélection plus tard.
           </ModalText>
 
           <ModalButton
@@ -1982,11 +1810,8 @@ export default function Homme() {
           >
             Se connecter
           </ModalButton>
-
         </ModalContent>
-
       </ModalOverlay>
-
     </PageWrapper>
   );
 }
