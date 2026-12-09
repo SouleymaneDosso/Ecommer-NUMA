@@ -252,7 +252,7 @@ const FilterBackdrop = styled.div`
 
 const FilterPanel = styled.div`
   position: absolute;
-  top: 80px;
+  top: 70px;
   right: 15px;
 
   width: min(470px, calc(100% - 30px));
@@ -271,7 +271,7 @@ const FilterPanel = styled.div`
   animation: ${drawerIn} 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @media (max-width: 480px) {
-    top: 50px;
+    top: 70px;
     right: 10px;
     width: calc(100% - 20px);
     height: calc(100dvh - 24px);
