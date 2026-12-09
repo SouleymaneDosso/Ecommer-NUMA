@@ -200,7 +200,7 @@ const FilterPanel = styled.div`
   animation: ${drawerIn} .35s cubic-bezier(.2,.8,.2,1);
 
   @media (max-width: 480px) {
-    top: 70px;
+    top: 90px;
     right: 10px;
     width: calc(100% - 20px);
     height: calc(100dvh - 90px);
