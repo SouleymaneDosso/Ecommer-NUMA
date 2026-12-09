@@ -136,24 +136,8 @@ const HeroBottom = styled.div`
   margin-top: 35px;
 `;
 
-const HeroDescription = styled.p`
-  max-width: 500px;
-  margin: 0;
-  font-size: .95rem;
-  line-height: 1.8;
-  opacity: .6;
-`;
 
-const ProductCount = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: .75rem;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  opacity: .7;
-  white-space: nowrap;
-`;
+
 
 /* =========================================================
    CONTENT
@@ -280,12 +264,11 @@ const FilterBackdrop = styled.div`
 
 const FilterPanel = styled.div`
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 50px;
+  right: 15px;
 
-  width: min(470px,100%);
-  height: 100%;
-  height: 100dvh;
+  width: min(470px, calc(100% - 30px));
+  height: calc(100dvh - 40px);
 
   display: flex;
   flex-direction: column;
@@ -293,9 +276,18 @@ const FilterPanel = styled.div`
   background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
 
-  box-shadow: -20px 0 80px rgba(0,0,0,.2);
+  box-shadow: 0 20px 80px rgba(0,0,0,.3);
+  border-radius: 8px;
+  overflow: hidden;
 
   animation: ${drawerIn} .35s cubic-bezier(.2,.8,.2,1);
+
+  @media(max-width:480px) {
+    top: 12px;
+    right: 10px;
+    width: calc(100% - 20px);
+    height: calc(100dvh - 24px);
+  }
 `;
 
 const PanelHeader = styled.div`
@@ -1513,27 +1505,6 @@ export default function Homme() {
   return (
     <PageWrapper $isdark={$isdark}>
 
-      {/* HERO */}
-
-      <Hero $isdark={$isdark}>
-        <HeroInner>
-          <Eyebrow>NUMA — COLLECTION HOMME</Eyebrow>
-
-          <HeroTitle>Homme</HeroTitle>
-
-          <HeroBottom>
-            <HeroDescription>
-              Découvrez notre sélection de pièces pensées pour
-              affirmer votre style.
-            </HeroDescription>
-
-            <ProductCount>
-              {products.length} PIÈCES
-              <FiArrowRight />
-            </ProductCount>
-          </HeroBottom>
-        </HeroInner>
-      </Hero>
 
       <Content>
 
