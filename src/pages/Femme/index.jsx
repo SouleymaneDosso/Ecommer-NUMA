@@ -467,7 +467,7 @@ const ProductTitle = styled.h2`
   letter-spacing: 0.1px;
 
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 2;c
   -webkit-box-orient: vertical;
   overflow: hidden;
 

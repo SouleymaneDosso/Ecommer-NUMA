@@ -573,24 +573,23 @@ const Badge = styled.div`
 
 const DiscountBadge = styled.div`
   position: absolute;
-  top: ${({ $hasBadge }) => ($hasBadge ? "44px" : "12px")};
   left: 12px;
-  z-index: 5;
+  bottom: 12px;
+  z-index: 3;
 
-  padding: 7px 9px;
-
-  background: #c62828;
-  color: white;
+  padding: 6px 9px;
+  background: #a43b32;
+  color: #fff;
 
   font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
 
-  @media (max-width: 480px) {
-    top: ${({ $hasBadge }) => ($hasBadge ? "34px" : "7px")};
+  @media (max-width: 600px) {
     left: 7px;
-    padding: 5px 7px;
-    font-size: 0.5rem;
+    bottom: 7px;
+    padding: 5px 6px;
+    font-size: 0.48rem;
   }
 `;
 
@@ -668,30 +667,20 @@ const Gadget = styled.span`
   }
 `;
 
+
+
 const Validation = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 
-  margin-top: 9px;
-  padding: 5px 8px;
-
-  border-radius: 999px;
-
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   font-weight: 600;
 
-  color: ${({ $disponible }) => ($disponible ? "#15803d" : "#dc2626")};
+  color: ${({ $disponible }) => ($disponible ? "#39815b" : "#b04439")};
 
-  background: ${({ $disponible }) => ($disponible ? "#dcfce7" : "#fee2e2")};
-
-  svg {
-    font-size: 12px;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 0.56rem;
-    padding: 4px 6px;
+  @media (max-width: 600px) {
+    font-size: 0.47rem;
   }
 `;
 
