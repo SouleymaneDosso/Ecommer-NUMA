@@ -1,9 +1,10 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import {
   FiEye,
-  FiEyeOff,
+  FiX,
   FiTruck,
   FiPackage,
   FiShield,
@@ -17,7 +18,12 @@ import { FaWhatsapp } from "react-icons/fa";
    ANIMATIONS
 ============================ */
 
-const reveal = keyframes`
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+
+const modalIn = keyframes`
   from {
     opacity: 0;
     transform: translateY(15px);
@@ -28,107 +34,258 @@ const reveal = keyframes`
   }
 `;
 
-const whatsappPulse = keyframes`
-  0%, 100% {
-    box-shadow: 0 8px 25px rgba(37,211,102,0.18);
-  }
-  50% {
-    box-shadow: 0 8px 32px rgba(37,211,102,0.32);
-  }
-`;
-
 /* ============================
-   WRAPPER
+   PAGE
 ============================ */
 
 const Wrapper = styled.section`
   width: 100%;
-  margin-top: 55px;
-  font-family: inherit;
+  margin-top: 45px;
   color: #191919;
-  animation: ${reveal} 0.5s ease;
+  font-family: inherit;
 `;
 
 /* ============================
-   SECTION HEADER
+   HEADER
 ============================ */
 
 const SectionHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #e9e7e2;
-  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eceae5;
 
   span {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
     color: #a08b6b;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
     text-transform: uppercase;
   }
 
   h3 {
     margin: 7px 0 0;
-    font-size: 23px;
-    font-weight: 600;
-    letter-spacing: -0.7px;
-  }
-
-  @media (max-width: 480px) {
-    h3 {
-      font-size: 20px;
-    }
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -.5px;
   }
 `;
 
 const SectionNumber = styled.span`
-  font-size: 35px !important;
+  font-size: 30px !important;
   font-weight: 300 !important;
   color: #dedbd5 !important;
   letter-spacing: -2px !important;
 `;
 
 /* ============================
-   DESCRIPTION
+   OPEN BUTTON
 ============================ */
 
-const DescriptionContainer = styled.div`
-  max-width: 780px;
-`;
-
-const DescriptionText = styled.p`
-  font-size: 14px;
-  line-height: 2;
-  color: #686868;
-  font-weight: 400;
-  white-space: pre-line;
-  margin: 0;
-  overflow-wrap: anywhere;
-`;
-
-const MoreButton = styled.button`
+const DescriptionButton = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 19px;
-  padding: 0 0 5px;
-  border: none;
-  border-bottom: 1px solid #191919;
-  background: transparent;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 13px 17px;
+  border: 1px solid #e8e5df;
+  background: #fff;
   color: #191919;
-  font-size: 11px;
-  font-weight: 700;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
   cursor: pointer;
-  transition: 0.25s;
+  transition: .25s;
+
+  svg {
+    font-size: 15px;
+  }
 
   &:hover {
-    color: #a08b6b;
     border-color: #a08b6b;
+    color: #a08b6b;
   }
+`;
+
+/* ============================
+   MODAL OVERLAY
+============================ */
+
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(18, 18, 18, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: ${fadeIn} .2s ease;
+
+  @media (max-width: 600px) {
+    padding: 0;
+    align-items: flex-end;
+  }
+`;
+
+/* ============================
+   MODAL
+============================ */
+
+const Modal = styled.div`
+  width: 100%;
+  max-width: 540px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .15);
+  animation: ${modalIn} .3s ease;
+
+  @media (max-width: 600px) {
+    max-width: 100%;
+    max-height: 88vh;
+    max-height: 88dvh;
+  }
+`;
+
+/* ============================
+   MODAL HEADER
+============================ */
+
+const ModalHeader = styled.div`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 26px;
+  border-bottom: 1px solid #eeeae4;
+
+  @media (max-width: 480px) {
+    padding: 19px 20px;
+  }
+`;
+
+const ModalEyebrow = styled.span`
+  display: block;
+  margin-bottom: 6px;
+  color: #a08b6b;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+`;
+
+const ModalTitle = styled.h2`
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -.5px;
+  color: #191919;
+`;
+
+const CloseButton = styled.button`
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #eeeae4;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+  transition: .2s;
+
+  svg {
+    font-size: 16px;
+  }
+
+  &:hover {
+    background: #191919;
+    color: #fff;
+    border-color: #191919;
+  }
+`;
+
+/* ============================
+   SCROLLABLE CONTENT
+============================ */
+
+const ModalContent = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 25px 26px 28px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #d8d2c8 transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #d8d2c8;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 22px 20px 25px;
+  }
+`;
+
+/* ============================
+   CONTENT SECTIONS
+============================ */
+
+const ContentSection = styled.section`
+  & + & {
+    margin-top: 32px;
+    padding-top: 27px;
+    border-top: 1px solid #eeeae4;
+  }
+`;
+
+const ContentHeading = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+
+  span {
+    color: #a08b6b;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #222;
+  }
+`;
+
+const DescriptionText = styled.p`
+  margin: 0;
+  color: #737373;
+  font-size: 12px;
+  line-height: 2;
+  font-weight: 400;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 `;
 
 /* ============================
@@ -136,152 +293,137 @@ const MoreButton = styled.button`
 ============================ */
 
 const DeliveryCard = styled.div`
-  background: #f7f6f2;
-  padding: 28px;
-  position: relative;
-  overflow: hidden;
-
-  &::after {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    border: 1px solid rgba(160,139,107,0.12);
-    border-radius: 50%;
-    right: -70px;
-    top: -75px;
-  }
+  padding: 20px;
+  background: #f8f7f4;
 
   @media (max-width: 480px) {
-    padding: 21px;
+    padding: 17px;
   }
 `;
 
 const DeliveryTop = styled.div`
   display: flex;
   align-items: flex-start;
-  gap: 17px;
-  position: relative;
-  z-index: 1;
+  gap: 13px;
 `;
 
 const DeliveryIcon = styled.div`
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
-  background: #fff;
   display: grid;
   place-items: center;
+  background: #fff;
   color: #9c8056;
-  font-size: 21px;
+
+  svg {
+    font-size: 17px;
+  }
 `;
 
 const DeliveryTitle = styled.div`
   h4 {
-    margin: 2px 0 7px;
-    font-size: 15px;
-    font-weight: 700;
+    margin: 2px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
   }
 
   p {
     margin: 0;
-    font-size: 12px;
     color: #777;
+    font-size: 11px;
     line-height: 1.8;
   }
 
   strong {
-    color: #191919;
+    color: #222;
+    font-weight: 600;
   }
 `;
 
 const FreeDelivery = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 15px;
-  padding: 8px 11px;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 9px;
   background: #e9efe7;
   color: #416d48;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .5px;
   text-transform: uppercase;
+
+  svg {
+    font-size: 12px;
+  }
 `;
 
 const DeliveryFeatures = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-top: 28px;
-  padding-top: 23px;
-  border-top: 1px solid #e6e3dc;
+  gap: 12px;
+  margin-top: 21px;
+  padding-top: 17px;
+  border-top: 1px solid #e8e5df;
 
-  @media (max-width: 480px) {
+  @media (max-width: 420px) {
     grid-template-columns: 1fr;
-    gap: 17px;
+    gap: 12px;
   }
 `;
 
 const Feature = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 
   svg {
-    font-size: 16px;
-    color: #9c8056;
+    color: #a08b6b;
+    font-size: 14px;
     flex-shrink: 0;
   }
 
   span {
-    font-size: 10px;
-    font-weight: 600;
-    color: #555;
+    color: #666;
+    font-size: 9px;
     line-height: 1.5;
   }
 `;
 
 /* ============================
-   WHATSAPP CTA
+   WHATSAPP
 ============================ */
 
-const WhatsAppContainer = styled.div`
-  margin-top: 32px;
-  padding: 22px;
-  border: 1px solid #e9e7e2;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-
-  @media (max-width: 480px) {
-    flex-direction: column;
-    align-items: stretch;
-  }
+const WhatsAppSection = styled.section`
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #eeeae4;
 `;
 
 const WhatsAppInfo = styled.div`
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 11px;
+  margin-bottom: 17px;
 
   .icon {
-    width: 43px;
-    height: 43px;
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
     background: #eaf5ec;
     color: #25864c;
-    display: grid;
-    place-items: center;
-    font-size: 21px;
-    flex-shrink: 0;
+    font-size: 19px;
   }
 
   h4 {
-    font-size: 12px;
-    margin: 0 0 5px;
-    font-weight: 700;
+    margin: 0 0 4px;
+    color: #222;
+    font-size: 11px;
+    font-weight: 600;
   }
 
   p {
@@ -292,30 +434,42 @@ const WhatsAppInfo = styled.div`
 `;
 
 const WhatsAppButton = styled.a`
-  min-height: 47px;
-  padding: 0 19px;
-  display: inline-flex;
+  width: 100%;
+  min-height: 45px;
+  padding: 0 17px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 9px;
   background: ${({ $disabled }) => $disabled ? "#aaa" : "#191919"};
-  color: white;
+  color: #fff;
   text-decoration: none;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  transition: .25s;
   cursor: ${({ $disabled }) => $disabled ? "not-allowed" : "pointer"};
   pointer-events: ${({ $disabled }) => $disabled ? "none" : "auto"};
+
+  svg {
+    font-size: 16px;
+  }
 
   &:hover {
     background: ${({ $disabled }) => $disabled ? "#aaa" : "#a08b6b"};
   }
+`;
 
-  svg {
-    font-size: 17px;
-  }
+const ModalFooter = styled.div`
+  padding-top: 18px;
+  margin-top: 22px;
+  border-top: 1px solid #eeeae4;
+  color: #aaa;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-transform: uppercase;
 `;
 
 /* ============================
@@ -331,37 +485,62 @@ export default function ProductDescription({
   selectedSize,
   productUrl,
 }) {
-  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   const canOrder = Boolean(selectedColor && selectedSize);
-
-  const hasLongDescription = (description || "").length > 250;
-
   const deliveryFree = quantity >= 2;
+
+  const closeModal = () => setIsOpen(false);
+
+  /* BLOQUER LE SCROLL DE LA PAGE */
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousTouchAction = document.body.style.touchAction;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.touchAction = previousTouchAction;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const formattedPrice = Number(price || 0).toLocaleString("fr-FR");
 
   const message = `
 Bonjour NUMA 👋
 
 Je souhaite commander le produit suivant :
 
-🛍 Produit : ${productName}
-💰 Prix : ${Number(price).toLocaleString("fr-FR")} FCFA
-🎨 Couleur : ${selectedColor || "Non spécifiée"}
-📏 Taille : ${selectedSize || "Non spécifiée"}
-🔢 Quantité : ${quantity}
+Produit : ${productName || ""}
+Prix : ${formattedPrice} FCFA
+Couleur : ${selectedColor || "Non spécifiée"}
+Taille : ${selectedSize || "Non spécifiée"}
+Quantité : ${quantity}
 
-🔗 Lien du produit : ${productUrl || "Non disponible"}
+Lien du produit : ${productUrl || "Non disponible"}
 
 Merci !
 `;
 
-  const whatsappLink = `https://wa.me/2250700247693?text=${encodeURIComponent(message)}`;
+  const whatsappLink =
+    `https://wa.me/2250700247693?text=${encodeURIComponent(message)}`;
 
   return (
     <Wrapper>
-
-      {/* DESCRIPTION */}
-
       <SectionHeader>
         <div>
           <span>En savoir plus</span>
@@ -371,134 +550,160 @@ Merci !
         <SectionNumber>01</SectionNumber>
       </SectionHeader>
 
-      <DescriptionContainer>
-        <DescriptionText>
-          {showFullDescription
-            ? description
-            : `${(description || "").slice(0, 250)}${
-                hasLongDescription ? "..." : ""
-              }`}
-        </DescriptionText>
+      <DescriptionButton
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+      >
+        <FiEye />
+        Voir la description
+      </DescriptionButton>
 
-        {hasLongDescription && (
-          <MoreButton
-            type="button"
-            onClick={() =>
-              setShowFullDescription(!showFullDescription)
-            }
-          >
-            {showFullDescription ? (
-              <>
-                <FiEyeOff />
-                Voir moins
-              </>
-            ) : (
-              <>
-                <FiEye />
-                Découvrir la suite
-              </>
-            )}
-          </MoreButton>
+      {/* MODAL COMPLET */}
+
+      {isOpen &&
+        createPortal(
+          <ModalOverlay onMouseDown={closeModal}>
+            <Modal
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="description-modal-title"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              {/* HEADER FIXE */}
+
+              <ModalHeader>
+                <div>
+                  <ModalEyebrow>NUMA · Informations</ModalEyebrow>
+                  <ModalTitle id="description-modal-title">
+                    Détails du produit
+                  </ModalTitle>
+                </div>
+
+                <CloseButton
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Fermer"
+                >
+                  <FiX />
+                </CloseButton>
+              </ModalHeader>
+
+              {/* CONTENU SCROLLABLE */}
+
+              <ModalContent>
+                {/* DESCRIPTION */}
+
+                <ContentSection>
+                  <ContentHeading>
+                    <span>01</span>
+                    <h3>Description</h3>
+                  </ContentHeading>
+
+                  <DescriptionText>
+                    {description ||
+                      "Aucune description disponible pour cet article."}
+                  </DescriptionText>
+                </ContentSection>
+
+                {/* LIVRAISON */}
+
+                <ContentSection>
+                  <ContentHeading>
+                    <span>02</span>
+                    <h3>Livraison & services</h3>
+                  </ContentHeading>
+
+                  <DeliveryCard>
+                    <DeliveryTop>
+                      <DeliveryIcon>
+                        <FiTruck />
+                      </DeliveryIcon>
+
+                      <DeliveryTitle>
+                        <h4>Une livraison pensée pour vous</h4>
+
+                        {deliveryFree ? (
+                          <p>
+                            Votre commande bénéficie de la
+                            <strong> livraison gratuite</strong>.
+                          </p>
+                        ) : (
+                          <p>
+                            Ajoutez un deuxième article pour profiter de la
+                            <strong> livraison gratuite</strong>.
+                          </p>
+                        )}
+
+                        <FreeDelivery>
+                          <FiCheck />
+                          {deliveryFree
+                            ? "Livraison gratuite débloquée"
+                            : "Offre dès 2 articles"}
+                        </FreeDelivery>
+                      </DeliveryTitle>
+                    </DeliveryTop>
+
+                    <DeliveryFeatures>
+                      <Feature>
+                        <FiPackage />
+                        <span>Préparation de commande</span>
+                      </Feature>
+
+                      <Feature>
+                        <FiShield />
+                        <span>Commande accompagnée</span>
+                      </Feature>
+
+                      <Feature>
+                        <FiClock />
+                        <span>Service client disponible</span>
+                      </Feature>
+                    </DeliveryFeatures>
+                  </DeliveryCard>
+                </ContentSection>
+
+                {/* WHATSAPP */}
+
+                <WhatsAppSection>
+                  <WhatsAppInfo>
+                    <div className="icon">
+                      <FaWhatsapp />
+                    </div>
+
+                    <div>
+                      <h4>Besoin d'un accompagnement ?</h4>
+                      <p>Notre équipe est disponible sur WhatsApp.</p>
+                    </div>
+                  </WhatsAppInfo>
+
+                  <WhatsAppButton
+                    href={canOrder ? whatsappLink : undefined}
+                    $disabled={!canOrder}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-disabled={!canOrder}
+                    onClick={(e) => {
+                      if (!canOrder) e.preventDefault();
+                    }}
+                  >
+                    <FaWhatsapp />
+                    {canOrder
+                      ? "Commander sur WhatsApp"
+                      : "Choisissez une taille et une couleur"}
+                    <FiArrowUpRight />
+                  </WhatsAppButton>
+                </WhatsAppSection>
+
+                <ModalFooter>
+                  L'élégance dans chaque détail
+                </ModalFooter>
+              </ModalContent>
+            </Modal>
+          </ModalOverlay>,
+          document.body
         )}
-      </DescriptionContainer>
-
-      {/* LIVRAISON */}
-
-      <div style={{ marginTop: 55 }}>
-        <SectionHeader>
-          <div>
-            <span>Votre expérience NUMA</span>
-            <h3>Livraison & services</h3>
-          </div>
-
-          <SectionNumber>02</SectionNumber>
-        </SectionHeader>
-
-        <DeliveryCard>
-
-          <DeliveryTop>
-            <DeliveryIcon>
-              <FiTruck />
-            </DeliveryIcon>
-
-            <DeliveryTitle>
-              <h4>Une livraison pensée pour vous</h4>
-
-              {deliveryFree ? (
-                <p>
-                  Félicitations ! Votre commande bénéficie de la
-                  <strong> livraison gratuite</strong> à partir de 2 articles.
-                </p>
-              ) : (
-                <p>
-                  Ajoutez un deuxième article pour profiter de la
-                  <strong> livraison gratuite</strong>, quel que soit le modèle.
-                </p>
-              )}
-
-              <FreeDelivery>
-                <FiCheck />
-                {deliveryFree
-                  ? "Livraison gratuite débloquée"
-                  : "Offre disponible dès 2 articles"}
-              </FreeDelivery>
-            </DeliveryTitle>
-          </DeliveryTop>
-
-          <DeliveryFeatures>
-            <Feature>
-              <FiPackage />
-              <span>Préparation de commande</span>
-            </Feature>
-
-            <Feature>
-              <FiShield />
-              <span>Commande accompagnée</span>
-            </Feature>
-
-            <Feature>
-              <FiClock />
-              <span>Service client disponible</span>
-            </Feature>
-          </DeliveryFeatures>
-
-        </DeliveryCard>
-      </div>
-
-      {/* WHATSAPP */}
-
-      <WhatsAppContainer>
-
-        <WhatsAppInfo>
-          <div className="icon">
-            <FaWhatsapp />
-          </div>
-
-          <div>
-            <h4>Besoin d'un accompagnement ?</h4>
-            <p>Notre équipe est disponible sur WhatsApp.</p>
-          </div>
-        </WhatsAppInfo>
-
-        <WhatsAppButton
-          href={canOrder ? whatsappLink : undefined}
-          $disabled={!canOrder}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!canOrder}
-          onClick={(e) => {
-            if (!canOrder) {
-              e.preventDefault();
-            }
-          }}
-        >
-          <FaWhatsapp />
-          Commander
-          <FiArrowUpRight />
-        </WhatsAppButton>
-
-      </WhatsAppContainer>
-
     </Wrapper>
   );
 }
