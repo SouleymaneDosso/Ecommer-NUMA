@@ -275,6 +275,7 @@ const FilterPanel = styled.div`
     right: 10px;
     width: calc(100% - 20px);
     height: calc(100dvh - 24px);
+    padding-bottom: 30px;
   }
 `;
 
