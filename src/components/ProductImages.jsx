@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
@@ -90,8 +89,7 @@ const Thumbnail = styled.button`
   overflow: hidden;
   cursor: pointer;
   background: #f0efed;
-  border: 1px solid ${({ $active }) =>
-    $active ? "#171717" : "#e7e5e2"};
+  border: 1px solid ${({ $active }) => ($active ? "#171717" : "#e7e5e2")};
   opacity: ${({ $active }) => ($active ? 1 : 0.68)};
   transition: 0.25s ease;
 
@@ -423,43 +421,72 @@ export default function ProductImages({ images = [], model3D = null }) {
   useEffect(() => {
     if (!isFullscreen) return;
 
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+
+    // Sauvegarder les styles existants
+    const previousBodyStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      touchAction: body.style.touchAction,
+    };
+
+    const previousHtmlStyles = {
+      overflow: html.style.overflow,
+      overscrollBehavior: html.style.overscrollBehavior,
+    };
+
+    // Bloquer le scroll
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    body.style.touchAction = "none";
+
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setIsFullscreen(false);
+      if (e.key === "Escape") {
+        setIsFullscreen(false);
+      }
 
       if (e.key === "ArrowLeft") {
-        setSelectedIndex((prev) =>
-          prev === 0 ? items.length - 1 : prev - 1
-        );
+        setSelectedIndex((prev) => (prev === 0 ? items.length - 1 : prev - 1));
       }
 
       if (e.key === "ArrowRight") {
-        setSelectedIndex((prev) =>
-          prev === items.length - 1 ? 0 : prev + 1
-        );
+        setSelectedIndex((prev) => (prev === items.length - 1 ? 0 : prev + 1));
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = oldOverflow;
+      // Restaurer les styles précédents
+      Object.assign(body.style, previousBodyStyles);
+      Object.assign(html.style, previousHtmlStyles);
+
+      // Restaurer la position exacte de la page
+      window.scrollTo(0, scrollY);
+
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isFullscreen, items.length]);
 
   const previousItem = () => {
-    setSelectedIndex((prev) =>
-      prev === 0 ? items.length - 1 : prev - 1
-    );
+    setSelectedIndex((prev) => (prev === 0 ? items.length - 1 : prev - 1));
   };
 
   const nextItem = () => {
-    setSelectedIndex((prev) =>
-      prev === items.length - 1 ? 0 : prev + 1
-    );
+    setSelectedIndex((prev) => (prev === items.length - 1 ? 0 : prev + 1));
   };
 
   if (!items.length) return null;
@@ -525,12 +552,6 @@ export default function ProductImages({ images = [], model3D = null }) {
         )}
 
         <Stage>
-          <Label>
-            {activeItem.type === "3d"
-              ? "NUMA · 3D EXPERIENCE"
-              : "NUMA · COLLECTION"}
-          </Label>
-
           {activeItem.type === "3d" ? (
             <ModelStage>
               <ModelViewer url={activeItem.url} />
@@ -629,7 +650,7 @@ export default function ProductImages({ images = [], model3D = null }) {
               </FullscreenNavigation>
             )}
           </Fullscreen>,
-          document.body
+          document.body,
         )}
     </Wrapper>
   );
