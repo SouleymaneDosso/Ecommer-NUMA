@@ -1030,9 +1030,9 @@ export default function Femme() {
                   {p.badge && (
                     <Badge $promo={p.badge === "promo"}>
                       {p.badge === "promo"
-                        ? "Promotion"
+                        ? "PROMO"
                         : p.badge === "new"
-                          ? "Nouveauté"
+                          ? "NEW"
                           : p.badge}
                     </Badge>
                   )}
