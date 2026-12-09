@@ -1,16 +1,87 @@
-import styled from "styled-components";
-import { FiInfo, FiArrowUpRight } from "react-icons/fi";
+
+import { useState } from "react";
+import styled, { keyframes } from "styled-components";
+import {
+  FiInfo,
+  FiChevronDown,
+  FiChevronUp,
+} from "react-icons/fi";
+
+const reveal = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+const Container = styled.div`
+  width: 100%;
+`;
+
+const ToggleWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 24px;
+`;
+
+const ToggleButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 14px 23px;
+  border: 1px solid #e5ded3;
+  border-radius: 3px;
+  background: #faf9f6;
+  color: #25231f;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.8;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover {
+    background: #171714;
+    color: white;
+    border-color: #171714;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+    padding: 16px;
+    font-size: 10px;
+  }
+`;
 
 const DetailsWrapper = styled.section`
-  margin-top: 2.5rem;
+  margin-top: 25px;
   padding: 1.8rem;
   background: #faf9f6;
   border: 1px solid #eae6df;
   border-radius: 4px;
+  animation: ${reveal} 0.4s ease both;
 
   @media (max-width: 600px) {
     padding: 1.3rem;
-    margin-top: 2rem;
+    margin-top: 18px;
   }
 `;
 
@@ -128,42 +199,77 @@ const labels = {
 };
 
 export default function ProductDetailsInfo({ details }) {
+  const [isOpen, setIsOpen] = useState(false);
+
   if (!details || typeof details !== "object") return null;
 
   const entries = Object.entries(details).filter(
     ([, value]) =>
-      value !== null && value !== undefined && String(value).trim() !== "",
+      value !== null &&
+      value !== undefined &&
+      String(value).trim() !== ""
   );
 
   if (entries.length === 0) return null;
 
   return (
-    <DetailsWrapper>
-      <DetailsHeader>
-        <HeaderContent>
-          <Eyebrow>Informations & caractéristiques</Eyebrow>
-          <DetailsTitle>
-            <FiInfo size={19} />
-            Détails du produit
-          </DetailsTitle>
-        </HeaderContent>
+    <Container>
+      {/* BOUTON POUR AFFICHER LES DÉTAILS */}
 
-        <HeaderNumber>{String(entries.length).padStart(2, "0")}</HeaderNumber>
-      </DetailsHeader>
+      <ToggleWrapper>
+        <ToggleButton
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+        >
+          <FiInfo size={17} />
 
-      <DetailsList>
-        {entries.map(([key, value]) => (
-          <DetailItem key={key}>
-            <span>{labels[key] || key}</span>
-            <span>{String(value)}</span>
-          </DetailItem>
-        ))}
-      </DetailsList>
+          {isOpen ? "Masquer les détails" : "Voir les détails"}
 
-      <DetailsFooter>
-        <FiArrowUpRight size={14} />
-        Les caractéristiques de cet article
-      </DetailsFooter>
-    </DetailsWrapper>
+          {isOpen ? (
+            <FiChevronUp />
+          ) : (
+            <FiChevronDown />
+          )}
+        </ToggleButton>
+      </ToggleWrapper>
+
+      {/* INFORMATIONS CACHÉES PAR DÉFAUT */}
+
+      {isOpen && (
+        <DetailsWrapper>
+          <DetailsHeader>
+            <HeaderContent>
+              <Eyebrow>
+                Informations & caractéristiques
+              </Eyebrow>
+
+              <DetailsTitle>
+                <FiInfo size={19} />
+                Détails du produit
+              </DetailsTitle>
+            </HeaderContent>
+
+            <HeaderNumber>
+              {String(entries.length).padStart(2, "0")}
+            </HeaderNumber>
+          </DetailsHeader>
+
+          <DetailsList>
+            {entries.map(([key, value]) => (
+              <DetailItem key={key}>
+                <span>{labels[key] || key}</span>
+                <span>{String(value)}</span>
+              </DetailItem>
+            ))}
+          </DetailsList>
+
+          <DetailsFooter>
+            <FiInfo size={14} />
+            Les caractéristiques de cet article
+          </DetailsFooter>
+        </DetailsWrapper>
+      )}
+    </Container>
   );
 }
