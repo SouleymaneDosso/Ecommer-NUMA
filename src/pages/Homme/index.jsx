@@ -59,6 +59,7 @@ const backdropIn = keyframes`
 const PageWrapper = styled.main`
   min-height: 100vh;
   padding-bottom: 100px;
+  padding-top: 50px;
 
   background: ${({ $isdark }) =>
     $isdark
@@ -251,7 +252,7 @@ const FilterBackdrop = styled.div`
 
 const FilterPanel = styled.div`
   position: absolute;
-  top: 50px;
+  top: 80px;
   right: 15px;
 
   width: min(470px, calc(100% - 30px));
