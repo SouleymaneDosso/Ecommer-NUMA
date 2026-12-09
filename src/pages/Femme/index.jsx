@@ -1,16 +1,22 @@
 
-import React, { useState, useEffect, useMemo, useContext } from "react";
+import { useState, useEffect, useMemo, useContext } from "react";
 import styled, { keyframes } from "styled-components";
 import {
+  FiHeart,
   FiCheckCircle,
   FiAlertCircle,
   FiXCircle,
   FiSearch,
+  FiArrowRight,
+  FiShoppingBag,
+  FiX,
   FiChevronDown,
-  FiArrowUpRight,
+  FiSliders,
+  FiCheck,
 } from "react-icons/fi";
+
 import { useNavigate } from "react-router-dom";
-import { ThemeContext } from "../../Utils/Context";
+import { ThemeContext, PanierContext } from "../../Utils/Context";
 import Boutonsfavoris from "../../components/Boutonsfavoris";
 
 /* =========================================================
@@ -18,19 +24,23 @@ import Boutonsfavoris from "../../components/Boutonsfavoris";
 ========================================================= */
 
 const fadeUp = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
+
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
 `;
 
 const shimmer = keyframes`
-  0% { background-position: -600px 0; }
-  100% { background-position: 600px 0; }
+  0% { background-position: -500px 0; }
+  100% { background-position: 500px 0; }
+`;
+
+const drawerIn = keyframes`
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 `;
 
 /* =========================================================
@@ -38,309 +48,576 @@ const shimmer = keyframes`
 ========================================================= */
 
 const PageWrapper = styled.main`
-  width: 100%;
   min-height: 100vh;
-  box-sizing: border-box;
-  padding: 3rem 5% 6rem;
+  padding-bottom: 100px;
+  padding-top: 50px;
 
-  background: ${({ $isdark }) => ($isdark ? "#101010" : "#f8f7f3")};
-  color: ${({ $isdark }) => ($isdark ? "#f7f5f0" : "#171714")};
+  background: ${({ $isdark }) =>
+    $isdark
+      ? "linear-gradient(180deg,#0a0a0a,#111 45%,#0a0a0a)"
+      : "linear-gradient(180deg,#fff,#fafafa 45%,#fff)"};
 
-  transition: background 0.3s ease, color 0.3s ease;
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  transition: background .3s ease, color .3s ease;
+  overflow-x: hidden;
+`;
 
-  @media (max-width: 900px) {
-    padding: 2.5rem 3% 4rem;
-  }
+const Content = styled.div`
+  width: min(1300px, 88%);
+  margin: 0 auto;
 
-  @media (max-width: 600px) {
-    padding: 1.5rem 3% 3rem;
+  @media (max-width: 768px) {
+    width: calc(100% - 32px);
   }
 `;
 
 /* =========================================================
-   HEADER
+   TOOLBAR
 ========================================================= */
 
-const PageHeader = styled.header`
+const Toolbar = styled.section`
+  position: sticky;
+  top: 0;
+  z-index: 30;
+
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-  margin-bottom: 3rem;
+  align-items: center;
+  gap: 20px;
 
-  @media (max-width: 1050px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.8rem;
+  padding: 20px 0;
+  margin-bottom: 35px;
+
+  background: ${({ $isdark }) =>
+    $isdark ? "rgba(10,10,10,.94)" : "rgba(255,255,255,.94)"};
+
+  backdrop-filter: blur(18px);
+
+  border-bottom: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+
+  @media (max-width: 650px) {
+    gap: 12px;
   }
 `;
 
-const TitleArea = styled.div`
-  flex-shrink: 0;
+const ToolbarInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  strong {
+    font-size: .82rem;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: .68rem;
+    opacity: .5;
+  }
 `;
 
-const Eyebrow = styled.span`
+const FilterTrigger = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  min-width: 190px;
+  padding: 13px 17px;
+
+  border: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.13)"};
+
+  background: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+  color: inherit;
+  cursor: pointer;
+  transition: .25s ease;
+
+  &:hover {
+    border-color: currentColor;
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 650px) {
+    min-width: 145px;
+    padding: 12px;
+    gap: 12px;
+  }
+`;
+
+const TriggerLeft = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 0.9rem;
 
-  font-size: 0.62rem;
+  font-size: .75rem;
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-
-  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#888")};
-
-  &::before {
-    content: "";
-    width: 27px;
-    height: 1px;
-    background: currentColor;
-  }
 `;
 
-const PageTitle = styled.h1`
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(3rem, 6vw, 5.4rem);
-  line-height: 0.95;
-  font-weight: 400;
-  letter-spacing: -3px;
-`;
-
-const HeaderDescription = styled.p`
-  margin: 1rem 0 0;
-  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#777")};
-  font-size: 0.83rem;
-  letter-spacing: 0.2px;
-`;
-
-const ControlsWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-
-  @media (max-width: 1050px) {
-    justify-content: flex-start;
-  }
+const TriggerArrow = styled(FiChevronDown)`
+  font-size: 17px;
+  transition: transform .3s ease;
+  transform: rotate(${({ $open }) => ($open ? "180deg" : "0deg")});
 `;
 
 /* =========================================================
-   SEARCH
+   FILTER DRAWER
 ========================================================= */
+
+const FilterBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  background: rgba(0,0,0,.62);
+  backdrop-filter: blur(5px);
+  animation: ${fadeIn} .25s ease;
+`;
+
+const FilterPanel = styled.div`
+  position: absolute;
+  top: 70px;
+  right: 15px;
+
+  width: min(470px, calc(100% - 30px));
+  height: calc(100dvh - 90px);
+
+  display: flex;
+  flex-direction: column;
+
+  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+
+  box-shadow: 0 20px 80px rgba(0,0,0,.3);
+  border-radius: 8px;
+  overflow: hidden;
+
+  animation: ${drawerIn} .35s cubic-bezier(.2,.8,.2,1);
+
+  @media (max-width: 480px) {
+    top: 70px;
+    right: 10px;
+    width: calc(100% - 20px);
+    height: calc(100dvh - 90px);
+  }
+`;
+
+const PanelHeader = styled.div`
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 22px 28px;
+
+  border-bottom: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)"};
+
+  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
+
+  @media (max-width: 480px) {
+    padding: 18px 20px;
+  }
+`;
+
+const PanelHeading = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  span {
+    font-size: .65rem;
+    letter-spacing: 2px;
+    opacity: .5;
+    text-transform: uppercase;
+  }
+
+  strong {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -.5px;
+  }
+`;
+
+const CloseButton = styled.button`
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.1)"};
+
+  background: ${({ $isdark }) => ($isdark ? "#202020" : "#f6f6f6")};
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+  transition: .25s ease;
+
+  &:hover {
+    transform: rotate(90deg);
+  }
+`;
+
+const PanelBody = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 25px 28px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: ${({ $isdark }) => ($isdark ? "#444" : "#ddd")};
+  }
+
+  @media (max-width: 480px) {
+    padding: 22px 20px;
+  }
+`;
+
+const SectionLabel = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+
+  span:last-child {
+    opacity: .45;
+    font-weight: 400;
+  }
+`;
 
 const SearchBox = styled.div`
   position: relative;
-  width: 220px;
-
-  @media (max-width: 700px) {
-    width: 100%;
-  }
+  margin-bottom: 30px;
 `;
 
 const SearchIcon = styled(FiSearch)`
   position: absolute;
-  left: 14px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
-  color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
-  pointer-events: none;
+  font-size: 17px;
+  opacity: .45;
 `;
 
 const SearchInput = styled.input`
-  box-sizing: border-box;
   width: 100%;
-  height: 45px;
-  padding: 0 14px 0 40px;
+  box-sizing: border-box;
+  padding: 15px 42px 15px 45px;
 
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#dedbd3")};
-  background: ${({ $isdark }) => ($isdark ? "#181818" : "#fff")};
-  color: ${({ $isdark }) => ($isdark ? "#fff" : "#171714")};
+  border: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.1)"};
 
+  background: ${({ $isdark }) => ($isdark ? "#1d1d1d" : "#f8f8f8")};
+  color: inherit;
   outline: none;
   font-size: 16px;
-  transition: border 0.2s ease;
+  transition: .25s ease;
 
   &:focus {
-    border-color: ${({ $isdark }) => ($isdark ? "#aaa" : "#171714")};
+    border-color: currentColor;
   }
 
   &::placeholder {
-    color: #999;
+    opacity: .4;
   }
 `;
 
-/* =========================================================
-   FILTERS
-========================================================= */
-
-const FilterWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px;
-
-  background: ${({ $isdark }) => ($isdark ? "#191919" : "#eeece6")};
-  border-radius: 40px;
-
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (max-width: 700px) {
-    width: 100%;
-  }
-`;
-
-const FilterButton = styled.button`
-  flex-shrink: 0;
-  border: none;
-  border-radius: 30px;
-  padding: 10px 15px;
-
-  background: ${({ $active, $isdark }) =>
-    $active ? ($isdark ? "#f5f2eb" : "#171714") : "transparent"};
-
-  color: ${({ $active, $isdark }) =>
-    $active ? ($isdark ? "#171714" : "#fff") : $isdark ? "#aaa" : "#555"};
-
-  font-size: 0.61rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.25s ease;
-
-  &:hover {
-    color: ${({ $active, $isdark }) =>
-      $active ? undefined : $isdark ? "#fff" : "#111"};
-  }
-`;
-
-/* =========================================================
-   SORT
-========================================================= */
-
-const SortBox = styled.div`
-  position: relative;
-`;
-
-const Select = styled.select`
-  appearance: none;
-  height: 45px;
-  min-width: 150px;
-  padding: 0 35px 0 13px;
-
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#dedbd3")};
-  background: ${({ $isdark }) => ($isdark ? "#181818" : "#fff")};
-  color: ${({ $isdark }) => ($isdark ? "#fff" : "#171714")};
-
-  font-size: 0.7rem;
-  cursor: pointer;
-  outline: none;
-
-  @media (max-width: 700px) {
-    width: 100%;
-  }
-`;
-
-const SelectIcon = styled(FiChevronDown)`
+const ClearSearch = styled.button`
   position: absolute;
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  pointer-events: none;
-  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#555")};
+
+  width: 25px;
+  height: 25px;
+  border: none;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: ${({ $isdark }) => ($isdark ? "#333" : "#e9e9e9")};
+  color: inherit;
+  cursor: pointer;
 `;
 
-/* =========================================================
-   COLLECTION INFO
-========================================================= */
+const CategoryList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+`;
 
-const CollectionInfo = styled.div`
+const CategoryItem = styled.button`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#292929" : "#e4e1da")};
+
+  width: 100%;
+  padding: 16px 15px;
+
+  border: 1px solid
+    ${({ $active, $isdark }) =>
+      $active
+        ? $isdark ? "#fff" : "#111"
+        : $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+
+  background: ${({ $active, $isdark }) =>
+    $active ? ($isdark ? "#fff" : "#111") : "transparent"};
+
+  color: ${({ $active, $isdark }) =>
+    $active ? ($isdark ? "#111" : "#fff") : "inherit"};
+
+  text-align: left;
+  cursor: pointer;
+  transition: .22s ease;
+
+  span {
+    font-size: .85rem;
+    font-weight: ${({ $active }) => ($active ? "700" : "500")};
+  }
+
+  small {
+    font-size: .7rem;
+    opacity: .6;
+  }
+
+  &:hover {
+    border-color: currentColor;
+    transform: translateX(3px);
+  }
 `;
 
-const CollectionLabel = styled.span`
-  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#777")};
-  font-size: 0.65rem;
-  letter-spacing: 1.5px;
+const SortList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+`;
+
+const SortOption = styled.button`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  padding: 15px;
+
+  border: 1px solid
+    ${({ $active, $isdark }) =>
+      $active
+        ? $isdark ? "#fff" : "#111"
+        : $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)"};
+
+  background: ${({ $active, $isdark }) =>
+    $active
+      ? $isdark ? "rgba(255,255,255,.07)" : "#f6f6f6"
+      : "transparent"};
+
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: .2s ease;
+
+  span {
+    font-size: .8rem;
+  }
+
+  &:hover {
+    border-color: currentColor;
+  }
+`;
+
+const CheckCircle = styled.div`
+  width: 20px;
+  height: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  background: ${({ $active, $isdark }) =>
+    $active ? ($isdark ? "#fff" : "#111") : "transparent"};
+
+  border: 1px solid
+    ${({ $active, $isdark }) =>
+      $active ? ($isdark ? "#fff" : "#111") : $isdark ? "#555" : "#ccc"};
+
+  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
+  font-size: 11px;
+`;
+
+const PanelFooter = styled.div`
+  flex-shrink: 0;
+
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px;
+
+  padding: 18px 28px;
+
+  border-top: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)"};
+
+  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
+
+  @media (max-width: 480px) {
+    padding: 15px 20px;
+  }
+`;
+
+const ResetButton = styled.button`
+  padding: 15px 10px;
+  border: 1px solid
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.2)" : "#ddd")};
+
+  background: transparent;
+  color: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .7px;
   text-transform: uppercase;
+  cursor: pointer;
+  transition: .25s ease;
+
+  &:hover {
+    border-color: currentColor;
+  }
 `;
 
-const ProductCount = styled.span`
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: ${({ $isdark }) => ($isdark ? "#ddd" : "#333")};
+const ApplyButton = styled.button`
+  padding: 15px 10px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
+
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: .25s ease;
+
+  &:hover {
+    opacity: .8;
+    transform: translateY(-2px);
+  }
 `;
 
 /* =========================================================
-   GRID
+   ACTIVE FILTERS
+========================================================= */
+
+const ActiveFilters = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -15px 0 30px;
+`;
+
+const ActiveTag = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 11px;
+
+  border: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.17)" : "#e4e4e4"};
+
+  background: ${({ $isdark }) => ($isdark ? "#191919" : "#fff")};
+  color: inherit;
+  font-size: .68rem;
+  cursor: pointer;
+`;
+
+/* =========================================================
+   PRODUCT GRID
 ========================================================= */
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 55px;
+  animation: ${fadeIn} .6s ease;
 
-  @media (min-width: 700px) {
+  @media (max-width: 1100px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem 1.3rem;
   }
 
-  @media (min-width: 1150px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3rem 1.5rem;
+  @media (max-width: 780px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 35px;
   }
 
-  @media (max-width: 500px) {
-    gap: 1.6rem 0.65rem;
+  @media (max-width: 480px) {
+    column-gap: 8px;
+    row-gap: 30px;
   }
 `;
-
-/* =========================================================
-   CARD
-========================================================= */
 
 const ProductCard = styled.article`
   min-width: 0;
   cursor: pointer;
-  animation: ${fadeUp} 0.55s ease both;
-  transition: transform 0.35s ease;
+  animation: ${fadeUp} .55s ease both;
 
-  &:hover {
-    transform: translateY(-5px);
+  &:hover .product-image {
+    transform: scale(1.045);
   }
 
-  @media (max-width: 600px) {
-    &:hover {
-      transform: none;
-    }
+  &:hover .product-overlay {
+    opacity: 1;
+  }
+
+  &:hover .quick-button {
+    transform: translateY(0);
+    opacity: 1;
   }
 `;
-
-/* =========================================================
-   IMAGE
-========================================================= */
 
 const ImageWrapper = styled.div`
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4/5;
   overflow: hidden;
-  background: ${({ $isdark }) => ($isdark ? "#1d1d1d" : "#ebe9e3")};
+
+  background: ${({ $isdark }) => ($isdark ? "#191919" : "#f3f3f1")};
+  margin-bottom: 14px;
 `;
 
 const ProductImage = styled.img`
@@ -351,48 +628,78 @@ const ProductImage = styled.img`
   object-fit: cover;
 
   opacity: ${({ $active }) => ($active ? 1 : 0)};
+  transition: opacity .45s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+`;
 
-  transition: opacity 0.5s ease, transform 0.8s ease;
+const ProductOverlay = styled.div`
+  position: absolute;
+  inset: 0;
 
-  ${ProductCard}:hover & {
-    transform: scale(1.045);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 14px;
+
+  background: linear-gradient(to top, rgba(0,0,0,.48), transparent 45%);
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+
+  @media (max-width: 780px) {
+    display: none;
   }
 `;
 
-const ImageShade = styled.div`
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.12),
-    transparent 30%,
-    transparent 70%,
-    rgba(0, 0, 0, 0.08)
-  );
-  pointer-events: none;
+const OverlayText = styled.span`
+  color: white;
+  font-size: .65rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+`;
+
+const QuickButton = styled.button`
+  position: relative;
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 10px 13px;
+  border: none;
+  background: white;
+  color: #111;
+
+  font-size: .65rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  transform: translateY(12px);
+  opacity: 0;
+  transition: .3s ease;
+  pointer-events: auto;
 `;
 
 const Badge = styled.div`
   position: absolute;
   top: 12px;
   left: 12px;
-  z-index: 3;
+  z-index: 5;
 
-  padding: 7px 10px;
+  padding: 7px 9px;
+  background: rgba(255,255,255,.94);
+  color: #111;
 
-  background: ${({ $promo }) => ($promo ? "#a43b32" : "#f8f6f0")};
-  color: ${({ $promo }) => ($promo ? "#fff" : "#171714")};
-
-  font-size: 0.52rem;
-  font-weight: 800;
-  letter-spacing: 1.4px;
+  font-size: .56rem;
+  font-weight: 700;
+  letter-spacing: 1.3px;
   text-transform: uppercase;
 
-  @media (max-width: 600px) {
+  @media (max-width: 480px) {
     top: 7px;
     left: 7px;
     padding: 5px 7px;
-    font-size: 0.43rem;
+    font-size: .48rem;
   }
 `;
 
@@ -404,75 +711,37 @@ const DiscountBadge = styled.div`
 
   padding: 6px 9px;
   background: #a43b32;
-  color: #fff;
-
-  font-size: 0.58rem;
+  color: white;
+  font-size: .58rem;
   font-weight: 800;
-  letter-spacing: 0.7px;
 
   @media (max-width: 600px) {
     left: 7px;
     bottom: 7px;
     padding: 5px 6px;
-    font-size: 0.48rem;
+    font-size: .48rem;
   }
 `;
-
-/* =========================================================
-   FAVORITES
-========================================================= */
-
-const FavoriteWrapper = styled.div`
-  position: absolute;
-  top: 11px;
-  right: 11px;
-  z-index: 4;
-
-  width: 37px;
-  height: 37px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-
-  @media (max-width: 600px) {
-    top: 7px;
-    right: 7px;
-    width: 31px;
-    height: 31px;
-  }
-`;
-
-/* =========================================================
-   PRODUCT INFO
-========================================================= */
 
 const CardContent = styled.div`
-  padding: 0.9rem 0.1rem 0;
+  padding: 0 2px;
+`;
+
+const ProductTop = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 `;
 
 const ProductTitle = styled.h2`
-  min-width: 0;
   margin: 0;
+  font-size: .86rem;
+  line-height: 1.35;
+  font-weight: 500;
 
-  color: ${({ $isdark }) => ($isdark ? "#f7f5f0" : "#171714")};
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 0.98rem;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.1px;
-
-  display: -webkit-box;
-  -webkit-line-clamp: 2;c
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  @media (max-width: 600px) {
-    font-size: 0.78rem;
+  @media (max-width: 480px) {
+    font-size: .74rem;
   }
 `;
 
@@ -480,64 +749,93 @@ const PriceRow = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
   margin-top: 8px;
 `;
 
 const ProductPrice = styled.span`
-  color: ${({ $promo, $isdark }) =>
-    $promo ? "#b04439" : $isdark ? "#f0eee8" : "#171714"};
-
-  font-size: 0.84rem;
+  font-size: .86rem;
   font-weight: 700;
-  letter-spacing: 0.1px;
 
-  @media (max-width: 600px) {
-    font-size: 0.73rem;
+  @media (max-width: 480px) {
+    font-size: .76rem;
   }
 `;
 
 const OldPrice = styled.span`
-  color: ${({ $isdark }) => ($isdark ? "#888" : "#999")};
-  font-size: 0.72rem;
+  font-size: .76rem;
   text-decoration: line-through;
-  text-decoration-thickness: 1px;
+  opacity: .45;
 
-  @media (max-width: 600px) {
-    font-size: 0.64rem;
+  @media (max-width: 480px) {
+    font-size: .68rem;
   }
 `;
 
-const ProductMeta = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5px;
-  margin-top: 11px;
-`;
-
 const Gadget = styled.span`
-  font-size: 0.5rem;
-  letter-spacing: 1.2px;
+  flex-shrink: 0;
+  padding: 5px 7px;
+
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
+
+  font-size: .5rem;
+  letter-spacing: .8px;
   text-transform: uppercase;
-  color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
 `;
 
 const Validation = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-top: 5px;
 
-  font-size: 0.56rem;
+  font-size: .56rem;
   font-weight: 600;
-
   color: ${({ $disponible }) => ($disponible ? "#39815b" : "#b04439")};
 
   @media (max-width: 600px) {
-    font-size: 0.47rem;
+    font-size: .47rem;
+  }
+`;
+
+/* =========================================================
+   LOAD MORE
+========================================================= */
+
+const LoadMoreWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-top: 70px;
+`;
+
+const LoadMore = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 15px 25px;
+
+  border: 1px solid
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.25)" : "#111")};
+
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition: .25s ease;
+
+  &:hover {
+    background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+    color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
+    transform: translateY(-3px);
   }
 `;
 
@@ -546,146 +844,202 @@ const Validation = styled.div`
 ========================================================= */
 
 const EmptyState = styled.div`
-  padding: 5rem 1rem;
+  grid-column: 1/-1;
+  min-height: 300px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
   text-align: center;
-  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#777")};
+  padding: 40px;
 
-  h2 {
-    margin: 0 0 0.7rem;
-    color: ${({ $isdark }) => ($isdark ? "#fff" : "#171714")};
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.8rem;
-    font-weight: 400;
-  }
-
-  p {
-    font-size: 0.8rem;
-  }
+  border: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"};
 `;
 
-/* =========================================================
-   LOAD MORE
-========================================================= */
+const EmptyIcon = styled.div`
+  width: 60px;
+  height: 60px;
 
-const LoadMore = styled.button`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 4rem auto 0;
-  padding: 14px 30px;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 18px;
 
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#777" : "#171714")};
-  background: transparent;
-  color: ${({ $isdark }) => ($isdark ? "#fff" : "#171714")};
+  background: ${({ $isdark }) => ($isdark ? "#1b1b1b" : "#f3f3f3")};
+  font-size: 24px;
+`;
 
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+const EmptyTitle = styled.h3`
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+`;
 
-  cursor: pointer;
-  transition: all 0.25s ease;
-
-  &:hover {
-    background: ${({ $isdark }) => ($isdark ? "#fff" : "#171714")};
-    color: ${({ $isdark }) => ($isdark ? "#171714" : "#fff")};
-  }
+const EmptyText = styled.p`
+  margin: 0;
+  max-width: 430px;
+  line-height: 1.7;
+  opacity: .6;
+  font-size: .9rem;
 `;
 
 /* =========================================================
-   SKELETON
+   LOADING
 ========================================================= */
 
 const SkeletonGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 1rem;
+  width: min(1300px, 88%);
+  margin: 60px auto;
 
-  @media (min-width: 700px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 780px) {
+    width: calc(100% - 32px);
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 `;
 
 const SkeletonCard = styled.div`
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  background: linear-gradient(90deg, #eee 0%, #ddd 50%, #eee 100%);
-  background-size: 800px 100%;
-  animation: ${shimmer} 1.2s infinite linear;
+  aspect-ratio: 4/5;
+
+  background: linear-gradient(
+    90deg,
+    ${({ $isdark }) => ($isdark ? "#151515" : "#eee")} 0%,
+    ${({ $isdark }) => ($isdark ? "#222" : "#f8f8f8")} 50%,
+    ${({ $isdark }) => ($isdark ? "#151515" : "#eee")} 100%
+  );
+
+  background-size: 500px 100%;
+  animation: ${shimmer} 1.3s infinite linear;
 `;
 
 /* =========================================================
-   MODAL
+   LOGIN MODAL
 ========================================================= */
 
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  padding: 1rem;
+  z-index: 3000;
 
   display: ${({ $show }) => ($show ? "flex" : "none")};
   align-items: center;
   justify-content: center;
 
-  background: rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(5px);
-  z-index: 1000;
+  padding: 20px;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(10px);
+  animation: ${fadeIn} .25s ease;
 `;
 
 const ModalContent = styled.div`
-  width: 100%;
-  max-width: 410px;
-  padding: 2.5rem 2rem;
-  box-sizing: border-box;
+  position: relative;
+  width: min(440px, 100%);
+  padding: 45px 35px;
 
-  background: #f8f7f3;
-  color: #171714;
+  background: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+
   text-align: center;
+  box-shadow: 0 30px 100px rgba(0,0,0,.3);
+  animation: ${fadeUp} .35s ease;
 
-  h2 {
-    margin: 0 0 0.8rem;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.7rem;
-    font-weight: 400;
-  }
-
-  p {
-    color: #777;
-    line-height: 1.7;
-    font-size: 0.85rem;
+  @media (max-width: 480px) {
+    padding: 35px 22px;
   }
 `;
 
+const ModalClose = styled.button`
+  position: absolute;
+  top: 15px;
+  right: 15px;
+
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: ${({ $isdark }) => ($isdark ? "#242424" : "#f2f2f2")};
+  color: inherit;
+  cursor: pointer;
+`;
+
+const ModalIcon = styled.div`
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
+  font-size: 25px;
+`;
+
+const ModalTitle = styled.h2`
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+`;
+
+const ModalText = styled.p`
+  margin: 0 auto;
+  max-width: 330px;
+  line-height: 1.7;
+  opacity: .65;
+  font-size: .9rem;
+`;
+
 const ModalButton = styled.button`
-  margin-top: 1rem;
-  padding: 13px 26px;
-  border: 1px solid #171714;
-  background: #171714;
-  color: white;
+  margin-top: 28px;
+  width: 100%;
+  padding: 14px;
+
+  border: none;
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
 
   cursor: pointer;
-  font-size: 0.67rem;
   font-weight: 700;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-
-  transition: all 0.25s ease;
+  letter-spacing: .5px;
+  transition: .25s ease;
 
   &:hover {
-    background: transparent;
-    color: #171714;
+    transform: translateY(-2px);
+    opacity: .88;
   }
 `;
 
 /* =========================================================
-   COMPONENT
+   COMPONENT FEMME
 ========================================================= */
 
 export default function Femme() {
   const navigate = useNavigate();
-  const { theme } = useContext(ThemeContext);
 
+  const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
+
+  const { ajouterPanier } = useContext(PanierContext);
+
+  const token = localStorage.getItem("token");
 
   const [products, setProducts] = useState([]);
   const [favorites, setFavorites] = useState([]);
@@ -698,56 +1052,86 @@ export default function Femme() {
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(12);
   const [showModal, setShowModal] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
-  const token = localStorage.getItem("token");
+  /* =======================================================
+     SCROLL LOCK
+  ======================================================= */
 
-  /* =========================================================
+  useEffect(() => {
+    if (!showFilters) return;
+
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+
+    const previousBodyStyle = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+
+    const previousHtmlOverflow = html.style.overflow;
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setShowFilters(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      body.style.position = previousBodyStyle.position;
+      body.style.top = previousBodyStyle.top;
+      body.style.left = previousBodyStyle.left;
+      body.style.right = previousBodyStyle.right;
+      body.style.width = previousBodyStyle.width;
+      body.style.overflow = previousBodyStyle.overflow;
+
+      html.style.overflow = previousHtmlOverflow;
+
+      window.scrollTo(0, scrollY);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showFilters]);
+
+  /* =======================================================
      STOCK
-  ========================================================= */
+  ======================================================= */
 
   const calculStock = (stockParVariation = {}) => {
     return Object.values(stockParVariation).reduce((total, tailles) => {
       return (
         total +
-        Object.values(tailles).reduce((n, v) => n + Number(v || 0), 0)
+        Object.values(tailles).reduce((v, n) => v + Number(n), 0)
       );
     }, 0);
   };
 
-  /* =========================================================
-     PRIX ET RÉDUCTION
-  ========================================================= */
-
-  const calculReduction = (prixAvant, prixActuel) => {
-    const ancien = Number(prixAvant);
-    const actuel = Number(prixActuel);
-
-    if (
-      !Number.isFinite(ancien) ||
-      !Number.isFinite(actuel) ||
-      ancien <= actuel ||
-      ancien <= 0
-    ) {
-      return 0;
-    }
-
-    return Math.round(((ancien - actuel) / ancien) * 100);
-  };
-
-  const formatPrice = (price) => {
-    return Number(price || 0).toLocaleString("fr-FR") + " FCFA";
-  };
-
-  /* =========================================================
-     FETCH PRODUITS
-  ========================================================= */
+  /* =======================================================
+     FETCH PRODUCTS FEMME
+  ======================================================= */
 
   useEffect(() => {
     let mounted = true;
 
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/produits`);
+        const res = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/produits`
+        );
 
         if (!res.ok) {
           throw new Error("Impossible de récupérer les produits.");
@@ -759,7 +1143,7 @@ export default function Femme() {
           (p) =>
             p.images?.length &&
             p.genre?.toLowerCase() === "femme" &&
-            !(p.precommande === true && p.disponible === false),
+            !(p.precommande === true && p.disponible === false)
         );
 
         if (!mounted) return;
@@ -775,10 +1159,12 @@ export default function Femme() {
 
         setImageIndexes(indexes);
       } catch (error) {
-        console.error("Erreur chargement produits :", error);
+        console.error(error);
       } finally {
         if (mounted) {
-          setLoading(false);
+          setTimeout(() => {
+            if (mounted) setLoading(false);
+          }, 400);
         }
       }
     };
@@ -790,30 +1176,30 @@ export default function Femme() {
     };
   }, []);
 
-  /* =========================================================
-     FAVORIS
-  ========================================================= */
+  /* =======================================================
+     FAVORITES
+  ======================================================= */
 
   useEffect(() => {
-    if (!token) {
-      setFavorites([]);
-      return;
-    }
+    if (!token) return;
 
     fetch(`${import.meta.env.VITE_API_URL}/api/favorites`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
-      .then((res) => {
-        if (!res.ok) throw new Error("Erreur de récupération des favoris");
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((data) => {
-        setFavorites(data.map((f) => f.productId?._id).filter(Boolean));
+        setFavorites(
+          data.map((f) => f.productId?._id).filter(Boolean)
+        );
       })
-      .catch((error) => console.error("Erreur favoris :", error));
+      .catch(console.error);
   }, [token]);
+
+  /* =======================================================
+     TOGGLE FAVORITE
+  ======================================================= */
 
   const toggleFavorite = async (id) => {
     if (!token) {
@@ -833,7 +1219,7 @@ export default function Femme() {
           body: JSON.stringify({
             productId: id,
           }),
-        },
+        }
       );
 
       const data = await res.json();
@@ -841,7 +1227,7 @@ export default function Femme() {
       if (res.ok) {
         if (data.active) {
           setFavorites((prev) =>
-            prev.includes(id) ? prev : [...prev, id],
+            prev.includes(id) ? prev : [...prev, id]
           );
         } else {
           setFavorites((prev) => prev.filter((f) => f !== id));
@@ -852,9 +1238,9 @@ export default function Femme() {
     }
   };
 
-  /* =========================================================
-     CAROUSEL AUTOMATIQUE
-  ========================================================= */
+  /* =======================================================
+     IMAGE SLIDER
+  ======================================================= */
 
   useEffect(() => {
     if (!products.length) return;
@@ -864,9 +1250,8 @@ export default function Femme() {
         const updated = { ...prev };
 
         products.forEach((p) => {
-          if (!p.images?.length) return;
-
-          updated[p._id] = ((prev[p._id] || 0) + 1) % p.images.length;
+          updated[p._id] =
+            ((prev[p._id] || 0) + 1) % p.images.length;
         });
 
         return updated;
@@ -876,21 +1261,62 @@ export default function Femme() {
     return () => clearInterval(interval);
   }, [products]);
 
-  /* =========================================================
-     FILTRE / RECHERCHE / TRI
-  ========================================================= */
+  /* =======================================================
+     CATEGORY COUNTS
+  ======================================================= */
 
-  const filteredProducts = useMemo(() => {
+  const categoryCounts = useMemo(() => {
+    return {
+      tout: products.length,
+
+      haut: products.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "haut"
+      ).length,
+
+      bas: products.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "bas"
+      ).length,
+
+      robe: products.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "robe"
+      ).length,
+
+      chaussure: products.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "chaussure"
+      ).length,
+    };
+  }, [products]);
+
+  const categories = [
+    { value: "tout", label: "Toutes les pièces" },
+    { value: "haut", label: "Hauts" },
+    { value: "bas", label: "Bas" },
+    { value: "robe", label: "Robes" },
+    { value: "chaussure", label: "Chaussures" },
+  ];
+
+  const sortOptions = [
+    { value: "default", label: "Ordre par défaut" },
+    { value: "asc", label: "Prix croissant" },
+    { value: "desc", label: "Prix décroissant" },
+  ];
+
+  /* =======================================================
+     FILTER + SEARCH + SORT
+  ======================================================= */
+
+  const allFilteredProducts = useMemo(() => {
     let filtered =
       filter === "tout"
         ? [...products]
         : products.filter(
-            (p) => p.categorie?.toLowerCase().trim() === filter,
+            (p) =>
+              p.categorie?.toLowerCase().trim() === filter
           );
 
     if (search.trim()) {
       filtered = filtered.filter((p) =>
-        p.title?.toLowerCase().includes(search.trim().toLowerCase()),
+        p.title?.toLowerCase().includes(search.toLowerCase().trim())
       );
     }
 
@@ -905,145 +1331,182 @@ export default function Femme() {
     return filtered;
   }, [products, filter, sort, search]);
 
-  const visibleProducts = filteredProducts.slice(0, limit);
+  const filteredProducts = useMemo(() => {
+    return allFilteredProducts.slice(0, limit);
+  }, [allFilteredProducts, limit]);
 
-  /* =========================================================
+  /* =======================================================
+     RESET FILTERS
+  ======================================================= */
+
+  const resetFilters = () => {
+    setFilter("tout");
+    setSort("default");
+    setSearch("");
+    setLimit(12);
+  };
+
+  /* =======================================================
      LOADING
-  ========================================================= */
+  ======================================================= */
 
   if (loading) {
     return (
       <PageWrapper $isdark={$isdark}>
         <SkeletonGrid>
           {Array.from({ length: 8 }).map((_, index) => (
-            <SkeletonCard key={index} />
+            <SkeletonCard key={index} $isdark={$isdark} />
           ))}
         </SkeletonGrid>
       </PageWrapper>
     );
   }
 
-  /* =========================================================
-     RENDER
-  ========================================================= */
+  /* =======================================================
+     UI
+  ======================================================= */
 
   return (
     <PageWrapper $isdark={$isdark}>
-      <PageHeader>
-        <TitleArea>
-          <Eyebrow $isdark={$isdark}>Collection 2026</Eyebrow>
-          <PageTitle>Femme.</PageTitle>
-          <HeaderDescription $isdark={$isdark}>
-            L'élégance se révèle dans chaque détail.
-          </HeaderDescription>
-        </TitleArea>
+      <Content>
+        {/* TOOLBAR */}
 
-        <ControlsWrapper>
-          <SearchBox>
-            <SearchIcon $isdark={$isdark} />
+        <Toolbar $isdark={$isdark}>
+          <ToolbarInfo>
+            <strong>Collection Femme</strong>
+            <span>
+              {allFilteredProducts.length} résultat
+              {allFilteredProducts.length > 1 ? "s" : ""}
+            </span>
+          </ToolbarInfo>
 
-            <SearchInput
-              $isdark={$isdark}
-              placeholder="Rechercher une pièce..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setLimit(12);
-              }}
-            />
-          </SearchBox>
+          <FilterTrigger
+            $isdark={$isdark}
+            onClick={() => setShowFilters(true)}
+            aria-expanded={showFilters}
+            aria-label="Ouvrir les filtres"
+          >
+            <TriggerLeft>
+              <FiSliders size={17} />
+              Filtrer
+            </TriggerLeft>
 
-          <FilterWrapper $isdark={$isdark}>
-            {["tout", "haut", "bas", "robe", "chaussure"].map((cat) => (
-              <FilterButton
-                key={cat}
-                $active={filter === cat}
+            <TriggerArrow $open={showFilters} />
+          </FilterTrigger>
+        </Toolbar>
+
+        {/* ACTIVE FILTERS */}
+
+        {(filter !== "tout" || sort !== "default" || search.trim()) && (
+          <ActiveFilters>
+            {filter !== "tout" && (
+              <ActiveTag
                 $isdark={$isdark}
                 onClick={() => {
-                  setFilter(cat);
+                  setFilter("tout");
                   setLimit(12);
                 }}
               >
-                {cat === "tout" ? "Tout" : cat}
-              </FilterButton>
-            ))}
-          </FilterWrapper>
+                {categories.find((c) => c.value === filter)?.label}
+                <FiX />
+              </ActiveTag>
+            )}
 
-          <SortBox>
-            <Select
-              $isdark={$isdark}
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-            >
-              <option value="default">Trier par</option>
-              <option value="asc">Prix croissant</option>
-              <option value="desc">Prix décroissant</option>
-            </Select>
-
-            <SelectIcon $isdark={$isdark} />
-          </SortBox>
-        </ControlsWrapper>
-      </PageHeader>
-
-      <CollectionInfo $isdark={$isdark}>
-        <CollectionLabel $isdark={$isdark}>
-          Notre sélection
-        </CollectionLabel>
-
-        <ProductCount $isdark={$isdark}>
-          {filteredProducts.length} article
-          {filteredProducts.length > 1 ? "s" : ""}
-        </ProductCount>
-      </CollectionInfo>
-
-      {visibleProducts.length > 0 ? (
-        <Grid>
-          {visibleProducts.map((p) => {
-            const isFav = favorites.includes(p._id);
-            const totalStock = calculStock(p.stockParVariation);
-
-            const reduction = calculReduction(p.prixAvant, p.price);
-
-            const isPromo =
-              Number(p.prixAvant) > Number(p.price) &&
-              p.prixAvant !== null &&
-              p.prixAvant !== undefined;
-
-            return (
-              <ProductCard
-                key={p._id}
-                onClick={() => navigate(`/produit/${p._id}`)}
+            {sort !== "default" && (
+              <ActiveTag
+                $isdark={$isdark}
+                onClick={() => {
+                  setSort("default");
+                  setLimit(12);
+                }}
               >
-                <ImageWrapper $isdark={$isdark}>
-                  {p.images.map((img, index) => (
-                    <ProductImage
-                      key={`${p._id}-${index}`}
-                      src={img.url}
-                      alt={p.title}
-                      loading="lazy"
-                      $active={imageIndexes[p._id] === index}
-                    />
-                  ))}
+                {sortOptions.find((s) => s.value === sort)?.label}
+                <FiX />
+              </ActiveTag>
+            )}
 
-                  <ImageShade />
+            {search.trim() && (
+              <ActiveTag
+                $isdark={$isdark}
+                onClick={() => {
+                  setSearch("");
+                  setLimit(12);
+                }}
+              >
+                {search}
+                <FiX />
+              </ActiveTag>
+            )}
 
-                  {p.badge && (
-                    <Badge $promo={p.badge === "promo"}>
-                      {p.badge === "promo"
-                        ? "PROMO"
-                        : p.badge === "new"
-                          ? "NEW"
-                          : p.badge}
-                    </Badge>
-                  )}
+            <ActiveTag $isdark={$isdark} onClick={resetFilters}>
+              Tout effacer
+            </ActiveTag>
+          </ActiveFilters>
+        )}
 
-                  {isPromo && reduction > 0 && (
-                    <DiscountBadge>
-                      -{reduction}%
-                    </DiscountBadge>
-                  )}
+        {/* PRODUCTS */}
 
-                  
+        <Grid>
+          {filteredProducts.length === 0 ? (
+            <EmptyState $isdark={$isdark}>
+              <EmptyIcon $isdark={$isdark}>
+                <FiShoppingBag />
+              </EmptyIcon>
+
+              <EmptyTitle>Aucun produit trouvé</EmptyTitle>
+
+              <EmptyText>
+                Nous n'avons trouvé aucune pièce correspondant à votre
+                recherche. Essayez une autre catégorie ou un autre terme.
+              </EmptyText>
+            </EmptyState>
+          ) : (
+            filteredProducts.map((p, index) => {
+              const isFav = favorites.includes(p._id);
+              const totalStock = calculStock(p.stockParVariation);
+
+              const prixActuel = Number(p.price);
+              const prixAvant = Number(p.prixAvant);
+
+              const hasDiscount =
+                p.prixAvant !== null &&
+                p.prixAvant !== undefined &&
+                Number.isFinite(prixAvant) &&
+                Number.isFinite(prixActuel) &&
+                prixAvant > prixActuel;
+
+              const reduction = hasDiscount
+                ? Math.round(
+                    ((prixAvant - prixActuel) / prixAvant) * 100
+                  )
+                : 0;
+
+              return (
+                <ProductCard
+                  key={p._id}
+                  style={{
+                    animationDelay: `${Math.min(index * 0.04, 0.4)}s`,
+                  }}
+                  onClick={() => navigate(`/produit/${p._id}`)}
+                >
+                  <ImageWrapper $isdark={$isdark}>
+                    {p.images.map((img, imageIndex) => (
+                      <ProductImage
+                        className="product-image"
+                        key={imageIndex}
+                        src={img.url}
+                        alt={p.title}
+                        loading="lazy"
+                        $active={imageIndexes[p._id] === imageIndex}
+                      />
+                    ))}
+
+                    {p.badge && <Badge>{p.badge}</Badge>}
+
+                    {hasDiscount && (
+                      <DiscountBadge>-{reduction}%</DiscountBadge>
+                    )}
+
                     <Boutonsfavoris
                       active={isFav}
                       onClick={(e) => {
@@ -1051,34 +1514,45 @@ export default function Femme() {
                         toggleFavorite(p._id);
                       }}
                     />
-                  
-                </ImageWrapper>
 
-                <CardContent>
-                  <ProductTitle $isdark={$isdark}>
-                    {p.title}
-                  </ProductTitle>
+                    <ProductOverlay className="product-overlay">
+                      <OverlayText>Découvrir</OverlayText>
 
-                  <PriceRow>
-                    <ProductPrice $isdark={$isdark} $promo={isPromo}>
-                      {formatPrice(p.price)}
-                    </ProductPrice>
+                      <QuickButton
+                        className="quick-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/produit/${p._id}`);
+                        }}
+                      >
+                        Voir la pièce
+                        <FiArrowRight />
+                      </QuickButton>
+                    </ProductOverlay>
+                  </ImageWrapper>
 
-                    {isPromo && (
-                      <OldPrice $isdark={$isdark}>
-                        {formatPrice(p.prixAvant)}
-                      </OldPrice>
-                    )}
-                  </PriceRow>
+                  <CardContent>
+                    <ProductTop>
+                      <ProductTitle>{p.title}</ProductTitle>
 
-                  <ProductMeta>
-                    {p.gadget ? (
-                      <Gadget $isdark={$isdark}>
-                        {p.gadget}
-                      </Gadget>
-                    ) : (
-                      <span />
-                    )}
+                      {p.gadget && (
+                        <Gadget $isdark={$isdark}>
+                          {p.gadget}
+                        </Gadget>
+                      )}
+                    </ProductTop>
+
+                    <PriceRow>
+                      <ProductPrice>
+                        {prixActuel.toLocaleString("fr-FR")} FCFA
+                      </ProductPrice>
+
+                      {hasDiscount && (
+                        <OldPrice>
+                          {prixAvant.toLocaleString("fr-FR")} FCFA
+                        </OldPrice>
+                      )}
+                    </PriceRow>
 
                     <Validation $disponible={totalStock > 0}>
                       {totalStock > 10 ? (
@@ -1098,38 +1572,205 @@ export default function Femme() {
                         </>
                       )}
                     </Validation>
-                  </ProductMeta>
-                </CardContent>
-              </ProductCard>
-            );
-          })}
+                  </CardContent>
+                </ProductCard>
+              );
+            })
+          )}
         </Grid>
-      ) : (
-        <EmptyState $isdark={$isdark}>
-          <h2>Aucun article trouvé</h2>
-          <p>Essayez une autre recherche ou sélectionnez une autre catégorie.</p>
-        </EmptyState>
+
+        {/* LOAD MORE */}
+
+        {allFilteredProducts.length > limit && (
+          <LoadMoreWrapper>
+            <LoadMore
+              $isdark={$isdark}
+              onClick={() => setLimit((prev) => prev + 12)}
+            >
+              Voir plus
+              <FiArrowRight />
+            </LoadMore>
+          </LoadMoreWrapper>
+        )}
+      </Content>
+
+      {/* =====================================================
+          FILTER DRAWER
+      ===================================================== */}
+
+      {showFilters && (
+        <FilterBackdrop
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowFilters(false);
+            }
+          }}
+        >
+          <FilterPanel
+            $isdark={$isdark}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filtres des produits femme"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {/* HEADER */}
+
+            <PanelHeader $isdark={$isdark}>
+              <PanelHeading>
+                <span>NUMA / COLLECTION FEMME</span>
+                <strong>Filtrer & Trier</strong>
+              </PanelHeading>
+
+              <CloseButton
+                $isdark={$isdark}
+                onClick={() => setShowFilters(false)}
+                aria-label="Fermer les filtres"
+              >
+                <FiX />
+              </CloseButton>
+            </PanelHeader>
+
+            {/* BODY */}
+
+            <PanelBody $isdark={$isdark}>
+              {/* SEARCH */}
+
+              <SectionLabel>
+                <span>Recherche</span>
+                <span>01</span>
+              </SectionLabel>
+
+              <SearchBox>
+                <SearchIcon />
+
+                <SearchInput
+                  $isdark={$isdark}
+                  placeholder="Rechercher une pièce..."
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setLimit(12);
+                  }}
+                />
+
+                {search && (
+                  <ClearSearch
+                    $isdark={$isdark}
+                    onClick={() => {
+                      setSearch("");
+                      setLimit(12);
+                    }}
+                  >
+                    <FiX />
+                  </ClearSearch>
+                )}
+              </SearchBox>
+
+              {/* CATEGORIES */}
+
+              <SectionLabel>
+                <span>Catégories</span>
+                <span>02</span>
+              </SectionLabel>
+
+              <CategoryList>
+                {categories.map((category) => (
+                  <CategoryItem
+                    key={category.value}
+                    $active={filter === category.value}
+                    $isdark={$isdark}
+                    onClick={() => {
+                      setFilter(category.value);
+                      setLimit(12);
+                    }}
+                  >
+                    <span>{category.label}</span>
+                    <small>
+                      {categoryCounts[category.value]} pièces
+                    </small>
+                  </CategoryItem>
+                ))}
+              </CategoryList>
+
+              {/* SORT */}
+
+              <SectionLabel>
+                <span>Trier les produits</span>
+                <span>03</span>
+              </SectionLabel>
+
+              <SortList>
+                {sortOptions.map((option) => (
+                  <SortOption
+                    key={option.value}
+                    $active={sort === option.value}
+                    $isdark={$isdark}
+                    onClick={() => {
+                      setSort(option.value);
+                      setLimit(12);
+                    }}
+                  >
+                    <span>{option.label}</span>
+
+                    <CheckCircle
+                      $active={sort === option.value}
+                      $isdark={$isdark}
+                    >
+                      {sort === option.value && <FiCheck />}
+                    </CheckCircle>
+                  </SortOption>
+                ))}
+              </SortList>
+            </PanelBody>
+
+            {/* FOOTER */}
+
+            <PanelFooter $isdark={$isdark}>
+              <ResetButton
+                $isdark={$isdark}
+                onClick={resetFilters}
+              >
+                Réinitialiser
+              </ResetButton>
+
+              <ApplyButton
+                $isdark={$isdark}
+                onClick={() => setShowFilters(false)}
+              >
+                Voir {allFilteredProducts.length} pièces
+                <FiArrowRight />
+              </ApplyButton>
+            </PanelFooter>
+          </FilterPanel>
+        </FilterBackdrop>
       )}
 
-      {visibleProducts.length < filteredProducts.length && (
-        <LoadMore
-          $isdark={$isdark}
-          onClick={() => setLimit((prev) => prev + 12)}
-        >
-          Découvrir davantage
-          <FiArrowUpRight />
-        </LoadMore>
-      )}
+      {/* =====================================================
+          LOGIN MODAL
+      ===================================================== */}
 
       <ModalOverlay $show={showModal}>
-        <ModalContent>
-          <h2>Un instant...</h2>
+        <ModalContent $isdark={$isdark}>
+          <ModalClose
+            $isdark={$isdark}
+            onClick={() => setShowModal(false)}
+          >
+            <FiX />
+          </ModalClose>
 
-          <p>
-            Vous devez être connecté pour ajouter un article à vos favoris.
-          </p>
+          <ModalIcon $isdark={$isdark}>
+            <FiHeart />
+          </ModalIcon>
+
+          <ModalTitle>Connexion requise</ModalTitle>
+
+          <ModalText>
+            Connectez-vous à votre compte pour ajouter cette pièce à
+            vos favoris et retrouver votre sélection plus tard.
+          </ModalText>
 
           <ModalButton
+            $isdark={$isdark}
             onClick={() => {
               setShowModal(false);
               navigate("/login");
