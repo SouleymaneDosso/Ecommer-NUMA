@@ -181,7 +181,7 @@ const FilterBackdrop = styled.div`
 
 const FilterPanel = styled.div`
   position: absolute;
-  top: 70px;
+  top: 90px;
   right: 15px;
 
   width: min(470px, calc(100% - 30px));
