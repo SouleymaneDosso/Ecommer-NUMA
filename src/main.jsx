@@ -74,7 +74,6 @@ import ReturnRequestDetailsPage from "./pages/ReturnRequestDetailsPage";
 import AdminRetours from "./pages/AdminRetours";
 import DecisionsRetour from "./pages/DecisionsRetour";
 
-
 function GlobalNotifications() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -478,28 +477,35 @@ const PublicLayout = ({ children }) => {
   );
 };
 
-
 const SEO = () => {
   const location = useLocation();
 
   useEffect(() => {
     const BASE_URL = "https://www.numa.luxe";
 
+    // Ne pas toucher au SEO des fiches produits
     if (location.pathname.startsWith("/produit/")) {
       return;
     }
 
-    if (location.pathname === "/") {
-      document.title =
-        "NUMA | Vêtements premium en Côte d'Ivoire";
-    } else {
-      document.title =
-        "NUMA | Boutique de vêtements premium";
-    }
+    const titres = {
+      "/": "NUMA | Vêtements premium en Côte d'Ivoire",
+      "/homme": "Homme | NUMA - Vêtements premium",
+      "/femme": "Femme | NUMA - Vêtements premium",
+      "/enfant": "Enfant | NUMA - Vêtements premium",
+      "/collections": "Collections | NUMA - Mode premium",
+      "/new": "Nouveautés | NUMA - Nouveaux vêtements",
+      "/promo": "Promotions | NUMA - Bons plans mode",
+      "/apropo": "À propos | NUMA",
+      "/contact": "Contact | NUMA",
+      "/faq": "FAQ | NUMA",
+      "/livraison": "Livraison | NUMA",
+    };
 
-    let canonical = document.querySelector(
-      'link[rel="canonical"]'
-    );
+    document.title =
+      titres[location.pathname] || "NUMA | Boutique de vêtements premium";
+
+    let canonical = document.querySelector('link[rel="canonical"]');
 
     if (!canonical) {
       canonical = document.createElement("link");
@@ -509,9 +515,7 @@ const SEO = () => {
 
     canonical.href = `${BASE_URL}${location.pathname}`;
 
-    const ogUrl = document.querySelector(
-      'meta[property="og:url"]'
-    );
+    const ogUrl = document.querySelector('meta[property="og:url"]');
 
     if (ogUrl) {
       ogUrl.content = canonical.href;
@@ -520,7 +524,6 @@ const SEO = () => {
 
   return null;
 };
-
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -781,7 +784,11 @@ createRoot(document.getElementById("root")).render(
 
             <Route
               path="/mes-decisions-retour"
-              element={<PublicLayout><DecisionsRetour /></PublicLayout>}
+              element={
+                <PublicLayout>
+                  <DecisionsRetour />
+                </PublicLayout>
+              }
             />
 
             <Route
@@ -845,7 +852,10 @@ createRoot(document.getElementById("root")).render(
             />
 
             {/* Pages admin sans Header et Footer */}
-            <Route path="/admin/connexionDossoSouleymane/createurmamansalipapadaoudadosso" element={<AdminLogin />} />
+            <Route
+              path="/admin/connexionDossoSouleymane/createurmamansalipapadaoudadosso"
+              element={<AdminLogin />}
+            />
 
             <Route path="/admin" element={<AdminLayout />}>
               <Route path="dashboard" element={<AdminDashboard />} />
