@@ -80,7 +80,7 @@ const PageWrapper = styled.main`
 
 const CollectionHeader = styled.header`
   position: sticky;
-  top: 40px;
+  top: 25px;
   z-index: 90;
 
   width: 100%;
