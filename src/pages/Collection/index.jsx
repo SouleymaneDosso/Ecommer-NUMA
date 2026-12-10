@@ -28,13 +28,23 @@ const fadeUp = keyframes`
 `;
 
 const reveal = keyframes`
-  from { opacity: 0; transform: scale(1.04); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 `;
 
 const shimmer = keyframes`
-  from { background-position: -500px 0; }
-  to { background-position: 500px 0; }
+  from {
+    background-position: -500px 0;
+  }
+  to {
+    background-position: 500px 0;
+  }
 `;
 
 /* =====================================================
@@ -50,6 +60,7 @@ const Page = styled.main`
   --accent: #927657;
 
   min-height: 100vh;
+  width: 100%;
   background: var(--bg);
   color: var(--ink);
   padding-bottom: 100px;
@@ -65,12 +76,8 @@ const Page = styled.main`
 `;
 
 const Container = styled.div`
-  width: min(1500px, calc(100% - 100px));
-  margin: auto;
-
-  @media (max-width: 768px) {
-    width: calc(100% - 32px);
-  }
+  width: 100%;
+  margin: 0;
 `;
 
 /* =====================================================
@@ -78,7 +85,7 @@ const Container = styled.div`
 ===================================================== */
 
 const Intro = styled.header`
-  padding: 105px 0 65px;
+  padding: 105px 5% 65px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -86,7 +93,7 @@ const Intro = styled.header`
   animation: ${fadeUp} .8s ease both;
 
   @media (max-width: 700px) {
-    padding: 65px 0 38px;
+    padding: 65px 4% 38px;
     display: block;
   }
 `;
@@ -184,8 +191,8 @@ const Toolbar = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding: 17px 0;
-  margin-bottom: 30px;
+  padding: 17px 5%;
+  margin-bottom: 0;
   background: rgba(247, 245, 240, .94);
   backdrop-filter: blur(15px);
   border-top: 1px solid var(--line);
@@ -195,6 +202,7 @@ const Toolbar = styled.div`
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
+    padding: 15px 4%;
   }
 `;
 
@@ -220,7 +228,8 @@ const FilterButton = styled.button`
   position: relative;
   border: 0;
   background: transparent;
-  color: ${({ $active }) => $active ? "var(--ink)" : "var(--muted)"};
+  color: ${({ $active }) =>
+    $active ? "var(--ink)" : "var(--muted)"};
   padding: 8px 0;
   cursor: pointer;
   font-size: 10px;
@@ -301,17 +310,16 @@ const SortIcon = styled(FiChevronDown)`
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 55px 20px;
+  gap: 0;
   align-items: start;
+  width: 100%;
 
   @media (max-width: 1100px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px 16px;
   }
 
   @media (max-width: 750px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 11px;
   }
 `;
 
@@ -373,24 +381,28 @@ const ProductImage = styled.img`
   }
 `;
 
+/* BEST SELLER UNIQUEMENT */
+
 const Badge = styled.span`
   position: absolute;
   z-index: 3;
   top: 15px;
   left: 15px;
-  padding: 7px 10px;
-  background: rgba(247,245,240,.94);
-  color: var(--ink);
-  font-size: 8px;
-  font-weight: 700;
+  padding: 0;
+  background: transparent;
+  color: white;
+  font-size: 7px;
+  font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .55);
 
   @media (max-width: 600px) {
-    top: 8px;
-    left: 8px;
-    font-size: 7px;
-    padding: 6px 7px;
+    top: 9px;
+    left: 9px;
+    font-size: 6px;
+    letter-spacing: 1px;
   }
 `;
 
@@ -434,20 +446,11 @@ const ProductDot = styled.span`
 `;
 
 const ProductInfo = styled.div`
-  padding: 16px 2px 0;
+  padding: 16px 12px 18px;
 
   @media (max-width: 600px) {
-    padding-top: 12px;
+    padding: 12px 8px 15px;
   }
-`;
-
-const ProductGenre = styled.div`
-  color: var(--accent);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-bottom: 8px;
 `;
 
 const ProductTitle = styled.h3`
@@ -507,8 +510,9 @@ const Banner = styled.section`
   width: 100%;
   height: 570px;
   overflow: hidden;
-  margin: 20px 0 15px;
-  background: #28241e;
+  margin: 0;
+  padding: 0;
+  background: #eeece7;
 
   @media (max-width: 800px) {
     height: 430px;
@@ -516,7 +520,6 @@ const Banner = styled.section`
 
   @media (max-width: 600px) {
     height: 400px;
-    margin: 5px 0;
   }
 `;
 
@@ -538,73 +541,26 @@ const BannerSlide = styled.div`
   position: relative;
   flex: 0 0 100%;
   min-width: 100%;
+  width: 100%;
   height: 100%;
+  padding: 0;
+  margin: 0;
   scroll-snap-align: start;
 `;
 
 const BannerImage = styled.img`
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   object-fit: cover;
   object-position: center;
-`;
-
-const BannerOverlay = styled.div`
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0,0,0,.72),
-    rgba(0,0,0,.24) 65%,
-    rgba(0,0,0,.05)
-  );
-`;
-
-const BannerContent = styled.div`
-  position: absolute;
-  z-index: 2;
-  left: 7%;
-  bottom: 75px;
-  max-width: 600px;
-  color: white;
-
-  @media (max-width: 600px) {
-    left: 22px;
-    right: 22px;
-    bottom: 55px;
-  }
-`;
-
-const BannerEyebrow = styled.div`
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #d2b38e;
-  margin-bottom: 20px;
-`;
-
-const BannerTitle = styled.h2`
-  font-family: Georgia, serif;
-  font-size: clamp(45px, 7vw, 88px);
-  line-height: .95;
-  font-weight: 400;
-  letter-spacing: -3px;
   margin: 0;
-
-  @media (max-width: 600px) {
-    font-size: 49px;
-  }
+  padding: 0;
 `;
 
-const BannerDescription = styled.p`
-  max-width: 400px;
-  font-size: 12px;
-  line-height: 2;
-  color: rgba(255,255,255,.75);
-  margin: 22px 0 0;
-`;
+/* =====================================================
+   BANNER DOTS
+===================================================== */
 
 const BannerDots = styled.div`
   position: absolute;
@@ -613,6 +569,11 @@ const BannerDots = styled.div`
   z-index: 4;
   display: flex;
   gap: 7px;
+
+  @media (max-width: 600px) {
+    right: 18px;
+    bottom: 18px;
+  }
 `;
 
 const BannerDot = styled.button`
@@ -621,7 +582,7 @@ const BannerDot = styled.button`
   padding: 0;
   border: none;
   background: ${({ $active }) =>
-    $active ? "#fff" : "rgba(255,255,255,.4)"};
+    $active ? "#927657" : "rgba(146,118,87,.4)"};
   cursor: pointer;
   transition: .3s;
 `;
@@ -655,7 +616,8 @@ const EmptyState = styled.div`
 const SkeletonGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 0;
+  width: 100%;
 
   @media(max-width: 750px) {
     grid-template-columns: repeat(2, 1fr);
@@ -695,6 +657,7 @@ export default function Collection() {
 
   const getImageUrl = (url) => {
     if (!url) return "";
+
     return url.startsWith("http")
       ? url
       : `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
@@ -709,7 +672,9 @@ export default function Collection() {
       try {
         const res = await fetch(`${API_URL}/api/produits`);
 
-        if (!res.ok) throw new Error("Erreur chargement produits");
+        if (!res.ok) {
+          throw new Error("Erreur chargement produits");
+        }
 
         const data = await res.json();
 
@@ -736,7 +701,9 @@ export default function Collection() {
       } catch (error) {
         console.error("Erreur chargement produits :", error);
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     }
 
@@ -779,6 +746,7 @@ export default function Collection() {
 
   const handleProductScroll = useCallback((id) => {
     const element = carouselRefs.current[id];
+
     if (!element) return;
 
     const index = Math.round(
@@ -836,15 +804,6 @@ export default function Collection() {
     return result;
   }, [products, genreFilter, sortBy]);
 
-  /* BADGES */
-
-  const getBadgeText = (index, product) => {
-    if (product.bestSeller) return "Best seller";
-    if (index < 2) return "Nouveauté";
-    if (Number(product.price) >= 25000) return "Sélection NUMA";
-    return "Collection";
-  };
-
   /* LOADING */
 
   if (loading) {
@@ -853,8 +812,13 @@ export default function Collection() {
         <Container>
           <Intro>
             <IntroContent>
-              <Eyebrow><span>Maison NUMA</span></Eyebrow>
-              <Title>Collection<span>.</span></Title>
+              <Eyebrow>
+                <span>Maison NUMA</span>
+              </Eyebrow>
+
+              <Title>
+                Collection<span>.</span>
+              </Title>
             </IntroContent>
           </Intro>
 
@@ -941,7 +905,9 @@ export default function Collection() {
         {filteredProducts.length === 0 ? (
           <EmptyState>
             <h2>Aucune pièce disponible.</h2>
-            <p>Essayez une autre catégorie pour découvrir notre collection.</p>
+            <p>
+              Essayez une autre catégorie pour découvrir notre collection.
+            </p>
           </EmptyState>
         ) : (
           <Grid>
@@ -959,45 +925,28 @@ export default function Collection() {
                             src={getImageUrl(image.url)}
                             alt={`Campagne NUMA ${i + 1}`}
                           />
-
-                          <BannerOverlay />
-
-                          <BannerContent>
-                            <BannerEyebrow>
-                              L'expression du style
-                            </BannerEyebrow>
-
-                            <BannerTitle>
-                              Dress to<br />
-                              impress.
-                            </BannerTitle>
-
-                            <BannerDescription>
-                              Une vision contemporaine de l'élégance.
-                              Des pièces qui parlent avant même
-                              que vous ne le fassiez.
-                            </BannerDescription>
-                          </BannerContent>
                         </BannerSlide>
                       ))}
                     </BannerTrack>
 
-                    <BannerDots>
-                      {bannerImages.map((_, i) => (
-                        <BannerDot
-                          key={i}
-                          $active={activeSlide === i}
-                          onClick={() => {
-                            setActiveSlide(i);
+                    {bannerImages.length > 1 && (
+                      <BannerDots>
+                        {bannerImages.map((_, i) => (
+                          <BannerDot
+                            key={i}
+                            $active={activeSlide === i}
+                            onClick={() => {
+                              setActiveSlide(i);
 
-                            bannerRef.current?.scrollTo({
-                              left: i * bannerRef.current.clientWidth,
-                              behavior: "smooth",
-                            });
-                          }}
-                        />
-                      ))}
-                    </BannerDots>
+                              bannerRef.current?.scrollTo({
+                                left: i * bannerRef.current.clientWidth,
+                                behavior: "smooth",
+                              });
+                            }}
+                          />
+                        ))}
+                      </BannerDots>
+                    )}
                   </Banner>
                 )}
 
@@ -1009,9 +958,14 @@ export default function Collection() {
                   }
                 >
                   <ImageArea>
-                    <Badge>
-                      {getBadgeText(index, product)}
-                    </Badge>
+
+                    {/* BEST SELLER UNIQUEMENT */}
+
+                    {product.bestSeller === true && (
+                      <Badge>
+                        Best seller
+                      </Badge>
+                    )}
 
                     <ProductArrow className="product-arrow">
                       <FiArrowUpRight size={19} />
@@ -1052,10 +1006,6 @@ export default function Collection() {
                   </ImageArea>
 
                   <ProductInfo>
-                    <ProductGenre>
-                      {product.genre || "Collection NUMA"}
-                    </ProductGenre>
-
                     <ProductTitle>
                       {product.title}
                     </ProductTitle>

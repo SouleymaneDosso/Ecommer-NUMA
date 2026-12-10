@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import styled from "styled-components";
 import { LoaderWrapper, Loader } from "../Utils/Rotate";
@@ -9,23 +10,28 @@ import { FiFilter, FiChevronDown, FiArrowUpRight } from "react-icons/fi";
 // ==============================
 
 const PageWrapper = styled.main`
+  width: 100%;
   min-height: 100vh;
   background: #f8f7f4;
-  padding: 4rem 5vw 6rem;
-
-  @media (max-width: 768px) {
-    padding: 2.5rem 1rem 4rem;
-  }
+  padding: 0;
+  margin: 0;
 `;
 
 const PageContainer = styled.div`
-  max-width: 1500px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 `;
 
 const PageIntro = styled.div`
   text-align: center;
-  margin-bottom: 3.5rem;
+  padding: 3rem 1rem 2rem;
+  margin: 0;
+
+  @media (max-width: 768px) {
+    padding: 2rem 0.75rem 1.5rem;
+  }
 `;
 
 const Eyebrow = styled.span`
@@ -36,6 +42,7 @@ const Eyebrow = styled.span`
   letter-spacing: 3px;
   text-transform: uppercase;
   margin-bottom: 1rem;
+  margin-top: 0.5rem;
 `;
 
 const CollectionTitle = styled.h1`
@@ -67,8 +74,8 @@ const Toolbar = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 1.5rem;
-  padding: 1.2rem 0;
-  margin-bottom: 1.8rem;
+  padding: 1rem 1.5rem;
+  margin: 0;
   border-top: 1px solid #e9e6df;
   border-bottom: 1px solid #e9e6df;
 
@@ -76,6 +83,7 @@ const Toolbar = styled.div`
     align-items: stretch;
     flex-direction: column;
     gap: 1rem;
+    padding: 1rem 0.75rem;
   }
 `;
 
@@ -172,10 +180,14 @@ const SortIcon = styled(FiChevronDown)`
   pointer-events: none;
 `;
 
+// Grille bord à bord : aucun espace entre les photos
 const Grid = styled.div`
   display: grid;
+  width: 100%;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2.2rem 1.2rem;
+  gap: 0;
+  margin: 0;
+  padding: 0;
 
   @media (max-width: 1100px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -183,11 +195,10 @@ const Grid = styled.div`
 
   @media (max-width: 760px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.6rem 0.75rem;
   }
 
   @media (max-width: 380px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
@@ -195,6 +206,8 @@ const ProductCard = styled.article`
   min-width: 0;
   cursor: pointer;
   background: transparent;
+  margin: 0;
+  padding: 0;
   animation: appear 0.5s ease both;
 
   @keyframes appear {
@@ -214,7 +227,7 @@ const ProductCard = styled.article`
 
   &:focus-visible {
     outline: 2px solid #a58a58;
-    outline-offset: 5px;
+    outline-offset: -3px;
   }
 `;
 
@@ -224,6 +237,8 @@ const ImageArea = styled.div`
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: #eeece7;
+  margin: 0;
+  padding: 0;
 `;
 
 const ProductCarousel = styled.div`
@@ -257,33 +272,6 @@ const ProductImage = styled.img`
   transition: transform 0.65s cubic-bezier(0.2, 0.65, 0.3, 1);
 `;
 
-const ProductBadge = styled.span`
-  position: absolute;
-  top: 13px;
-  left: 13px;
-  z-index: 2;
-  background: rgba(248, 247, 244, 0.95);
-  color: #76613e;
-  padding: 0.5rem 0.7rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-`;
-
-const DiscountBadge = styled.span`
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  z-index: 2;
-  background: #292720;
-  color: #fff;
-  padding: 0.5rem 0.65rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-`;
-
 const ProductDots = styled.div`
   position: absolute;
   left: 50%;
@@ -310,7 +298,11 @@ const ProductDot = styled.span`
 `;
 
 const ProductInfo = styled.div`
-  padding: 1rem 0.1rem 0;
+  padding: 0.9rem 0.65rem 1rem;
+
+  @media (max-width: 600px) {
+    padding: 0.7rem 0.45rem 0.8rem;
+  }
 `;
 
 const ProductTitle = styled.h3`
@@ -383,6 +375,7 @@ const EmptyState = styled.div`
   text-align: center;
   border: 1px solid #e9e6df;
   background: #fff;
+  margin: 1rem;
 `;
 
 const EmptyTitle = styled.h2`
@@ -402,10 +395,6 @@ const EmptyText = styled.p`
 // ==============================
 // HELPERS PRIX
 // ==============================
-
-// Convention backend :
-// price = prix actuel
-// prixAvant = ancien prix avant promotion
 
 const formatPrice = (price) => Number(price).toLocaleString("fr-FR");
 
@@ -628,7 +617,6 @@ export default function PromoLuxury() {
           <Grid>
             {filteredProducts.map((p, index) => {
               const images = (p.images || []).filter((img) => img?.url);
-
               const priceData = getPriceData(p);
 
               return (
@@ -667,26 +655,15 @@ export default function PromoLuxury() {
                       ))}
                     </ProductCarousel>
 
-                    <ProductBadge>
-                      {p.precommande ? "Précommande" : "promo"}
-                    </ProductBadge>
-
-                    {priceData.hasDiscount && (
-                      <DiscountBadge>
-                        -{priceData.discountPercentage}%
-                      </DiscountBadge>
-                    )}
-
-                    {images.length > 1 && (
-                      <ProductDots>
-                        {images.map((_, idx) => (
+                    <ProductDots>
+                      {images.length > 1 &&
+                        images.map((_, idx) => (
                           <ProductDot
                             key={idx}
                             active={(imageIndexes[p._id] || 0) === idx}
                           />
                         ))}
-                      </ProductDots>
-                    )}
+                    </ProductDots>
                   </ImageArea>
 
                   <ProductInfo>
