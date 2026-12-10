@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -47,7 +48,6 @@ const BackButton = styled.button`
   z-index: 20;
   top: 22px;
   left: 22px;
-
   width: 42px;
   height: 42px;
 
@@ -56,8 +56,7 @@ const BackButton = styled.button`
   justify-content: center;
 
   border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 50%;
-
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.85);
   color: #171717;
 
@@ -95,32 +94,29 @@ const Sheet = styled.section`
 
   width: 100%;
   max-width: 1100px;
-
+  max-height: 94svh;
   height: ${({ $height }) => `${$height}px`};
 
   display: flex;
   flex-direction: column;
 
   background: #fff;
-
+  border-radius: 0;
   box-shadow: 0 -8px 45px rgba(0, 0, 0, 0.08);
-
   overflow: hidden;
 
-transition: ${({ $dragging }) =>
-  $dragging
-    ? "none"
-    : "height 520ms cubic-bezier(0.16, 1, 0.3, 1)"};
+  transition: ${({ $dragging }) =>
+    $dragging
+      ? "none"
+      : "height 420ms cubic-bezier(0.22, 1, 0.36, 1)"};
 
-will-change: height;
-
+  will-change: height;
 `;
-
 
 const SheetHandleArea = styled.div`
   flex-shrink: 0;
   width: 100%;
-  padding: 20px 28px 22px;
+  padding: 18px 28px 20px;
 
   display: flex;
   flex-direction: column;
@@ -140,19 +136,22 @@ const Handle = styled.div`
   width: 38px;
   height: 3px;
   background: #c9c9c5;
-  margin-bottom: 24px;
+  border-radius: 0;
+  margin-bottom: 22px;
 `;
 
 const SheetContent = styled.div`
   flex: 1;
   min-height: 0;
+
   overflow-y: auto;
   overflow-x: hidden;
 
-  padding: 22px 34px 60px;
+  padding: 30px 34px 60px;
 
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 
   scrollbar-width: none;
 
@@ -161,11 +160,9 @@ const SheetContent = styled.div`
   }
 
   @media (max-width: 600px) {
-    padding: 22px 20px 45px;
-    
+    padding: 30px 20px 45px;
   }
 `;
-
 
 const SheetSummary = styled.div`
   width: 100%;
@@ -204,35 +201,6 @@ const ProductPrice = styled.span`
   letter-spacing: 0.4px;
 `;
 
-const SheetArrow = styled.button`
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid #eaeae7;
-  border-radius: 50%;
-  background: #fff;
-  color: #222;
-
-  cursor: pointer;
-
-  transition: background 0.2s ease;
-
-  svg {
-    font-size: 18px;
-  }
-
-  &:hover {
-    background: #f5f5f2;
-  }
-`;
-
-
-
 const Intro = styled.div`
   padding: 12px 0 24px;
   border-bottom: 1px solid #eeeeeb;
@@ -240,7 +208,6 @@ const Intro = styled.div`
 
 const Eyebrow = styled.div`
   margin-bottom: 13px;
-
   color: #999;
   font-size: 9px;
   font-weight: 500;
@@ -251,31 +218,17 @@ const Eyebrow = styled.div`
 const Badge = styled.span`
   display: inline-flex;
   align-items: center;
-
   padding: 6px 10px;
   margin-bottom: 13px;
 
-  background: ${({ $type }) => ($type === "promo" ? "#f5efe7" : "#edf1ec")};
+  background: ${({ $type }) =>
+    $type === "promo" ? "#f5efe7" : "#edf1ec"};
 
-  color: ${({ $type }) => ($type === "promo" ? "#98734e" : "#58705c")};
+  color: ${({ $type }) =>
+    $type === "promo" ? "#98734e" : "#58705c"};
 
   font-size: 9px;
   letter-spacing: 1.3px;
-  text-transform: uppercase;
-`;
-
-const DescriptionSection = styled.div`
-  padding: 23px 0;
-  border-bottom: 1px solid #eeeeeb;
-`;
-
-const SectionLabel = styled.div`
-  margin-bottom: 15px;
-
-  color: #999;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 2px;
   text-transform: uppercase;
 `;
 
@@ -305,6 +258,15 @@ const SectionTitle = styled.h2`
   font-weight: 400;
   letter-spacing: -0.5px;
   color: #171717;
+`;
+
+const SectionLabel = styled.div`
+  margin-bottom: 15px;
+  color: #999;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 `;
 
 const ErrorMessage = styled.div`
@@ -343,53 +305,90 @@ export default function Produit() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // Niveaux du Bottom Sheet
   const [sheetLevel, setSheetLevel] = useState("collapsed");
   const [sheetHeight, setSheetHeight] = useState(190);
-  const [windowHeight, setWindowHeight] = useState(
-    typeof window !== "undefined" ? window.innerHeight : 800,
-  );
   const [isDragging, setIsDragging] = useState(false);
 
-  const dragStartY = useRef(0);
-  const dragStartHeight = useRef(0);
   const currentHeight = useRef(190);
-  const hasMoved = useRef(false);
-
   const sheetRef = useRef(null);
 
+  // Poignée
+  const draggingRef = useRef(false);
+  const dragStartY = useRef(0);
+  const dragStartHeight = useRef(190);
+
+  // Geste tactile sur le contenu
+  const touchStartY = useRef(0);
+  const touchStartHeight = useRef(190);
+  const touchMode = useRef(null);
+  const touchActive = useRef(false);
+
+  // Scroll souris / trackpad
+  const wheelTimer = useRef(null);
+
   // ------------------------------------------------------
-  // DIMENSIONS DES TROIS NIVEAUX
+  // NIVEAUX DU PANNEAU
   // ------------------------------------------------------
 
   const getSnapPoints = useCallback(() => {
-    const height =
-      typeof window !== "undefined" ? window.innerHeight : windowHeight;
+    const height = window.innerHeight;
 
     return {
       collapsed: 190,
       half: Math.round(height * 0.56),
       expanded: Math.round(height * 0.9),
     };
-  }, [windowHeight]);
+  }, []);
+
+  const updateSheetHeight = useCallback(
+    (height) => {
+      const points = getSnapPoints();
+
+      const nextHeight = Math.max(
+        points.collapsed,
+        Math.min(points.expanded, height)
+      );
+
+      currentHeight.current = nextHeight;
+      setSheetHeight(nextHeight);
+    },
+    [getSnapPoints]
+  );
+
+  const snapToNearest = useCallback(() => {
+    const points = getSnapPoints();
+    const current = currentHeight.current;
+
+    const levels = [
+      { name: "collapsed", height: points.collapsed },
+      { name: "half", height: points.half },
+      { name: "expanded", height: points.expanded },
+    ];
+
+    const nearest = levels.reduce((best, level) => {
+      return Math.abs(current - level.height) <
+        Math.abs(current - best.height)
+        ? level
+        : best;
+    });
+
+    currentHeight.current = nearest.height;
+    setSheetHeight(nearest.height);
+    setSheetLevel(nearest.name);
+  }, [getSnapPoints]);
 
   const setLevel = useCallback(
     (level) => {
       const points = getSnapPoints();
       const nextHeight = points[level];
 
+      if (!nextHeight) return;
+
       currentHeight.current = nextHeight;
       setSheetHeight(nextHeight);
       setSheetLevel(level);
-
-      if (sheetRef.current) {
-        sheetRef.current.scrollTo({
-          top: 0,
-          behavior: "smooth",
-        });
-      }
     },
-    [getSnapPoints],
+    [getSnapPoints]
   );
 
   // ------------------------------------------------------
@@ -405,7 +404,7 @@ export default function Produit() {
 
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/produits/${id}`,
+          `${import.meta.env.VITE_API_URL}/api/produits/${id}`
         );
 
         if (!res.ok) {
@@ -441,19 +440,12 @@ export default function Produit() {
   }, [id]);
 
   // ------------------------------------------------------
-  // RESPONSIVE
+  // REDIMENSIONNEMENT
   // ------------------------------------------------------
 
   useEffect(() => {
     const handleResize = () => {
-      setWindowHeight(window.innerHeight);
-
-      const points = {
-        collapsed: 190,
-        half: Math.round(window.innerHeight * 0.56),
-        expanded: Math.round(window.innerHeight * 0.9),
-      };
-
+      const points = getSnapPoints();
       const nextHeight = points[sheetLevel] || points.collapsed;
 
       currentHeight.current = nextHeight;
@@ -465,84 +457,170 @@ export default function Produit() {
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, [sheetLevel]);
+  }, [sheetLevel, getSnapPoints]);
 
-  // Réinitialisation lors d'un changement de produit
+  // ------------------------------------------------------
+  // RÉINITIALISATION PRODUIT
+  // ------------------------------------------------------
+
   useEffect(() => {
     setSheetLevel("collapsed");
     setSheetHeight(190);
     currentHeight.current = 190;
+
+    if (sheetRef.current) {
+      sheetRef.current.scrollTop = 0;
+    }
   }, [id]);
 
   // ------------------------------------------------------
-  // GESTION DU SWIPE
+  // NETTOYAGE
+  // ------------------------------------------------------
+
+  useEffect(() => {
+    return () => {
+      if (wheelTimer.current) {
+        window.clearTimeout(wheelTimer.current);
+      }
+    };
+  }, []);
+
+  // ------------------------------------------------------
+  // DRAG SUR LA POIGNÉE
   // ------------------------------------------------------
 
   const handlePointerDown = (event) => {
+    draggingRef.current = true;
+    setIsDragging(true);
+
     dragStartY.current = event.clientY;
     dragStartHeight.current = currentHeight.current;
-    hasMoved.current = false;
-
-    setIsDragging(true);
 
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
   const handlePointerMove = (event) => {
-    if (!isDragging) return;
+    if (!draggingRef.current) return;
 
     const delta = dragStartY.current - event.clientY;
 
-    if (Math.abs(delta) > 5) {
-      hasMoved.current = true;
-    }
-
-    const points = getSnapPoints();
-
-    const nextHeight = Math.max(
-      points.collapsed,
-      Math.min(points.expanded, dragStartHeight.current + delta),
-    );
-
-    currentHeight.current = nextHeight;
-    setSheetHeight(nextHeight);
+    updateSheetHeight(dragStartHeight.current + delta);
   };
 
   const handlePointerUp = () => {
-    if (!isDragging) return;
+    if (!draggingRef.current) return;
 
+    draggingRef.current = false;
     setIsDragging(false);
 
-    const points = getSnapPoints();
-    const current = currentHeight.current;
-
-    const distances = {
-      collapsed: Math.abs(current - points.collapsed),
-      half: Math.abs(current - points.half),
-      expanded: Math.abs(current - points.expanded),
-    };
-
-    const nearestLevel = Object.keys(distances).reduce((nearest, level) =>
-      distances[level] < distances[nearest] ? level : nearest,
-    );
-
-    setLevel(nearestLevel);
+    snapToNearest();
   };
 
-  const handleHandleClick = () => {
-    // Évite de déclencher le clic après un vrai geste de glissement.
-    if (hasMoved.current) {
-      hasMoved.current = false;
+  // ------------------------------------------------------
+  // GESTION DU SCROLL SOURIS / TRACKPAD
+  // ------------------------------------------------------
+
+  const handleWheel = (event) => {
+    const points = getSnapPoints();
+    const content = sheetRef.current;
+
+    if (!content) return;
+
+    const direction = event.deltaY;
+    const scrollTop = content.scrollTop;
+
+    const canExpand =
+      direction > 0 &&
+      currentHeight.current < points.expanded;
+
+    const canCollapse =
+      direction < 0 &&
+      scrollTop <= 0 &&
+      currentHeight.current > points.collapsed;
+
+    if (!canExpand && !canCollapse) return;
+
+    event.preventDefault();
+
+    updateSheetHeight(
+      currentHeight.current + direction * 0.65
+    );
+
+    if (wheelTimer.current) {
+      window.clearTimeout(wheelTimer.current);
+    }
+
+    wheelTimer.current = window.setTimeout(() => {
+      snapToNearest();
+    }, 160);
+  };
+
+  // ------------------------------------------------------
+  // GESTION TACTILE : UN SEUL PROPRIÉTAIRE PAR GESTE
+  // ------------------------------------------------------
+
+  const handleTouchStart = (event) => {
+    if (!event.touches?.length) return;
+
+    touchStartY.current = event.touches[0].clientY;
+    touchStartHeight.current = currentHeight.current;
+
+    touchMode.current = null;
+    touchActive.current = false;
+  };
+
+  const handleTouchMove = (event) => {
+    if (!event.touches?.length || !sheetRef.current) return;
+
+    const currentY = event.touches[0].clientY;
+    const delta = touchStartY.current - currentY;
+
+    const points = getSnapPoints();
+    const scrollTop = sheetRef.current.scrollTop;
+
+    // Décision prise une seule fois par geste.
+    if (!touchMode.current) {
+      if (
+        delta > 0 &&
+        currentHeight.current < points.expanded
+      ) {
+        touchMode.current = "sheet";
+        touchActive.current = true;
+      } else if (
+        delta < 0 &&
+        scrollTop <= 0 &&
+        currentHeight.current > points.collapsed
+      ) {
+        touchMode.current = "sheet";
+        touchActive.current = true;
+      } else {
+        touchMode.current = "content";
+      }
+    }
+
+    // Le contenu garde le scroll natif.
+    if (touchMode.current === "content") return;
+
+    // Le panneau possède exclusivement ce geste.
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+
+    updateSheetHeight(
+      touchStartHeight.current + delta
+    );
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchActive.current) {
+      touchMode.current = null;
       return;
     }
 
-    if (sheetLevel === "collapsed") {
-      setLevel("half");
-    } else if (sheetLevel === "half") {
-      setLevel("expanded");
-    } else {
-      setLevel("collapsed");
-    }
+    touchActive.current = false;
+    touchMode.current = null;
+
+    snapToNearest();
   };
 
   // ------------------------------------------------------
@@ -562,7 +640,9 @@ export default function Produit() {
       <PageWrapper>
         <ErrorMessage>
           <h2>Produit introuvable</h2>
-          <p>Ce produit n'est malheureusement pas disponible.</p>
+          <p>
+            Ce produit n'est malheureusement pas disponible.
+          </p>
         </ErrorMessage>
       </PageWrapper>
     );
@@ -573,21 +653,27 @@ export default function Produit() {
   // ------------------------------------------------------
 
   const mainImage =
-    produit.images?.find((img) => img.isMain) || produit.images?.[0];
+    produit.images?.find((img) => img.isMain) ||
+    produit.images?.[0];
 
   const orderedImages = produit.images
-    ? [mainImage, ...produit.images.filter((img) => img !== mainImage)].filter(
-        Boolean,
-      )
+    ? [
+        mainImage,
+        ...produit.images.filter((img) => img !== mainImage),
+      ].filter(Boolean)
     : [];
 
-  const productUrl = `${window.location.origin}/produit/${produit._id}`;
+  const productUrl =
+    `${window.location.origin}/produit/${produit._id}`;
 
-  const badgeType = produit.badge === "promo" ? "promo" : "new";
+  const badgeType =
+    produit.badge === "promo" ? "promo" : "new";
 
-  const badgeLabel = produit.badge || (produit.isNew ? "Nouveau" : "");
+  const badgeLabel =
+    produit.badge || (produit.isNew ? "Nouveau" : "");
 
-  const formattedPrice = Number(produit.price || 0).toLocaleString("fr-FR");
+  const formattedPrice = Number(produit.price || 0)
+    .toLocaleString("fr-FR");
 
   // ------------------------------------------------------
   // AFFICHAGE
@@ -595,10 +681,11 @@ export default function Produit() {
 
   return (
     <PageWrapper>
-      {/* PHOTOS EN ARRIÈRE-PLAN */}
-
       <GalleryBackground>
-        <ProductImages images={orderedImages} model3D={produit.model3D} />
+        <ProductImages
+          images={orderedImages}
+          model3D={produit.model3D}
+        />
 
         <BackButton
           type="button"
@@ -609,24 +696,37 @@ export default function Produit() {
         </BackButton>
       </GalleryBackground>
 
-      {/* BOTTOM SHEET */}
-
-      <Sheet ref={undefined} $height={sheetHeight} $dragging={isDragging}>
-        {/* POIGNÉE ET RÉSUMÉ */}
-
+      <Sheet
+        $height={sheetHeight}
+        $dragging={isDragging}
+      >
         <SheetHandleArea
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          onClick={handleHandleClick}
           role="button"
           tabIndex={0}
           aria-label="Faire glisser pour afficher les informations du produit"
           onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
+            if (event.key === "ArrowUp") {
               event.preventDefault();
-              handleHandleClick();
+
+              setLevel(
+                sheetLevel === "collapsed"
+                  ? "half"
+                  : "expanded"
+              );
+            }
+
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+
+              setLevel(
+                sheetLevel === "expanded"
+                  ? "half"
+                  : "collapsed"
+              );
             }
           }}
         >
@@ -636,17 +736,27 @@ export default function Produit() {
             <SummaryText>
               <ProductName>{produit.title}</ProductName>
 
-              <ProductPrice>{formattedPrice} FCFA</ProductPrice>
+              <ProductPrice>
+                {formattedPrice} FCFA
+              </ProductPrice>
             </SummaryText>
-
           </SheetSummary>
         </SheetHandleArea>
 
-        {/* CONTENU DÉFILANT */}
-
-        <SheetContent ref={sheetRef}>
+        <SheetContent
+          ref={sheetRef}
+          onWheel={handleWheel}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+        >
           <Intro>
-            {badgeLabel && <Badge $type={badgeType}>{badgeLabel}</Badge>}
+            {badgeLabel && (
+              <Badge $type={badgeType}>
+                {badgeLabel}
+              </Badge>
+            )}
 
             <Eyebrow>À propos de cette pièce</Eyebrow>
 
