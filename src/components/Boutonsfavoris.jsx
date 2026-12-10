@@ -33,8 +33,8 @@ const ButtonWrapper = styled.div`
 `;
 
 const FavoriteBtn = styled.button`
-  width: 46px;
-  height: 46px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,8 +72,8 @@ const FavoriteBtn = styled.button`
   }
 
   @media (max-width: 480px) {
-    width: 42px;
-    height: 42px;
+    width: 20px;
+    height: 20px;
 
     svg {
       width: 18px;
