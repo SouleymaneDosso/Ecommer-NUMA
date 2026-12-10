@@ -38,9 +38,9 @@ const FavoriteBtn = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid ${({ $active }) => ($active ? "#171717" : "#dedbd5")};
-  border-radius: 50%;
-  background: ${({ $active }) => ($active ? "#171717" : "#fff")};
+  border: none;
+  border-radius: 0;
+  background: ${({ $active }) => ($active ? "#171717" : "transparent")};
   color: ${({ $active }) => ($active ? "#f5f0e8" : "#292929")};
   cursor: pointer;
   transition:

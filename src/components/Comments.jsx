@@ -384,7 +384,7 @@ const Textarea = styled.textarea`
   background: #fff;
   color: #25231f;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
   outline: none;
   transition: border .2s;

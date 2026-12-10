@@ -11,24 +11,10 @@ import ProductDescription from "../../components/ProductDescription";
 import ProductDetailsInfo from "../../components/ProductDetailsInfo";
 // ---------- STYLES (minimaliste & pro) ----------
 const PageWrapper = styled.main`
-  padding: 2rem 5%;
+  padding: 0;
 `;
 
-const BackLink = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: none;
-  background: transparent;
-  color: #333;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 1.5rem;
 
-  &:hover {
-    color: #000;
-  }
-`;
 
 const ProductWrapper = styled.div`
   display: grid;
@@ -43,14 +29,11 @@ const ProductDetails = styled.div`
 `;
 
 const ProductTitle = styled.h1`
-  font-size: 1.9rem;
-  font-weight: 700;
-  margin: 0;
+  font-size: 1rem;
 `;
 
 const ProductPrice = styled.span`
   font-size: 1.4rem;
-  font-weight: 700;
 `;
 
 const Badge = styled.span`
@@ -77,7 +60,7 @@ export default function Produit() {
     async function fetchProduit() {
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/produits/${id}`
+          `${import.meta.env.VITE_API_URL}/api/produits/${id}`,
         );
         if (!res.ok) throw new Error("Erreur fetch produit");
 
@@ -111,7 +94,7 @@ export default function Produit() {
 
   const availableColors = selectedSize
     ? produit.couleurs.filter(
-        (c) => produit.stockParVariation?.[c]?.[selectedSize] > 0
+        (c) => produit.stockParVariation?.[c]?.[selectedSize] > 0,
       )
     : produit.couleurs;
 
@@ -121,7 +104,7 @@ export default function Produit() {
         ...produit.images.filter(
           (img) =>
             img !==
-            (produit.images.find((img) => img.isMain) || produit.images[0])
+            (produit.images.find((img) => img.isMain) || produit.images[0]),
         ),
       ]
     : [];
@@ -143,62 +126,54 @@ Merci.
 `;
 
   const whatsappLink = `https://wa.me/2250700247693?text=${encodeURIComponent(
-    message
+    message,
   )}`;
 
   return (
     <PageWrapper>
-      <BackLink onClick={() => window.history.back()}>
-        <FiArrowLeft size={18} />
-        Retour
-      </BackLink>
-
       <ProductWrapper>
-       <ProductImages
-  images={orderedImages}
-  model3D={produit.model3D}
-/>
-<ProductDetails>
-  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-    <ProductTitle>{produit.title}</ProductTitle>
-    {(produit.badge || produit.isNew) && (
-      <Badge type={produit.badge || (produit.isNew ? "new" : null)}>
-        {produit.badge || (produit.isNew ? "Nouveau" : "")}
-      </Badge>
-    )}
-  </div>
+        <ProductImages images={orderedImages} model3D={produit.model3D} />
+        <ProductDetails>
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <ProductTitle>{produit.title}</ProductTitle>
+            {(produit.badge || produit.isNew) && (
+              <Badge type={produit.badge || (produit.isNew ? "new" : null)}>
+                {produit.badge || (produit.isNew ? "Nouveau" : "")}
+              </Badge>
+            )}
+          </div>
 
-  <ProductPrice>{produit.price} FCFA</ProductPrice>
+          <ProductPrice>{produit.price} FCFA</ProductPrice>
 
- <ProductDescription
-  description={produit.description}
-  quantity={quantity}
-  productName={produit.title}
-  price={produit.price}
-  selectedColor={selectedColor}
-  selectedSize={selectedSize}
-  productUrl={`${window.location.origin}/produit/${produit._id}`}
-/>
-<ProductDetailsInfo details={produit.details} />
+          <ProductDescription
+            description={produit.description}
+            quantity={quantity}
+            productName={produit.title}
+            price={produit.price}
+            selectedColor={selectedColor}
+            selectedSize={selectedSize}
+            productUrl={`${window.location.origin}/produit/${produit._id}`}
+          />
+          <ProductDetailsInfo details={produit.details} />
 
-  <AddToCartBar
-    produit={produit}
-    selectedColor={selectedColor}
-    setSelectedColor={setSelectedColor}
-    selectedSize={selectedSize}
-    setSelectedSize={setSelectedSize}
-    quantity={quantity}
-    setQuantity={setQuantity}
-  />
+          <AddToCartBar
+            produit={produit}
+            selectedColor={selectedColor}
+            setSelectedColor={setSelectedColor}
+            selectedSize={selectedSize}
+            setSelectedSize={setSelectedSize}
+            quantity={quantity}
+            setQuantity={setQuantity}
+          />
 
-  <Comments
-    commentaires={produit.commentaires}
-    produitId={produit._id}
-    userId={localStorage.getItem("userId")}
-  />
+          <Comments
+            commentaires={produit.commentaires}
+            produitId={produit._id}
+            userId={localStorage.getItem("userId")}
+          />
 
-  <Recommendations currentId={produit._id} />
-</ProductDetails>
+          <Recommendations currentId={produit._id} />
+        </ProductDetails>
       </ProductWrapper>
     </PageWrapper>
   );
