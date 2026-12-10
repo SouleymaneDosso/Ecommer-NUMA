@@ -771,19 +771,19 @@ const Badge = styled.div`
 
   padding: 7px 9px;
 
-  background: rgba(255, 255, 255, 0.94);
   color: #111;
-
   font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 1.3px;
   text-transform: uppercase;
 
+  writing-mode: vertical-rl;
+
   @media (max-width: 480px) {
     top: 7px;
     left: 7px;
     padding: 5px 7px;
-    font-size: 0.48rem;
+    font-size: 0.32rem;
   }
 `;
 
