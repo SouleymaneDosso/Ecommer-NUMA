@@ -477,13 +477,51 @@ const PublicLayout = ({ children }) => {
     </>
   );
 };
+
+
 const SEO = () => {
+  const location = useLocation();
+
   useEffect(() => {
-    document.title = "numa.luxe - Boutique de vêtements en ligne";
-  }, []);
+    const BASE_URL = "https://www.numa.luxe";
+
+    if (location.pathname.startsWith("/produit/")) {
+      return;
+    }
+
+    if (location.pathname === "/") {
+      document.title =
+        "NUMA | Vêtements premium en Côte d'Ivoire";
+    } else {
+      document.title =
+        "NUMA | Boutique de vêtements premium";
+    }
+
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+
+    canonical.href = `${BASE_URL}${location.pathname}`;
+
+    const ogUrl = document.querySelector(
+      'meta[property="og:url"]'
+    );
+
+    if (ogUrl) {
+      ogUrl.content = canonical.href;
+    }
+  }, [location.pathname]);
 
   return null;
 };
+
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Router>

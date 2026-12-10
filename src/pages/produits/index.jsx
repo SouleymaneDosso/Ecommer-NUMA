@@ -326,6 +326,197 @@ export default function Produit() {
   // Scroll souris / trackpad
   const wheelTimer = useRef(null);
 
+
+
+// ==========================================
+// SEO DYNAMIQUE — PAGE PRODUIT NUMA
+// ==========================================
+
+useEffect(() => {
+  if (!produit) return;
+
+  const BASE_URL = "https://www.numa.luxe";
+
+  const productUrl = `${BASE_URL}/produit/${produit._id}`;
+
+  const description = (
+    produit.description ||
+    `${produit.title} — Découvrez cette pièce NUMA et commandez en ligne en Côte d'Ivoire.`
+  )
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
+
+  const title = `${produit.title} | NUMA`;
+
+  // Image principale en priorité
+  const mainImage =
+    produit.images?.find((img) => img.isMain) ||
+    produit.images?.[0];
+
+  const imageUrls = (produit.images || [])
+    .map((img) => img?.url)
+    .filter(Boolean)
+    .map((url) => {
+      try {
+        return new URL(url, BASE_URL).href;
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+
+  // Titre et description
+  document.title = title;
+
+  const setMeta = (selector, attribute, value, content) => {
+    let element = document.head.querySelector(selector);
+
+    if (!element) {
+      element = document.createElement("meta");
+      element.setAttribute(attribute, value);
+      document.head.appendChild(element);
+    }
+
+    element.setAttribute("content", content);
+  };
+
+  setMeta(
+    'meta[name="description"]',
+    "name",
+    "description",
+    description
+  );
+
+  // Open Graph
+  setMeta(
+    'meta[property="og:title"]',
+    "property",
+    "og:title",
+    title
+  );
+
+  setMeta(
+    'meta[property="og:description"]',
+    "property",
+    "og:description",
+    description
+  );
+
+  setMeta(
+    'meta[property="og:url"]',
+    "property",
+    "og:url",
+    productUrl
+  );
+
+  if (mainImage?.url) {
+    setMeta(
+      'meta[property="og:image"]',
+      "property",
+      "og:image",
+      new URL(mainImage.url, BASE_URL).href
+    );
+  }
+
+  // URL canonique propre à ce produit
+  let canonical = document.head.querySelector(
+    'link[rel="canonical"]'
+  );
+
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.appendChild(canonical);
+  }
+
+  canonical.href = productUrl;
+
+  // Calcul du stock des variations
+ const stockVariations = produit.stockParVariation || {};
+
+const variationStock = Object.values(stockVariations).reduce(
+  (total, tailles) =>
+    total +
+    Object.values(tailles || {}).reduce(
+      (sum, quantity) => sum + Number(quantity || 0),
+      0
+    ),
+  0
+);
+
+const hasVariationStock = Object.keys(stockVariations).length > 0;
+
+const totalStock = hasVariationStock
+  ? variationStock
+  : Number(produit.stock || 0);
+
+  let availability = "https://schema.org/OutOfStock";
+
+  if (produit.precommande && produit.disponible !== false) {
+    availability = "https://schema.org/PreOrder";
+  } else if (
+    produit.disponible !== false &&
+    totalStock > 0
+  ) {
+    availability = "https://schema.org/InStock";
+  }
+
+  // Données structurées Product + Offer
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: produit.title,
+    description,
+    image: imageUrls,
+    sku: String(produit._id),
+
+    brand: {
+      "@type": "Brand",
+      name: "NUMA"
+    },
+
+    category: `${produit.genre} ${produit.categorie}`,
+
+    ...(produit.averageRating > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: produit.averageRating,
+        bestRating: 5
+      }
+    }),
+
+    offers: {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: "XOF",
+      price: Number(produit.price),
+      availability,
+      itemCondition: "https://schema.org/NewCondition",
+      seller: {
+        "@type": "Organization",
+        name: "NUMA",
+        url: BASE_URL
+      }
+    }
+  };
+
+  // Mise à jour du JSON-LD sans créer de doublons
+  let jsonLd = document.getElementById("numa-product-jsonld");
+
+  if (!jsonLd) {
+    jsonLd = document.createElement("script");
+    jsonLd.id = "numa-product-jsonld";
+    jsonLd.type = "application/ld+json";
+    document.head.appendChild(jsonLd);
+  }
+
+  jsonLd.textContent = JSON.stringify(structuredData);
+
+}, [produit]);
+
+
   // ------------------------------------------------------
   // NIVEAUX DU PANNEAU
   // ------------------------------------------------------
