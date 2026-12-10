@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import styled from "styled-components";
 import { LoaderWrapper, Loader } from "../Utils/Rotate";
@@ -42,7 +41,7 @@ const Eyebrow = styled.span`
   letter-spacing: 3px;
   text-transform: uppercase;
   margin-bottom: 1rem;
-  margin-top: 0.5rem;
+  margin-top: 0.7rem;
 `;
 
 const CollectionTitle = styled.h1`
@@ -655,15 +654,16 @@ export default function PromoLuxury() {
                       ))}
                     </ProductCarousel>
 
-                    <ProductDots>
-                      {images.length > 1 &&
-                        images.map((_, idx) => (
+                    {images.length > 1 && (
+                      <ProductDots>
+                        {images.map((_, idx) => (
                           <ProductDot
                             key={idx}
                             active={(imageIndexes[p._id] || 0) === idx}
                           />
                         ))}
-                    </ProductDots>
+                      </ProductDots>
+                    )}
                   </ImageArea>
 
                   <ProductInfo>

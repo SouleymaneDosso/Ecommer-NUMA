@@ -1,131 +1,198 @@
-import { useState, useEffect, useRef, useContext } from "react";
+
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
 import {
   FiArrowUp,
+  FiArrowDown,
   FiSend,
   FiFacebook,
   FiInstagram,
   FiChevronDown,
+  FiX,
 } from "react-icons/fi";
 import { FaTiktok } from "react-icons/fa6";
-import { ThemeContext } from "../../Utils/Context";
 import { useTranslation } from "react-i18next";
 
 const API = import.meta.env.VITE_API_URL;
 
-/* =========================================================
-   ANIMATIONS
-========================================================= */
-
 const fadeIn = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-const scaleIn = keyframes`
-  from {
-    transform: scale(0.94);
-    opacity: 0;
-  }
-
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-`;
-
-const bounceUp = keyframes`
-  0% {
-    transform: translateX(-50%) translateY(120%);
-  }
-
-  60% {
-    transform: translateX(-50%) translateY(-10%);
-  }
-
-  80% {
-    transform: translateX(-50%) translateY(5%);
-  }
-
-  100% {
-    transform: translateX(-50%) translateY(0);
-  }
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
 `;
 
 const spin = keyframes`
-  to {
-    transform: rotate(360deg);
+  to { transform: rotate(360deg); }
+`;
+
+/* =========================================================
+   FOOTER DRAWER
+========================================================= */
+
+const FooterSentinel = styled.div`
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+`;
+
+const FooterWrapper = styled.footer`
+  position: fixed;
+  z-index: 10000;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  width: 100%;
+  max-height: 88svh;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #fff;
+  color: #080808;
+
+  border-top: 2px solid #000;
+
+  transform: ${({ $state }) =>
+    $state === "open"
+      ? "translateY(0)"
+      : $state === "peek"
+      ? "translateY(calc(100% - 155px))"
+      : "translateY(calc(100% - 59px))"};
+
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+
+  box-shadow: 0 -15px 60px rgba(0,0,0,0.055);
+
+  will-change: transform;
+
+  @media (max-width: 600px) {
+    max-height: 90svh;
+
+    transform: ${({ $state }) =>
+      $state === "open"
+        ? "translateY(0)"
+        : $state === "peek"
+        ? "translateY(calc(100% - 145px))"
+        : "translateY(calc(100% - 59px))"};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 
 /* =========================================================
-   FOOTER
+   DRAWER HANDLE
 ========================================================= */
 
-const FooterWrapper = styled.footer`
+const DrawerHandle = styled.button`
   position: relative;
-  overflow: hidden;
+  flex: 0 0 58px;
 
-  background: ${({ $isdark }) =>
-    $isdark ? "#080808" : "#f7f7f5"};
+  width: 100%;
 
-  color: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-  padding: 5rem clamp(1.25rem, 5vw, 6rem) 1.5rem;
+  padding: 0 clamp(20px, 5vw, 75px);
 
-  transition:
-    background 0.4s ease,
-    color 0.4s ease;
+  border: none;
+  border-bottom: 1px solid #e8e8e8;
 
-  &::before {
-    content: "";
+  background: #fff;
+  color: #080808;
 
-    position: absolute;
+  cursor: pointer;
+  text-align: left;
 
-    width: 420px;
-    height: 420px;
-
-    border-radius: 50%;
-
-    background: ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,0.035)"
-        : "rgba(0,0,0,0.025)"};
-
-    top: -220px;
-    right: -120px;
-
-    pointer-events: none;
+  &:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
   }
 
-  &::after {
-    content: "NUMA";
+  .handle-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
 
-    position: absolute;
-
-    right: -20px;
-    bottom: -90px;
-
-    font-size: clamp(8rem, 20vw, 20rem);
+  .handle-brand {
+    font-size: 16px;
     font-weight: 900;
-    letter-spacing: -0.1em;
+    letter-spacing: -1.5px;
+  }
 
-    color: ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,0.025)"
-        : "rgba(0,0,0,0.025)"};
+  .handle-line {
+    width: 28px;
+    height: 1px;
+    background: #000;
+  }
 
-    pointer-events: none;
-    user-select: none;
+  .handle-text {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .handle-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #000;
+    border-radius: 50%;
+
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      transform 0.5s ease;
+  }
+
+  &:hover .handle-icon {
+    background: #000;
+    color: #fff;
+  }
+
+  .handle-icon svg {
+    transition: transform 0.5s ease;
+  }
+
+  @media (max-width: 500px) {
+    padding: 0 18px;
+
+    .handle-text {
+      font-size: 8px;
+      letter-spacing: 1.2px;
+    }
+
+    .handle-line {
+      width: 15px;
+    }
+  }
+`;
+
+const FooterContent = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #999 transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #aaa;
   }
 `;
 
@@ -134,34 +201,23 @@ const FooterWrapper = styled.footer`
 ========================================================= */
 
 const NewsletterSection = styled.div`
-  position: relative;
-  z-index: 1;
-
   max-width: 1100px;
   margin: 0 auto 5rem;
+
+  padding: 5rem 0 4rem;
 
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: end;
-
   gap: 3rem;
 
-  padding-bottom: 4rem;
-
-  border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.12)"
-        : "rgba(0,0,0,.1)"};
+  border-bottom: 1px solid #ddd;
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
-
     gap: 2rem;
-
-    margin-bottom: 3rem;
-
-    padding-bottom: 3rem;
+    margin: 0 20px 3rem;
+    padding: 3rem 0;
   }
 `;
 
@@ -170,16 +226,15 @@ const NewsletterContent = styled.div`
   flex-direction: column;
 `;
 
-const NewsletterEyebrow = styled.span`
+const Eyebrow = styled.span`
   margin-bottom: 1rem;
 
-  font-size: 0.7rem;
+  font-size: 9px;
   font-weight: 800;
-
+  letter-spacing: 3px;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
 
-  opacity: 0.55;
+  color: #888;
 `;
 
 const NewsletterTitle = styled.h3`
@@ -187,147 +242,96 @@ const NewsletterTitle = styled.h3`
 
   max-width: 600px;
 
+  font-family: Georgia, serif;
   font-size: clamp(2.2rem, 5vw, 4.5rem);
-
-  line-height: 0.92;
-
+  font-weight: 400;
   letter-spacing: -0.065em;
-
-  font-weight: 700;
+  line-height: 0.98;
 `;
 
 const NewsletterSubtitle = styled.p`
-  max-width: 470px;
+  max-width: 400px;
 
-  margin: 1.25rem 0 0;
+  margin: 1.2rem 0 0;
 
-  font-size: 0.92rem;
-
-  line-height: 1.7;
-
-  color: ${({ $isdark }) =>
-    $isdark
-      ? "rgba(255,255,255,.55)"
-      : "rgba(0,0,0,.55)"};
-`;
-
-const NewsletterRight = styled.div`
-  width: 100%;
+  color: #777;
+  font-size: 0.85rem;
+  line-height: 1.8;
 `;
 
 const NewsletterForm = styled.form`
   display: flex;
-
   width: 100%;
 
-  position: relative;
-
-  border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.35)"
-        : "rgba(0,0,0,.25)"};
-
+  border-bottom: 1px solid #000;
   padding-bottom: 8px;
 
-  transition: border-color 0.3s ease;
-
   &:focus-within {
-    border-color: ${({ $isdark }) =>
-      $isdark ? "#fff" : "#000"};
+    border-bottom-width: 2px;
   }
 
   @media (max-width: 500px) {
     flex-direction: column;
-
-    border-bottom: none;
-
     gap: 10px;
+    border-bottom: none;
   }
 `;
 
 const EmailInput = styled.input`
   flex: 1;
-
   min-width: 0;
+
+  padding: 14px 4px;
 
   border: none;
   outline: none;
 
   background: transparent;
-
-  padding: 14px 4px;
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
-
-  font-size: 16px;
+  color: #000;
+  font-size: 15px;
 
   &::placeholder {
-    color: ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.4)"
-        : "rgba(0,0,0,.4)"};
+    color: #999;
   }
 
   @media (max-width: 500px) {
-    border: 1px solid
-      ${({ $isdark }) =>
-        $isdark
-          ? "rgba(255,255,255,.15)"
-          : "#ddd"};
-
-    padding: 14px;
+    border-bottom: 1px solid #000;
+    padding: 14px 4px;
   }
 `;
 
 const SubmitButton = styled.button`
-  border: none;
-
-  background: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#111" : "#fff"};
-
+  min-height: 46px;
   padding: 0 22px;
 
-  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 
-  font-size: 16px;
+  border: 1px solid #000;
+  background: #000;
+  color: #fff;
 
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 
   cursor: pointer;
 
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  gap: 8px;
-
   transition:
-    transform 0.25s ease,
-    opacity 0.25s ease;
+    background 0.3s ease,
+    color 0.3s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    opacity: 0.85;
-  }
-
-  &:active {
-    transform: translateY(0);
+    background: #fff;
+    color: #000;
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-  }
-
-  svg {
-    font-size: 17px;
   }
 
   @media (max-width: 500px) {
@@ -339,30 +343,17 @@ const Spinner = styled.div`
   width: 17px;
   height: 17px;
 
-  border: 2px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(0,0,0,.2)"
-        : "rgba(255,255,255,.25)"};
-
-  border-top-color: ${({ $isdark }) =>
-    $isdark ? "#000" : "#fff"};
-
+  border: 2px solid #777;
+  border-top-color: #fff;
   border-radius: 50%;
 
   animation: ${spin} 0.7s linear infinite;
 `;
 
-const ConfirmationText = styled.span`
-  display: block;
-
+const ConfirmationText = styled.p`
   margin-top: 12px;
-
   color: #299b62;
-
-  font-size: 0.82rem;
-
-  font-weight: 600;
+  font-size: 12px;
 `;
 
 /* =========================================================
@@ -370,142 +361,89 @@ const ConfirmationText = styled.span`
 ========================================================= */
 
 const FooterGrid = styled.div`
-  position: relative;
-  z-index: 1;
-
   max-width: 1100px;
-
   margin: 0 auto;
 
   display: grid;
-
   grid-template-columns: 1.5fr 1fr 1fr;
-
   gap: 4rem;
 
   @media (max-width: 800px) {
     grid-template-columns: 1fr 1fr;
-
     gap: 2rem;
+    padding: 0 20px;
   }
 
   @media (max-width: 600px) {
     grid-template-columns: 1fr;
-
     gap: 0;
   }
 `;
 
-/* =========================================================
-   BRAND
-========================================================= */
-
 const BrandColumn = styled.div`
   display: flex;
-
   flex-direction: column;
-
   gap: 1.2rem;
 
   @media (max-width: 600px) {
-    padding-bottom: 2.5rem;
+    padding-bottom: 2rem;
   }
 `;
 
 const Brand = styled.div`
-  font-size: clamp(3rem, 7vw, 5.5rem);
-
+  font-size: clamp(3.5rem, 8vw, 6rem);
   font-weight: 900;
-
   line-height: 0.8;
-
-  letter-spacing: -0.09em;
+  letter-spacing: -0.11em;
 `;
 
 const BrandText = styled.p`
-  max-width: 310px;
-
+  max-width: 300px;
   margin: 0;
 
-  font-size: 0.85rem;
-
+  color: #777;
+  font-size: 0.82rem;
   line-height: 1.8;
-
-  color: ${({ $isdark }) =>
-    $isdark
-      ? "rgba(255,255,255,.5)"
-      : "rgba(0,0,0,.5)"};
 `;
 
 const SocialRow = styled.div`
   display: flex;
-
   gap: 8px;
-
   margin-top: 0.5rem;
 `;
 
-const IconWrapper = styled.a.attrs({
-  target: "_blank",
-  rel: "noopener noreferrer",
-})`
-  width: 42px;
-  height: 42px;
+const IconWrapper = styled.a`
+  width: 38px;
+  height: 38px;
 
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
 
-  border: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.15)"
-        : "rgba(0,0,0,.12)"};
+  border: 1px solid #ddd;
+  color: #000;
 
-  color: inherit;
+  font-size: 16px;
 
-  font-size: 17px;
-
-  transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    transform 0.25s ease;
+  transition: all 0.3s ease;
 
   &:hover {
-    background: ${({ $isdark }) =>
-      $isdark ? "#fff" : "#111"};
-
-    color: ${({ $isdark }) =>
-      $isdark ? "#111" : "#fff"};
-
-    transform: translateY(-3px);
+    background: #000;
+    color: #fff;
+    border-color: #000;
   }
 `;
 
-/* =========================================================
-   SECTIONS
-========================================================= */
-
 const Section = styled.div`
   display: flex;
-
   flex-direction: column;
-
   gap: 1rem;
 
-  opacity: 0;
-
   animation: ${({ $visible }) =>
-      $visible ? fadeIn : "none"}
-    0.6s ease forwards;
+    $visible ? fadeIn : "none"} 0.6s ease both;
 
   @media (max-width: 600px) {
-    border-top: 1px solid
-      ${({ $isdark }) =>
-        $isdark
-          ? "rgba(255,255,255,.1)"
-          : "rgba(0,0,0,.08)"};
+    border-top: 1px solid #ddd;
   }
 `;
 
@@ -513,32 +451,24 @@ const TitleButton = styled.button`
   width: 100%;
 
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
 
   padding: 0;
 
-  background: none;
-
   border: none;
+  background: transparent;
+  color: #000;
 
-  color: inherit;
-
-  font-size: 0.72rem;
-
+  font-size: 10px;
   font-weight: 800;
-
+  letter-spacing: 2px;
   text-transform: uppercase;
-
-  letter-spacing: 0.16em;
 
   cursor: pointer;
 
   svg {
     display: none;
-
     transition: transform 0.3s ease;
 
     @media (max-width: 600px) {
@@ -553,67 +483,53 @@ const TitleButton = styled.button`
 
 const LinksContainer = styled.div`
   display: flex;
-
   flex-direction: column;
-
-  gap: 0.75rem;
+  gap: 0.8rem;
 
   @media (max-width: 600px) {
-    max-height: ${({ $open }) =>
-      $open ? "300px" : "0"};
-
+    max-height: ${({ $open }) => $open ? "300px" : "0"};
     overflow: hidden;
 
     transition:
       max-height 0.4s ease,
       padding 0.4s ease;
 
-    padding-bottom: ${({ $open }) =>
-      $open ? "1.25rem" : "0"};
+    padding-bottom: ${({ $open }) => $open ? "1.2rem" : "0"};
   }
 `;
 
 const FooterLink = styled(Link)`
   width: fit-content;
 
-  position: relative;
-
+  color: #777;
+  font-size: 0.85rem;
   text-decoration: none;
 
-  color: inherit;
-
-  font-size: 0.9rem;
-
-  opacity: 0.6;
-
   transition:
-    opacity 0.25s ease,
+    color 0.25s ease,
     transform 0.25s ease;
 
-  &::after {
-    content: "";
-
-    position: absolute;
-
-    left: 0;
-    bottom: -3px;
-
-    width: 0;
-    height: 1px;
-
-    background: currentColor;
-
-    transition: width 0.25s ease;
+  &:hover {
+    color: #000;
+    transform: translateX(4px);
   }
+`;
+
+const ExternalFooterLink = styled.a`
+  width: fit-content;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #777;
+  font-size: 0.85rem;
+  text-decoration: none;
+
+  transition: color 0.25s ease;
 
   &:hover {
-    opacity: 1;
-
-    transform: translateX(3px);
-
-    &::after {
-      width: 100%;
-    }
+    color: #000;
   }
 `;
 
@@ -622,378 +538,187 @@ const FooterLink = styled(Link)`
 ========================================================= */
 
 const FooterExtras = styled.div`
-  position: relative;
-
-  z-index: 1;
-
   max-width: 1100px;
-
-  width: 100%;
-
   margin: 5rem auto 0;
+  padding: 1.5rem 0;
 
-  padding-top: 1.5rem;
-
-  border-top: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.1)"
-        : "rgba(0,0,0,.08)"};
+  border-top: 1px solid #ddd;
 
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
-
   gap: 1rem;
 
   @media (max-width: 600px) {
+    margin: 3rem 20px 0;
     flex-direction: column;
-
     align-items: flex-start;
-
-    margin-top: 3rem;
   }
 `;
 
 const BottomText = styled.div`
-  font-size: 0.72rem;
-
-  letter-spacing: 0.04em;
-
-  color: ${({ $isdark }) =>
-    $isdark
-      ? "rgba(255,255,255,.4)"
-      : "rgba(0,0,0,.45)"};
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 1px;
 `;
 
 const CookiePreferences = styled.div`
   display: flex;
-
-  align-items: center;
-
   gap: 10px;
 
-  font-size: 0.72rem;
-
-  color: ${({ $isdark }) =>
-    $isdark
-      ? "rgba(255,255,255,.45)"
-      : "rgba(0,0,0,.45)"};
+  color: #888;
+  font-size: 10px;
 
   button {
-    border: none;
-
-    background: none;
-
     padding: 0;
-
-    color: inherit;
-
+    border: none;
+    background: none;
+    color: #000;
     text-decoration: underline;
-
     text-underline-offset: 3px;
-
     cursor: pointer;
-
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      opacity: 0.7;
-    }
-  }
-
-  @media (max-width: 600px) {
-    flex-wrap: wrap;
   }
 `;
 
 /* =========================================================
-   SCROLL TOP
+   FLOATING ELEMENTS
 ========================================================= */
 
 const ScrollTopButton = styled.button`
   position: fixed;
+  z-index: 11000;
 
-  bottom: calc(
-    20px + env(safe-area-inset-bottom)
-  );
+  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
 
-  right: 20px;
+  width: 43px;
+  height: 43px;
 
-  width: 48px;
-  height: 48px;
-
-  border: 1px solid
-    rgba(255, 255, 255, 0.15);
-
-  border-radius: 50%;
-
-  background: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#111" : "#fff"};
-
-  display: ${({ $visible }) =>
-    $visible ? "flex" : "none"};
-
+  display: ${({ $visible }) => $visible ? "flex" : "none"};
   align-items: center;
-
   justify-content: center;
 
+  border: 1px solid #000;
+  border-radius: 50%;
+
+  background: #fff;
+  color: #000;
+
+  font-size: 18px;
   cursor: pointer;
 
-  font-size: 20px;
-
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.18);
-
-  z-index: 30000;
-
-  transition:
-    transform 0.25s ease,
-    opacity 0.25s ease;
+  transition: all 0.3s ease;
 
   &:hover {
-    transform: translateY(-4px);
-  }
-
-  &:active {
-    transform: scale(0.94);
+    background: #000;
+    color: #fff;
   }
 `;
-
-/* =========================================================
-   COOKIE BANNER
-========================================================= */
 
 const CookieBanner = styled.div`
   position: fixed;
-
-  bottom: 20px;
-
-  left: 50%;
-
-  transform: translateX(-50%);
-
-  width: min(94vw, 430px);
-
-  background: ${({ $isdark }) =>
-    $isdark ? "#111" : "#fff"};
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
-
-  padding: 1.5rem;
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 1rem;
-
-  box-shadow:
-    0 15px 50px rgba(0, 0, 0, 0.25);
-
-  border: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.1)"
-        : "rgba(0,0,0,.08)"};
-
-  opacity: ${({ $visible }) =>
-    $visible ? 1 : 0};
-
-  pointer-events: ${({ $visible }) =>
-    $visible ? "auto" : "none"};
-
   z-index: 20000;
 
-  animation: ${({ $visible }) =>
-      $visible ? bounceUp : "none"}
-    0.6s
-    cubic-bezier(0.25, 1, 0.5, 1)
-    forwards;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+
+  width: min(94vw, 420px);
+  padding: 1.5rem;
+
+  display: ${({ $visible }) => $visible ? "flex" : "none"};
+  flex-direction: column;
+  gap: 1rem;
+
+  background: #fff;
+  color: #000;
+
+  border: 1px solid #000;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.15);
 `;
 
-const CookieTextMinimal = styled.p`
+const CookieText = styled.p`
   margin: 0;
-
-  font-size: 0.85rem;
-
-  line-height: 1.6;
-
-  opacity: 0.75;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #666;
 `;
 
-const CookieButtonsColumn = styled.div`
+const CookieButtons = styled.div`
   display: grid;
-
   grid-template-columns: 1fr 1fr;
-
   gap: 8px;
 `;
 
-const CookieButtonMinimal = styled.button`
-  padding: 0.8rem 1rem;
+const CookieButton = styled.button`
+  padding: 12px;
+  border: 1px solid #000;
 
+  background: ${({ $primary }) => $primary ? "#000" : "#fff"};
+  color: ${({ $primary }) => $primary ? "#fff" : "#000"};
+
+  font-size: 11px;
   font-weight: 700;
-
-  font-size: 0.8rem;
-
   cursor: pointer;
 
-  border: none;
-
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
-
   &:hover {
-    transform: translateY(-2px);
+    background: ${({ $primary }) => $primary ? "#333" : "#eee"};
   }
 `;
 
-const AcceptCookieMinimal = styled(
-  CookieButtonMinimal,
-)`
-  background: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#111" : "#fff"};
-`;
-
-const RejectCookieMinimal = styled(
-  CookieButtonMinimal,
-)`
-  background: transparent;
-
-  color: inherit;
-
-  border: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.2)"
-        : "rgba(0,0,0,.15)"};
-`;
-
-/* =========================================================
-   NEWSLETTER MODAL
-========================================================= */
-
 const Overlay = styled.div`
   position: fixed;
-
+  z-index: 25000;
   inset: 0;
 
-  background: rgba(0, 0, 0, 0.7);
-
-  backdrop-filter: blur(8px);
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
 
   padding: 20px;
 
-  z-index: 25000;
-
-  animation: ${fadeIn} 0.3s ease;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(5px);
 `;
 
 const ModalBox = styled.div`
-  width: min(92vw, 480px);
-
-  background: ${({ $isdark }) =>
-    $isdark ? "#111" : "#fff"};
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#111"};
-
-  padding: 2.5rem;
+  width: min(92vw, 460px);
+  padding: 2rem;
 
   display: flex;
-
   flex-direction: column;
-
   gap: 1rem;
 
-  animation: ${scaleIn} 0.25s ease;
-
-  box-shadow:
-    0 25px 80px rgba(0, 0, 0, 0.35);
-
-  @media (max-width: 500px) {
-    padding: 1.75rem;
-  }
-`;
-
-const ModalEyebrow = styled.span`
-  font-size: 0.68rem;
-
-  font-weight: 800;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.2em;
-
-  opacity: 0.5;
+  background: #fff;
+  color: #000;
 `;
 
 const ModalTitle = styled.h3`
   margin: 0;
-
+  font-family: Georgia, serif;
   font-size: 2rem;
-
-  line-height: 1;
-
-  letter-spacing: -0.04em;
+  font-weight: 400;
 `;
 
 const ModalText = styled.p`
-  margin: 0 0 0.5rem;
-
-  font-size: 0.9rem;
-
-  line-height: 1.6;
-
-  opacity: 0.65;
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.7;
 `;
 
 const CloseBtn = styled.button`
-  margin-top: 0.5rem;
-
   padding: 13px;
 
-  border: 1px solid
-    ${({ $isdark }) =>
-      $isdark
-        ? "rgba(255,255,255,.15)"
-        : "rgba(0,0,0,.12)"};
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
 
   cursor: pointer;
 
-  background: transparent;
-
-  color: inherit;
-
-  font-weight: 700;
-
-  transition:
-    background 0.25s ease,
-    color 0.25s ease;
-
   &:hover {
-    background: ${({ $isdark }) =>
-      $isdark ? "#fff" : "#111"};
-
-    color: ${({ $isdark }) =>
-      $isdark ? "#111" : "#fff"};
+    background: #000;
+    color: #fff;
   }
 `;
 
@@ -1002,117 +727,120 @@ const CloseBtn = styled.button`
 ========================================================= */
 
 export default function Footer() {
-  const { theme } = useContext(ThemeContext);
-
-  /*
-    Si ton ThemeContext utilise "dark" pour le thème sombre,
-    cette condition est correcte.
-  */
-  const $isdark = theme === "light";
-
   const { t } = useTranslation();
 
+  const [drawerState, setDrawerState] = useState("closed");
   const [openIndex, setOpenIndex] = useState(null);
-
   const [visible, setVisible] = useState([]);
 
-  const sectionRefs = useRef([]);
-
-  const [scrollVisible, setScrollVisible] =
-    useState(false);
+  const [scrollVisible, setScrollVisible] = useState(false);
 
   const [email, setEmail] = useState("");
-
   const [loading, setLoading] = useState(false);
-
   const [success, setSuccess] = useState(false);
 
-  const [newsletterVisible, setNewsletterVisible] =
-    useState(false);
-
-  const [cookieVisible, setCookieVisible] =
-    useState(false);
-
+  const [newsletterVisible, setNewsletterVisible] = useState(false);
+  const [cookieVisible, setCookieVisible] = useState(false);
   const [consent, setConsent] = useState(null);
 
-  const [messagevue, setMessagevue] =
-    useState(false);
+  const [messagevue, setMessagevue] = useState(false);
+
+  const sentinelRef = useRef(null);
+  const sectionRefs = useRef([]);
+  const touchStartY = useRef(null);
+  const manualOpenRef = useRef(false);
 
   /* =======================================================
-     SUCCESS MESSAGE
+     DRAWER AUTOMATIC REVEAL
   ======================================================= */
 
   useEffect(() => {
-    if (!success) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
 
-    setMessagevue(true);
-
-    const timer = setTimeout(() => {
-      setMessagevue(false);
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [success]);
-
-  /* =======================================================
-     COOKIES / NEWSLETTER
-  ======================================================= */
-
-  useEffect(() => {
-    const storedConsent =
-      localStorage.getItem("marketingConsent");
-
-    setConsent(storedConsent);
-
-    if (!storedConsent) {
-      setCookieVisible(true);
-    } else if (storedConsent === "true") {
-      const newsletterSeen =
-        localStorage.getItem(
-          "seenNewsletterModal",
-        );
-
-      const newsletterSubscribed =
-        localStorage.getItem(
-          "newsletterSubscribed",
-        );
-
-      if (
-        !newsletterSeen &&
-        !newsletterSubscribed
-      ) {
-        const timer = setTimeout(() => {
-          setNewsletterVisible(true);
-        }, 1500);
-
-        return () => clearTimeout(timer);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!manualOpenRef.current) {
+            setDrawerState("peek");
+          }
+        } else {
+          if (!manualOpenRef.current) {
+            setDrawerState("closed");
+          }
+        }
+      },
+      {
+        threshold: 0,
+        rootMargin: "0px 0px 0px 0px",
       }
-    }
+    );
+
+    observer.observe(sentinel);
+
+    return () => observer.disconnect();
   }, []);
 
   /* =======================================================
-     INTERSECTION OBSERVER
+     DRAWER CONTROLS
+  ======================================================= */
+
+  const openDrawer = () => {
+    manualOpenRef.current = true;
+    setDrawerState("open");
+  };
+
+  const closeDrawer = () => {
+    manualOpenRef.current = false;
+    setDrawerState("closed");
+  };
+
+  const toggleDrawer = () => {
+    if (drawerState === "open") {
+      closeDrawer();
+    } else {
+      openDrawer();
+    }
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartY.current === null) return;
+
+    const delta =
+      touchStartY.current - e.changedTouches[0].clientY;
+
+    if (delta > 55) {
+      openDrawer();
+    } else if (delta < -55) {
+      closeDrawer();
+    }
+
+    touchStartY.current = null;
+  };
+
+  /* =======================================================
+     SECTION REVEAL
   ======================================================= */
 
   useEffect(() => {
-    const observer =
-      new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setVisible((prev) => [
-                ...new Set([
-                  ...prev,
-                  entry.target.dataset.index,
-                ]),
-              ]);
-            }
-          });
-        },
-        {
-          threshold: 0.1,
-        },
-      );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = entry.target.dataset.index;
+
+            setVisible((prev) =>
+              prev.includes(index) ? prev : [...prev, index]
+            );
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
 
     sectionRefs.current.forEach((el) => {
       if (el) observer.observe(el);
@@ -1127,24 +855,56 @@ export default function Footer() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrollVisible(
-        window.scrollY > window.innerHeight,
-      );
+      setScrollVisible(window.scrollY > window.innerHeight);
     };
 
-    window.addEventListener(
-      "scroll",
-      handleScroll,
-      { passive: true },
-    );
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
     return () => {
-      window.removeEventListener(
-        "scroll",
-        handleScroll,
-      );
+      window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+  /* =======================================================
+     COOKIES / NEWSLETTER
+  ======================================================= */
+
+  useEffect(() => {
+    const storedConsent = localStorage.getItem("marketingConsent");
+
+    setConsent(storedConsent);
+
+    if (!storedConsent) {
+      setCookieVisible(true);
+    } else if (storedConsent === "true") {
+      const newsletterSeen = localStorage.getItem("seenNewsletterModal");
+      const subscribed = localStorage.getItem("newsletterSubscribed");
+
+      if (!newsletterSeen && !subscribed) {
+        const timer = setTimeout(() => {
+          setNewsletterVisible(true);
+        }, 1500);
+
+        return () => clearTimeout(timer);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!success) return;
+
+    setMessagevue(true);
+
+    const timer = setTimeout(() => {
+      setMessagevue(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [success]);
 
   /* =======================================================
      NEWSLETTER SUBMIT
@@ -1156,84 +916,52 @@ export default function Footer() {
     if (!email.trim()) return;
 
     if (consent !== "true") {
-      alert(
-        "Vous devez accepter les cookies marketing.",
-      );
-
+      alert("Vous devez accepter les cookies marketing.");
       return;
     }
 
     setLoading(true);
-
     setSuccess(false);
 
     try {
-      const res = await fetch(
-        `${API}/api/newsletter`,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            email: email.trim(),
-
-            marketingConsent:
-              consent === "true",
-          }),
-
-          credentials: "include",
+      const res = await fetch(`${API}/api/newsletter`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          email: email.trim(),
+          marketingConsent: consent === "true",
+        }),
+        credentials: "include",
+      });
 
       const data = await res.json();
 
       if (res.ok) {
-        localStorage.setItem(
-          "newsletterSubscribed",
-          "true",
-        );
+        localStorage.setItem("newsletterSubscribed", "true");
 
         setSuccess(true);
-
         setEmail("");
 
         setTimeout(() => {
           setNewsletterVisible(false);
         }, 1200);
       } else {
-        alert(
-          data.message ||
-            "Une erreur est survenue.",
-        );
+        alert(data.message || "Une erreur est survenue.");
       }
     } catch (err) {
       console.error(err);
-
-      alert(
-        "Impossible de contacter le serveur.",
-      );
+      alert("Impossible de contacter le serveur.");
     } finally {
       setLoading(false);
     }
   };
 
-  /* =======================================================
-     CLOSE NEWSLETTER
-  ======================================================= */
-
   const handleCloseNewsletter = () => {
-    localStorage.setItem(
-      "seenNewsletterModal",
-      "true",
-    );
-
+    localStorage.setItem("seenNewsletterModal", "true");
     setSuccess(false);
-
     setEmail("");
-
     setNewsletterVisible(false);
   };
 
@@ -1242,34 +970,18 @@ export default function Footer() {
   ======================================================= */
 
   const handleCookieConsent = (accepted) => {
-    const value = accepted
-      ? "true"
-      : "false";
+    const value = accepted ? "true" : "false";
 
-    localStorage.setItem(
-      "marketingConsent",
-      value,
-    );
+    localStorage.setItem("marketingConsent", value);
 
     setConsent(value);
-
     setCookieVisible(false);
 
     if (accepted) {
-      const newsletterSeen =
-        localStorage.getItem(
-          "seenNewsletterModal",
-        );
+      const newsletterSeen = localStorage.getItem("seenNewsletterModal");
+      const subscribed = localStorage.getItem("newsletterSubscribed");
 
-      const newsletterSubscribed =
-        localStorage.getItem(
-          "newsletterSubscribed",
-        );
-
-      if (
-        !newsletterSeen &&
-        !newsletterSubscribed
-      ) {
+      if (!newsletterSeen && !subscribed) {
         setTimeout(() => {
           setNewsletterVisible(true);
         }, 500);
@@ -1278,310 +990,259 @@ export default function Footer() {
   };
 
   /* =======================================================
-     FOOTER SECTIONS
+     FOOTER LINKS
   ======================================================= */
 
   const sections = [
     {
       title: t("about"),
-
       links: [
-        {
-          text: t("ourStory"),
-          to: "/apropo",
-        },
-
-        {
-          text: t("faqLabel"),
-          to: "/faq",
-        },
-
-        {
-          text: t("contact"),
-          to: "/contact",
-        },
+        { text: t("ourStory"), to: "/apropo" },
+        { text: t("faqLabel"), to: "/faq" },
+        { text: t("contact"), to: "/contact" },
       ],
     },
-
     {
       title: t("services"),
-
       links: [
-        {
-          text: t("returnPolicy"),
-          to: "/politiqueretour",
-        },
-
-        {
-          text: t("shipping"),
-          to: "/livraison",
-        },
-
-        {
-          text: t("terms"),
-          to: "/conditionUtilisation",
-        },
+        { text: t("returnPolicy"), to: "/politiqueretour" },
+        { text: t("shipping"), to: "/livraison" },
+        { text: t("terms"), to: "/conditionUtilisation" },
       ],
     },
-
     {
       title: t("social"),
-
       links: [
         {
           text: "Facebook",
-
           href: "https://www.facebook.com/share/1B6q48Xg3h/?mibextid=wwXIfr",
-
           icon: <FiFacebook />,
         },
-
         {
           text: "Instagram",
-
           href: "https://www.instagram.com/numa12472?igsh=MXUyeDFrM2kzbDczdQ%3D%3D&utm_source=qr",
-
           icon: <FiInstagram />,
         },
-
         {
           text: "TikTok",
-
           href: "https://www.tiktok.com/@numa2255",
-
           icon: <FaTiktok />,
         },
       ],
     },
   ];
 
-  /* =======================================================
-     RENDER
-  ======================================================= */
-
   return (
-    <FooterWrapper $isdark={$isdark}>
+    <>
+      {/* Point de déclenchement dans le flux normal de la page */}
+      <FooterSentinel ref={sentinelRef} />
 
       {/* =================================================
-          NEWSLETTER
+          FOOTER TIROIR
       ================================================= */}
 
-      <NewsletterSection $isdark={$isdark}>
-        <NewsletterContent>
-          <NewsletterEyebrow>
-            NUMA COMMUNITY
-          </NewsletterEyebrow>
-
-          <NewsletterTitle>
-            Entrez dans l’univers NUMA.
-          </NewsletterTitle>
-
-          <NewsletterSubtitle
-            $isdark={$isdark}
-          >
-            Recevez nos nouvelles collections,
-            nos inspirations et nos offres
-            exclusives directement dans votre
-            boîte mail.
-          </NewsletterSubtitle>
-        </NewsletterContent>
-
-        <NewsletterRight>
-          <NewsletterForm
-            onSubmit={handleNewsletterSubmit}
-            $isdark={$isdark}
-          >
-            <EmailInput
-              type="email"
-              placeholder="Votre adresse email"
-              value={email}
-              onChange={(e) =>
-                setEmail(e.target.value)
-              }
-              $isdark={$isdark}
-              aria-label="Adresse email"
-            />
-
-            <SubmitButton
-              type="submit"
-              disabled={loading}
-              $isdark={$isdark}
-            >
-              {loading ? (
-                <Spinner $isdark={$isdark} />
-              ) : (
-                <>
-                  S’inscrire
-                  <FiSend />
-                </>
-              )}
-            </SubmitButton>
-          </NewsletterForm>
-
-          {messagevue && (
-            <ConfirmationText>
-              ✓ Inscription réussie
-            </ConfirmationText>
-          )}
-        </NewsletterRight>
-      </NewsletterSection>
-
-      {/* =================================================
-          FOOTER GRID
-      ================================================= */}
-
-      <FooterGrid>
-
-        {/* BRAND */}
-
-        <BrandColumn>
-          <Brand>NUMA</Brand>
-
-          <BrandText $isdark={$isdark}>
-            Une vision contemporaine de la
-            mode, pensée pour celles et ceux
-            qui aiment les pièces fortes,
-            simples et intemporelles.
-          </BrandText>
-
-          <SocialRow>
-            {sections[2].links.map(
-              (link, index) => (
-                <IconWrapper
-                  key={index}
-                  href={link.href}
-                  $isdark={$isdark}
-                  aria-label={link.text}
-                  title={link.text}
-                >
-                  {link.icon}
-                </IconWrapper>
-              ),
-            )}
-          </SocialRow>
-        </BrandColumn>
-
-        {/* ABOUT + SERVICES */}
-
-        {sections
-          .slice(0, 2)
-          .map((section, index) => (
-            <Section
-              key={index}
-              $visible={visible.includes(
-                index.toString(),
-              )}
-              $isdark={$isdark}
-              ref={(el) =>
-                (sectionRefs.current[index] =
-                  el)
-              }
-              data-index={index}
-            >
-              <TitleButton
-                onClick={() =>
-                  setOpenIndex(
-                    openIndex === index
-                      ? null
-                      : index,
-                  )
-                }
-              >
-                {section.title}
-
-                <FiChevronDown
-                  style={{
-                    transform:
-                      openIndex === index
-                        ? "rotate(180deg)"
-                        : "rotate(0deg)",
-                  }}
-                />
-              </TitleButton>
-
-              <LinksContainer
-                $open={
-                  openIndex === index
-                }
-              >
-                {section.links.map(
-                  (link, linkIndex) => (
-                    <FooterLink
-                      key={linkIndex}
-                      to={link.to}
-                    >
-                      {link.text}
-                    </FooterLink>
-                  ),
-                )}
-              </LinksContainer>
-            </Section>
-          ))}
-      </FooterGrid>
-
-      {/* =================================================
-          FOOTER BOTTOM
-      ================================================= */}
-
-      <FooterExtras $isdark={$isdark}>
-        <BottomText $isdark={$isdark}>
-          © {new Date().getFullYear()} NUMA
-          {" — "}
-          {t("fashion")}
-        </BottomText>
-
-        <CookiePreferences
-          $isdark={$isdark}
+      <FooterWrapper
+        $state={drawerState}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        aria-label="Footer NUMA"
+      >
+        <DrawerHandle
+          type="button"
+          onClick={toggleDrawer}
+          aria-expanded={drawerState === "open"}
+          aria-label={
+            drawerState === "open"
+              ? "Fermer le footer"
+              : "Ouvrir le footer"
+          }
         >
-          <span>
-            Confidentialité & cookies
+          <span className="handle-left">
+            <span className="handle-brand">NUMA</span>
+            <span className="handle-line" />
+            <span className="handle-text">
+              {drawerState === "open"
+                ? "Fermer"
+                : drawerState === "peek"
+                ? "Explorer notre univers"
+                : "Notre univers"}
+            </span>
           </span>
 
-          <button
-            type="button"
-            onClick={() =>
-              setCookieVisible(true)
-            }
-          >
-            Modifier les préférences
-          </button>
-        </CookiePreferences>
-      </FooterExtras>
+          <span className="handle-icon">
+            {drawerState === "open" ? (
+              <FiX />
+            ) : (
+              <FiArrowUp />
+            )}
+          </span>
+        </DrawerHandle>
+
+        <FooterContent>
+          {/* NEWSLETTER */}
+
+          <NewsletterSection>
+            <NewsletterContent>
+              <Eyebrow>NUMA COMMUNITY</Eyebrow>
+
+              <NewsletterTitle>
+                Entrez dans l’univers NUMA.
+              </NewsletterTitle>
+
+              <NewsletterSubtitle>
+                Recevez nos nouvelles collections,
+                nos inspirations et nos offres
+                exclusives directement dans votre boîte mail.
+              </NewsletterSubtitle>
+            </NewsletterContent>
+
+            <div>
+              <NewsletterForm onSubmit={handleNewsletterSubmit}>
+                <EmailInput
+                  type="email"
+                  placeholder="Votre adresse email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  aria-label="Adresse email"
+                  required
+                />
+
+                <SubmitButton type="submit" disabled={loading}>
+                  {loading ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      S’inscrire <FiSend />
+                    </>
+                  )}
+                </SubmitButton>
+              </NewsletterForm>
+
+              {messagevue && (
+                <ConfirmationText>
+                  ✓ Inscription réussie
+                </ConfirmationText>
+              )}
+            </div>
+          </NewsletterSection>
+
+          {/* FOOTER GRID */}
+
+          <FooterGrid>
+            <BrandColumn>
+              <Brand>NUMA</Brand>
+
+              <BrandText>
+                Une vision contemporaine de la mode,
+                pensée pour celles et ceux qui aiment
+                les pièces fortes, simples et intemporelles.
+              </BrandText>
+
+              <SocialRow>
+                {sections[2].links.map((link) => (
+                  <IconWrapper
+                    key={link.text}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.text}
+                    title={link.text}
+                  >
+                    {link.icon}
+                  </IconWrapper>
+                ))}
+              </SocialRow>
+            </BrandColumn>
+
+            {sections.slice(0, 2).map((section, index) => (
+              <Section
+                key={section.title}
+                $visible={visible.includes(index.toString())}
+                ref={(el) => {
+                  sectionRefs.current[index] = el;
+                }}
+                data-index={index}
+              >
+                <TitleButton
+                  type="button"
+                  onClick={() =>
+                    setOpenIndex(
+                      openIndex === index ? null : index
+                    )
+                  }
+                  aria-expanded={openIndex === index}
+                >
+                  {section.title}
+
+                  <FiChevronDown
+                    style={{
+                      transform:
+                        openIndex === index
+                          ? "rotate(180deg)"
+                          : "rotate(0deg)",
+                    }}
+                  />
+                </TitleButton>
+
+                <LinksContainer $open={openIndex === index}>
+                  {section.links.map((link) => (
+                    <FooterLink key={link.to} to={link.to}>
+                      {link.text}
+                    </FooterLink>
+                  ))}
+                </LinksContainer>
+              </Section>
+            ))}
+          </FooterGrid>
+
+          {/* FOOTER BOTTOM */}
+
+          <FooterExtras>
+            <BottomText>
+              © {new Date().getFullYear()} NUMA — {t("fashion")}
+            </BottomText>
+
+            <CookiePreferences>
+              <span>Confidentialité & cookies</span>
+
+              <button
+                type="button"
+                onClick={() => setCookieVisible(true)}
+              >
+                Modifier les préférences
+              </button>
+            </CookiePreferences>
+          </FooterExtras>
+        </FooterContent>
+      </FooterWrapper>
 
       {/* =================================================
           COOKIE BANNER
       ================================================= */}
 
-      <CookieBanner
-        $visible={cookieVisible}
-        $isdark={$isdark}
-      >
-        <CookieTextMinimal>
-          Nous utilisons des cookies pour
-          améliorer votre expérience et,
-          avec votre accord, envoyer des
+      <CookieBanner $visible={cookieVisible}>
+        <CookieText>
+          Nous utilisons des cookies pour améliorer votre
+          expérience et, avec votre accord, envoyer des
           communications marketing.
-        </CookieTextMinimal>
+        </CookieText>
 
-        <CookieButtonsColumn>
-          <AcceptCookieMinimal
-            $isdark={$isdark}
-            onClick={() =>
-              handleCookieConsent(true)
-            }
+        <CookieButtons>
+          <CookieButton
+            $primary
+            type="button"
+            onClick={() => handleCookieConsent(true)}
           >
             Accepter
-          </AcceptCookieMinimal>
+          </CookieButton>
 
-          <RejectCookieMinimal
-            $isdark={$isdark}
-            onClick={() =>
-              handleCookieConsent(false)
-            }
+          <CookieButton
+            type="button"
+            onClick={() => handleCookieConsent(false)}
           >
             Refuser
-          </RejectCookieMinimal>
-        </CookieButtonsColumn>
+          </CookieButton>
+        </CookieButtons>
       </CookieBanner>
 
       {/* =================================================
@@ -1590,7 +1251,7 @@ export default function Footer() {
 
       <ScrollTopButton
         $visible={scrollVisible}
-        $isdark={$isdark}
+        type="button"
         aria-label="Retour en haut"
         onClick={() => {
           window.scrollTo({
@@ -1608,53 +1269,30 @@ export default function Footer() {
 
       {newsletterVisible && (
         <Overlay>
-          <ModalBox $isdark={$isdark}>
-            <ModalEyebrow>
-              NUMA EXCLUSIVE
-            </ModalEyebrow>
+          <ModalBox>
+            <Eyebrow>NUMA EXCLUSIVE</Eyebrow>
 
             <ModalTitle>
-              📩 Newsletter exclusive
+              Newsletter exclusive.
             </ModalTitle>
 
             <ModalText>
-              Reçois nos nouvelles collections,
-              nos inspirations, offres privées
-              et promotions exclusives.
+              Recevez nos nouvelles collections,
+              nos inspirations et nos offres privées.
             </ModalText>
 
-            <NewsletterForm
-              onSubmit={
-                handleNewsletterSubmit
-              }
-              $isdark={$isdark}
-            >
+            <NewsletterForm onSubmit={handleNewsletterSubmit}>
               <EmailInput
                 type="email"
                 placeholder="Votre adresse email"
                 value={email}
-                onChange={(e) =>
-                  setEmail(e.target.value)
-                }
-                $isdark={$isdark}
+                onChange={(e) => setEmail(e.target.value)}
                 autoFocus
+                required
               />
 
-              <SubmitButton
-                type="submit"
-                disabled={loading}
-                $isdark={$isdark}
-              >
-                {loading ? (
-                  <Spinner
-                    $isdark={$isdark}
-                  />
-                ) : (
-                  <>
-                    S’inscrire
-                    <FiSend />
-                  </>
-                )}
+              <SubmitButton type="submit" disabled={loading}>
+                {loading ? <Spinner /> : <>S’inscrire <FiSend /></>}
               </SubmitButton>
             </NewsletterForm>
 
@@ -1665,17 +1303,14 @@ export default function Footer() {
             )}
 
             <CloseBtn
-              $isdark={$isdark}
               type="button"
-              onClick={
-                handleCloseNewsletter
-              }
+              onClick={handleCloseNewsletter}
             >
               Fermer
             </CloseBtn>
           </ModalBox>
         </Overlay>
       )}
-    </FooterWrapper>
+    </>
   );
 }
