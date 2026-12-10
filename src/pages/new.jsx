@@ -50,6 +50,7 @@ const PageWrapper = styled.main`
 
   width: 100%;
   min-height: 100vh;
+  padding-bottom: 60px;
   margin: 0;
   padding: 0 0 70px;
   background: var(--paper);
