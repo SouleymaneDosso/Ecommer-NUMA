@@ -639,30 +639,6 @@ export default function Produit() {
               <ProductPrice>{formattedPrice} FCFA</ProductPrice>
             </SummaryText>
 
-            {sheetLevel === "expanded" ? (
-              <SheetArrow
-                type="button"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setLevel("half");
-                }}
-              ></SheetArrow>
-            ) : (
-              <SheetArrow
-                type="button"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-
-                  if (sheetLevel === "collapsed") {
-                    setLevel("half");
-                  } else {
-                    setLevel("expanded");
-                  }
-                }}
-              ></SheetArrow>
-            )}
           </SheetSummary>
         </SheetHandleArea>
 
