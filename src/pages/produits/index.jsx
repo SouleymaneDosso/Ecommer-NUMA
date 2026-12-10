@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -57,7 +56,7 @@ const BackButton = styled.button`
   justify-content: center;
 
   border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 0;
+  border-radius: 50%;
 
   background: rgba(255, 255, 255, 0.85);
   color: #171717;
@@ -96,30 +95,32 @@ const Sheet = styled.section`
 
   width: 100%;
   max-width: 1100px;
-  max-height: 94svh;
+
   height: ${({ $height }) => `${$height}px`};
 
   display: flex;
   flex-direction: column;
 
   background: #fff;
-  border-radius: 0;
+
   box-shadow: 0 -8px 45px rgba(0, 0, 0, 0.08);
 
   overflow: hidden;
 
-  transition: ${({ $dragging }) =>
-    $dragging
-      ? "none"
-      : "height 420ms cubic-bezier(0.22, 1, 0.36, 1)"};
+transition: ${({ $dragging }) =>
+  $dragging
+    ? "none"
+    : "height 520ms cubic-bezier(0.16, 1, 0.3, 1)"};
 
-  will-change: height;
+will-change: height;
+
 `;
+
 
 const SheetHandleArea = styled.div`
   flex-shrink: 0;
   width: 100%;
-  padding: 18px 28px 20px;
+  padding: 20px 28px 22px;
 
   display: flex;
   flex-direction: column;
@@ -139,22 +140,19 @@ const Handle = styled.div`
   width: 38px;
   height: 3px;
   background: #c9c9c5;
-  border-radius: 0;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 `;
 
 const SheetContent = styled.div`
   flex: 1;
   min-height: 0;
-
   overflow-y: auto;
   overflow-x: hidden;
 
-  padding: 30px 34px 60px;
+  padding: 22px 34px 60px;
 
-  overscroll-behavior: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
 
   scrollbar-width: none;
 
@@ -163,9 +161,11 @@ const SheetContent = styled.div`
   }
 
   @media (max-width: 600px) {
-    padding: 30px 20px 45px;
+    padding: 22px 20px 45px;
+    
   }
 `;
+
 
 const SheetSummary = styled.div`
   width: 100%;
@@ -204,6 +204,35 @@ const ProductPrice = styled.span`
   letter-spacing: 0.4px;
 `;
 
+const SheetArrow = styled.button`
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #eaeae7;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+
+  svg {
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: #f5f5f2;
+  }
+`;
+
+
+
 const Intro = styled.div`
   padding: 12px 0 24px;
   border-bottom: 1px solid #eeeeeb;
@@ -226,14 +255,27 @@ const Badge = styled.span`
   padding: 6px 10px;
   margin-bottom: 13px;
 
-  background: ${({ $type }) =>
-    $type === "promo" ? "#f5efe7" : "#edf1ec"};
+  background: ${({ $type }) => ($type === "promo" ? "#f5efe7" : "#edf1ec")};
 
-  color: ${({ $type }) =>
-    $type === "promo" ? "#98734e" : "#58705c"};
+  color: ${({ $type }) => ($type === "promo" ? "#98734e" : "#58705c")};
 
   font-size: 9px;
   letter-spacing: 1.3px;
+  text-transform: uppercase;
+`;
+
+const DescriptionSection = styled.div`
+  padding: 23px 0;
+  border-bottom: 1px solid #eeeeeb;
+`;
+
+const SectionLabel = styled.div`
+  margin-bottom: 15px;
+
+  color: #999;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
   text-transform: uppercase;
 `;
 
@@ -263,16 +305,6 @@ const SectionTitle = styled.h2`
   font-weight: 400;
   letter-spacing: -0.5px;
   color: #171717;
-`;
-
-const SectionLabel = styled.div`
-  margin-bottom: 15px;
-
-  color: #999;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 2px;
-  text-transform: uppercase;
 `;
 
 const ErrorMessage = styled.div`
@@ -311,86 +343,54 @@ export default function Produit() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // Niveaux du panneau
+  // Niveaux du Bottom Sheet
   const [sheetLevel, setSheetLevel] = useState("collapsed");
   const [sheetHeight, setSheetHeight] = useState(190);
+  const [windowHeight, setWindowHeight] = useState(
+    typeof window !== "undefined" ? window.innerHeight : 800,
+  );
   const [isDragging, setIsDragging] = useState(false);
 
-  const currentHeight = useRef(190);
-  const draggingRef = useRef(false);
-
-  // Gestes sur la poignée
   const dragStartY = useRef(0);
-  const dragStartHeight = useRef(190);
-
-  // Gestes sur le contenu
-  const touchStartY = useRef(0);
-  const touchStartHeight = useRef(190);
-  const touchGestureActive = useRef(false);
-
-  // Défilement à la souris
-  const wheelTimer = useRef(null);
+  const dragStartHeight = useRef(0);
+  const currentHeight = useRef(190);
+  const hasMoved = useRef(false);
 
   const sheetRef = useRef(null);
 
   // ------------------------------------------------------
-  // POINTS DE DÉPLIAGE
+  // DIMENSIONS DES TROIS NIVEAUX
   // ------------------------------------------------------
 
   const getSnapPoints = useCallback(() => {
-    const height = window.innerHeight;
+    const height =
+      typeof window !== "undefined" ? window.innerHeight : windowHeight;
 
     return {
       collapsed: 190,
       half: Math.round(height * 0.56),
       expanded: Math.round(height * 0.9),
     };
-  }, []);
+  }, [windowHeight]);
 
-  const updateSheetHeight = useCallback((height) => {
-    const points = getSnapPoints();
+  const setLevel = useCallback(
+    (level) => {
+      const points = getSnapPoints();
+      const nextHeight = points[level];
 
-    const nextHeight = Math.max(
-      points.collapsed,
-      Math.min(points.expanded, height),
-    );
+      currentHeight.current = nextHeight;
+      setSheetHeight(nextHeight);
+      setSheetLevel(level);
 
-    currentHeight.current = nextHeight;
-    setSheetHeight(nextHeight);
-  }, [getSnapPoints]);
-
-  const snapToNearest = useCallback(() => {
-    const points = getSnapPoints();
-    const current = currentHeight.current;
-
-    const levels = [
-      { name: "collapsed", height: points.collapsed },
-      { name: "half", height: points.half },
-      { name: "expanded", height: points.expanded },
-    ];
-
-    const nearest = levels.reduce((best, level) => {
-      return Math.abs(current - level.height) <
-        Math.abs(current - best.height)
-        ? level
-        : best;
-    });
-
-    currentHeight.current = nearest.height;
-    setSheetHeight(nearest.height);
-    setSheetLevel(nearest.name);
-  }, [getSnapPoints]);
-
-  const setLevel = useCallback((level) => {
-    const points = getSnapPoints();
-    const nextHeight = points[level];
-
-    if (!nextHeight) return;
-
-    currentHeight.current = nextHeight;
-    setSheetHeight(nextHeight);
-    setSheetLevel(level);
-  }, [getSnapPoints]);
+      if (sheetRef.current) {
+        sheetRef.current.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      }
+    },
+    [getSnapPoints],
+  );
 
   // ------------------------------------------------------
   // CHARGEMENT PRODUIT
@@ -446,7 +446,14 @@ export default function Produit() {
 
   useEffect(() => {
     const handleResize = () => {
-      const points = getSnapPoints();
+      setWindowHeight(window.innerHeight);
+
+      const points = {
+        collapsed: 190,
+        half: Math.round(window.innerHeight * 0.56),
+        expanded: Math.round(window.innerHeight * 0.9),
+      };
+
       const nextHeight = points[sheetLevel] || points.collapsed;
 
       currentHeight.current = nextHeight;
@@ -458,166 +465,84 @@ export default function Produit() {
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, [sheetLevel, getSnapPoints]);
+  }, [sheetLevel]);
 
-  // Réinitialisation au changement de produit
+  // Réinitialisation lors d'un changement de produit
   useEffect(() => {
     setSheetLevel("collapsed");
     setSheetHeight(190);
     currentHeight.current = 190;
-
-    if (sheetRef.current) {
-      sheetRef.current.scrollTop = 0;
-    }
   }, [id]);
 
-  // Nettoyage du timer
-  useEffect(() => {
-    return () => {
-      if (wheelTimer.current) {
-        window.clearTimeout(wheelTimer.current);
-      }
-    };
-  }, []);
-
   // ------------------------------------------------------
-  // DRAG SUR LA POIGNÉE
+  // GESTION DU SWIPE
   // ------------------------------------------------------
 
   const handlePointerDown = (event) => {
-    draggingRef.current = true;
-    setIsDragging(true);
-
     dragStartY.current = event.clientY;
     dragStartHeight.current = currentHeight.current;
+    hasMoved.current = false;
+
+    setIsDragging(true);
 
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
   const handlePointerMove = (event) => {
-    if (!draggingRef.current) return;
+    if (!isDragging) return;
 
     const delta = dragStartY.current - event.clientY;
 
-    updateSheetHeight(dragStartHeight.current + delta);
+    if (Math.abs(delta) > 5) {
+      hasMoved.current = true;
+    }
+
+    const points = getSnapPoints();
+
+    const nextHeight = Math.max(
+      points.collapsed,
+      Math.min(points.expanded, dragStartHeight.current + delta),
+    );
+
+    currentHeight.current = nextHeight;
+    setSheetHeight(nextHeight);
   };
 
   const handlePointerUp = () => {
-    if (!draggingRef.current) return;
+    if (!isDragging) return;
 
-    draggingRef.current = false;
     setIsDragging(false);
 
-    snapToNearest();
+    const points = getSnapPoints();
+    const current = currentHeight.current;
+
+    const distances = {
+      collapsed: Math.abs(current - points.collapsed),
+      half: Math.abs(current - points.half),
+      expanded: Math.abs(current - points.expanded),
+    };
+
+    const nearestLevel = Object.keys(distances).reduce((nearest, level) =>
+      distances[level] < distances[nearest] ? level : nearest,
+    );
+
+    setLevel(nearestLevel);
   };
 
-  // ------------------------------------------------------
-  // DÉFILEMENT SOURIS / TRACKPAD
-  // ------------------------------------------------------
-
-  const handleWheel = (event) => {
-    const points = getSnapPoints();
-    const scrollElement = sheetRef.current;
-
-    if (!scrollElement) return;
-
-    const scrollTop = scrollElement.scrollTop;
-    const direction = event.deltaY;
-
-    // Défilement vers le bas :
-    // on ouvre le panneau avant de faire défiler son contenu.
-    if (direction > 0 && currentHeight.current < points.expanded) {
-      event.preventDefault();
-
-      updateSheetHeight(
-        currentHeight.current + direction * 0.85,
-      );
-
-      if (wheelTimer.current) {
-        window.clearTimeout(wheelTimer.current);
-      }
-
-      wheelTimer.current = window.setTimeout(() => {
-        snapToNearest();
-      }, 130);
-
+  const handleHandleClick = () => {
+    // Évite de déclencher le clic après un vrai geste de glissement.
+    if (hasMoved.current) {
+      hasMoved.current = false;
       return;
     }
 
-    // Défilement vers le haut :
-    // on referme le panneau uniquement si le contenu
-    // est déjà revenu tout en haut.
-    if (
-      direction < 0 &&
-      scrollTop <= 0 &&
-      currentHeight.current > points.collapsed
-    ) {
-      event.preventDefault();
-
-      updateSheetHeight(
-        currentHeight.current + direction * 0.85,
-      );
-
-      if (wheelTimer.current) {
-        window.clearTimeout(wheelTimer.current);
-      }
-
-      wheelTimer.current = window.setTimeout(() => {
-        snapToNearest();
-      }, 130);
+    if (sheetLevel === "collapsed") {
+      setLevel("half");
+    } else if (sheetLevel === "half") {
+      setLevel("expanded");
+    } else {
+      setLevel("collapsed");
     }
-  };
-
-  // ------------------------------------------------------
-  // GESTES TACTILES SUR LE CONTENU MOBILE
-  // ------------------------------------------------------
-
-  const handleTouchStart = (event) => {
-    if (!event.touches?.length) return;
-
-    touchStartY.current = event.touches[0].clientY;
-    touchStartHeight.current = currentHeight.current;
-    touchGestureActive.current = false;
-  };
-
-  const handleTouchMove = (event) => {
-    if (!event.touches?.length || !sheetRef.current) return;
-
-    const currentY = event.touches[0].clientY;
-    const delta = touchStartY.current - currentY;
-    const scrollTop = sheetRef.current.scrollTop;
-    const points = getSnapPoints();
-
-    // Le panneau peut être manipulé si :
-    // - on tire vers le haut pour l'ouvrir ;
-    // - on tire vers le bas alors que le contenu est en haut.
-    const shouldExpand =
-      delta > 0 && currentHeight.current < points.expanded;
-
-    const shouldCollapse =
-      delta < 0 &&
-      scrollTop <= 0 &&
-      currentHeight.current > points.collapsed;
-
-    if (!touchGestureActive.current && (shouldExpand || shouldCollapse)) {
-      touchGestureActive.current = true;
-      touchStartHeight.current = currentHeight.current;
-    }
-
-    if (!touchGestureActive.current) return;
-
-    event.preventDefault();
-
-    updateSheetHeight(
-      touchStartHeight.current + delta,
-    );
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchGestureActive.current) return;
-
-    touchGestureActive.current = false;
-    snapToNearest();
   };
 
   // ------------------------------------------------------
@@ -651,22 +576,18 @@ export default function Produit() {
     produit.images?.find((img) => img.isMain) || produit.images?.[0];
 
   const orderedImages = produit.images
-    ? [
-        mainImage,
-        ...produit.images.filter((img) => img !== mainImage),
-      ].filter(Boolean)
+    ? [mainImage, ...produit.images.filter((img) => img !== mainImage)].filter(
+        Boolean,
+      )
     : [];
 
-  const productUrl =
-    `${window.location.origin}/produit/${produit._id}`;
+  const productUrl = `${window.location.origin}/produit/${produit._id}`;
 
   const badgeType = produit.badge === "promo" ? "promo" : "new";
 
-  const badgeLabel =
-    produit.badge || (produit.isNew ? "Nouveau" : "");
+  const badgeLabel = produit.badge || (produit.isNew ? "Nouveau" : "");
 
-  const formattedPrice = Number(produit.price || 0)
-    .toLocaleString("fr-FR");
+  const formattedPrice = Number(produit.price || 0).toLocaleString("fr-FR");
 
   // ------------------------------------------------------
   // AFFICHAGE
@@ -677,10 +598,7 @@ export default function Produit() {
       {/* PHOTOS EN ARRIÈRE-PLAN */}
 
       <GalleryBackground>
-        <ProductImages
-          images={orderedImages}
-          model3D={produit.model3D}
-        />
+        <ProductImages images={orderedImages} model3D={produit.model3D} />
 
         <BackButton
           type="button"
@@ -693,10 +611,7 @@ export default function Produit() {
 
       {/* BOTTOM SHEET */}
 
-      <Sheet
-        $height={sheetHeight}
-        $dragging={isDragging}
-      >
+      <Sheet ref={undefined} $height={sheetHeight} $dragging={isDragging}>
         {/* POIGNÉE ET RÉSUMÉ */}
 
         <SheetHandleArea
@@ -704,28 +619,14 @@ export default function Produit() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
+          onClick={handleHandleClick}
           role="button"
           tabIndex={0}
           aria-label="Faire glisser pour afficher les informations du produit"
           onKeyDown={(event) => {
-            if (event.key === "ArrowUp") {
+            if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-
-              if (sheetLevel === "collapsed") {
-                setLevel("half");
-              } else {
-                setLevel("expanded");
-              }
-            }
-
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-
-              if (sheetLevel === "expanded") {
-                setLevel("half");
-              } else {
-                setLevel("collapsed");
-              }
+              handleHandleClick();
             }
           }}
         >
@@ -735,29 +636,41 @@ export default function Produit() {
             <SummaryText>
               <ProductName>{produit.title}</ProductName>
 
-              <ProductPrice>
-                {formattedPrice} FCFA
-              </ProductPrice>
+              <ProductPrice>{formattedPrice} FCFA</ProductPrice>
             </SummaryText>
+
+            {sheetLevel === "expanded" ? (
+              <SheetArrow
+                type="button"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLevel("half");
+                }}
+              ></SheetArrow>
+            ) : (
+              <SheetArrow
+                type="button"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+
+                  if (sheetLevel === "collapsed") {
+                    setLevel("half");
+                  } else {
+                    setLevel("expanded");
+                  }
+                }}
+              ></SheetArrow>
+            )}
           </SheetSummary>
         </SheetHandleArea>
 
         {/* CONTENU DÉFILANT */}
 
-        <SheetContent
-          ref={sheetRef}
-          onWheel={handleWheel}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-        >
+        <SheetContent ref={sheetRef}>
           <Intro>
-            {badgeLabel && (
-              <Badge $type={badgeType}>
-                {badgeLabel}
-              </Badge>
-            )}
+            {badgeLabel && <Badge $type={badgeType}>{badgeLabel}</Badge>}
 
             <Eyebrow>À propos de cette pièce</Eyebrow>
 
