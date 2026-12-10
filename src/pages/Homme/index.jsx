@@ -1,55 +1,63 @@
-import { useState, useEffect, useMemo, useContext } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useContext,
+  useRef,
+  Fragment,
+} from "react";
+
 import styled, { keyframes } from "styled-components";
+
 import {
   FiHeart,
   FiCheckCircle,
   FiAlertCircle,
   FiXCircle,
   FiSearch,
-  FiArrowRight,
   FiShoppingBag,
   FiX,
-  FiChevronDown,
-  FiSliders,
   FiCheck,
-  FiFilter,
 } from "react-icons/fi";
 
 import { useNavigate } from "react-router-dom";
-import { ThemeContext, PanierContext } from "../../Utils/Context";
+import { ThemeContext } from "../../Utils/Context";
 import Boutonsfavoris from "../../components/Boutonsfavoris";
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
+const API_URL = import.meta.env.VITE_API_URL || "";
+
+const media = (url) => {
+  if (!url || typeof url !== "string") return "";
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+};
+
+const genreOf = (genre) =>
+  String(genre || "")
+    .toLowerCase()
+    .trim();
 
 /* =========================================================
    ANIMATIONS
 ========================================================= */
-
-const fadeUp = keyframes`
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
 
 const fadeIn = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
 `;
 
+const fadeUp = keyframes`
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
+
 const shimmer = keyframes`
   0% { background-position: -500px 0; }
   100% { background-position: 500px 0; }
-`;
-
-const spin = keyframes`
-  to { transform: rotate(360deg); }
-`;
-
-const drawerIn = keyframes`
-  from { opacity: 0; transform: translateY(18px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-`;
-
-const backdropIn = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
 `;
 
 /* =========================================================
@@ -58,644 +66,253 @@ const backdropIn = keyframes`
 
 const PageWrapper = styled.main`
   min-height: 100vh;
-  padding-bottom: 100px;
-  padding-top: 50px;
+  padding-bottom: 30px;
 
-  background: ${({ $isdark }) =>
-    $isdark
-      ? "linear-gradient(180deg,#0a0a0a,#111 45%,#0a0a0a)"
-      : "linear-gradient(180deg,#fff,#fafafa 45%,#fff)"};
-
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-  transition:
-    background 0.3s ease,
-    color 0.3s ease;
+
   overflow-x: hidden;
 `;
 
-const Hero = styled.section`
-  position: relative;
-  width: 100%;
-  min-height: 350px;
-
-  display: flex;
-  align-items: flex-end;
-  padding: 70px 6% 55px;
-
-  background: ${({ $isdark }) =>
-    $isdark
-      ? "radial-gradient(circle at 80% 20%,#292929,#111 45%,#080808)"
-      : "radial-gradient(circle at 80% 20%,#eee,#fafafa 45%,#fff)"};
-
-  border-bottom: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
-
-  @media (max-width: 768px) {
-    min-height: 280px;
-    padding: 50px 20px 35px;
-  }
-`;
-
-const HeroInner = styled.div`
-  width: min(1300px, 100%);
-  margin: auto;
-  animation: ${fadeUp} 0.8s ease;
-`;
-
-const Eyebrow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-  font-size: 0.72rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  opacity: 0.65;
-
-  &::before {
-    content: "";
-    width: 35px;
-    height: 1px;
-    background: currentColor;
-  }
-`;
-
-const HeroTitle = styled.h1`
-  margin: 0;
-  font-size: clamp(3.5rem, 9vw, 8rem);
-  line-height: 0.88;
-  letter-spacing: -0.07em;
-  font-weight: 700;
-  text-transform: uppercase;
-`;
-
 /* =========================================================
-   CONTENT
+   HEADER COLLECTION
 ========================================================= */
 
-const Content = styled.div`
-  width: min(1300px, 88%);
-  margin: 0 auto;
-
-  @media (max-width: 768px) {
-    width: calc(100% - 32px);
-  }
-`;
-
-/* =========================================================
-   TOOLBAR
-========================================================= */
-
-const Toolbar = styled.section`
+const CollectionHeader = styled.header`
   position: sticky;
-  top: 0;
-  z-index: 30;
+  top: 40px;
+  z-index: 90;
+
+  width: 100%;
+  min-height: 58px;
+  box-sizing: border-box;
 
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 15px;
 
-  padding: 20px 0;
-  margin-bottom: 35px;
+  padding: 0 5%;
 
   background: ${({ $isdark }) =>
-    $isdark ? "rgba(10,10,10,.94)" : "rgba(255,255,255,.94)"};
+    $isdark ? "rgba(10,10,10,.96)" : "rgba(255,255,255,.96)"};
 
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(16px);
 
   border-bottom: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.07)")};
 
-  @media (max-width: 650px) {
-    gap: 12px;
+  @media (max-width: 600px) {
+    min-height: 48px;
+    padding: 0 13px;
+    gap: 8px;
   }
 `;
 
-const ToolbarInfo = styled.div`
+const NavLinks = styled.nav`
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 27px;
 
-  strong {
-    font-size: 0.82rem;
-    font-weight: 600;
+  button {
+    padding: 5px 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+
+    font-size: 0.66rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-underline-offset: 5px;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      text-decoration: underline;
+      opacity: 0.65;
+    }
+
+    &[aria-pressed="true"] {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
   }
 
-  span {
-    font-size: 0.68rem;
-    opacity: 0.5;
+  @media (max-width: 600px) {
+    gap: 13px;
+
+    button {
+      font-size: 0.56rem;
+      letter-spacing: 0;
+    }
+  }
+
+  @media (max-width: 360px) {
+    gap: 9px;
+
+    button {
+      font-size: 0.51rem;
+    }
   }
 `;
 
 const FilterTrigger = styled.button`
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 25px;
+  justify-content: center;
 
-  min-width: 190px;
-  padding: 13px 17px;
+  padding: 5px 0;
 
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.13)")};
-
-  background: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+  border: none;
+  background: transparent;
   color: inherit;
 
+  font-size: 0.67rem;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+
   cursor: pointer;
-  transition: 0.25s ease;
+  white-space: nowrap;
 
   &:hover {
-    border-color: currentColor;
-    transform: translateY(-2px);
+    opacity: 0.55;
   }
 
-  @media (max-width: 650px) {
-    min-width: 145px;
-    padding: 12px;
-    gap: 12px;
+  @media (max-width: 600px) {
+    font-size: 0.57rem;
   }
 `;
 
-const TriggerLeft = styled.div`
+/* =========================================================
+   GRANDE VIDÉO
+========================================================= */
+
+const VideoHero = styled.section`
+  position: relative;
+  width: 100%;
+  height: min(78vh, 780px);
+  min-height: 360px;
+  overflow: hidden;
+  background: #111;
+
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 600px) {
+    height: 66vh;
+    min-height: 420px;
+  }
+`;
+
+const VideoFallback = styled.div`
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-
-  font-size: 0.75rem;
-  font-weight: 700;
+  justify-content: center;
+  background: ${({ $isdark }) => ($isdark ? "#171717" : "#eee")};
+  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#777")};
+  font-size: 0.7rem;
   letter-spacing: 1px;
   text-transform: uppercase;
 `;
 
-const TriggerArrow = styled(FiChevronDown)`
-  font-size: 17px;
-  transition: transform 0.3s ease;
-  transform: rotate(${({ $open }) => ($open ? "180deg" : "0deg")});
-`;
-
 /* =========================================================
-   FILTER DRAWER
+   BARRE DE COLLECTION
 ========================================================= */
 
-const FilterBackdrop = styled.div`
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(5px);
-
-  animation: ${backdropIn} 0.25s ease;
-`;
-
-const FilterPanel = styled.div`
-  position: absolute;
-  top: 55px;
-  right: 15px;
-
-  width: min(470px, calc(100% - 30px));
-  height: calc(100dvh - 40px);
-
-  display: flex;
-  flex-direction: column;
-
-  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
-  color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-
-  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.3);
-  border-radius: 8px;
-  overflow: hidden;
-
-  animation: ${drawerIn} 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  @media (max-width: 480px) {
-    top: 70px;
-    right: 10px;
-    width: calc(100% - 20px);
-    height: calc(100dvh - 24px);
-    padding-bottom: 30px;
-  }
-`;
-
-const PanelHeader = styled.div`
+const CollectionInfo = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 15px;
 
-  padding: 27px 28px;
+  padding: 22px 4% 16px;
 
   border-bottom: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)")};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
+
+  @media (max-width: 600px) {
+    padding: 16px 13px 12px;
+  }
 `;
 
-const PanelHeading = styled.div`
+const CollectionTitle = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 
-  span {
-    font-size: 0.65rem;
-    letter-spacing: 2px;
-    opacity: 0.5;
+  strong {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
   }
 
-  strong {
-    font-size: 1.35rem;
-    font-weight: 600;
-    letter-spacing: -0.5px;
-  }
-`;
-
-const CloseButton = styled.button`
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.1)")};
-
-  background: ${({ $isdark }) => ($isdark ? "#202020" : "#f6f6f6")};
-
-  color: inherit;
-  cursor: pointer;
-  font-size: 18px;
-
-  transition: 0.25s ease;
-
-  &:hover {
-    transform: rotate(90deg);
-  }
-`;
-
-const PanelBody = styled.div`
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 28px;
-
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: ${({ $isdark }) => ($isdark ? "#444" : "#ddd")};
-  }
-
-  @media (max-width: 480px) {
-    padding: 22px 20px;
-  }
-`;
-
-const SectionLabel = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  margin-bottom: 17px;
-
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-
-  span:last-child {
-    opacity: 0.45;
-    font-weight: 400;
-  }
-`;
-
-const SearchBox = styled.div`
-  position: relative;
-  margin-bottom: 32px;
-`;
-
-const SearchIcon = styled(FiSearch)`
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 17px;
-  opacity: 0.45;
-`;
-
-const SearchInput = styled.input`
-  width: 100%;
-  box-sizing: border-box;
-
-  padding: 15px 42px 15px 45px;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.1)")};
-
-  background: ${({ $isdark }) => ($isdark ? "#1d1d1d" : "#f8f8f8")};
-
-  color: inherit;
-  outline: none;
-  font-size: 16px;
-
-  transition: 0.25s ease;
-
-  &:focus {
-    border-color: currentColor;
-  }
-
-  &::placeholder {
-    opacity: 0.4;
-  }
-`;
-
-const ClearSearch = styled.button`
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-
-  width: 25px;
-  height: 25px;
-
-  border: none;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: ${({ $isdark }) => ($isdark ? "#333" : "#e9e9e9")};
-
-  color: inherit;
-  cursor: pointer;
-`;
-
-const CategoryList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 35px;
-`;
-
-const CategoryItem = styled.button`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  width: 100%;
-  padding: 16px 15px;
-
-  border: 1px solid
-    ${({ $active, $isdark }) =>
-      $active
-        ? $isdark
-          ? "#fff"
-          : "#111"
-        : $isdark
-          ? "rgba(255,255,255,.08)"
-          : "rgba(0,0,0,.07)"};
-
-  background: ${({ $active, $isdark }) =>
-    $active ? ($isdark ? "#fff" : "#111") : "transparent"};
-
-  color: ${({ $active, $isdark }) =>
-    $active ? ($isdark ? "#111" : "#fff") : "inherit"};
-
-  text-align: left;
-  cursor: pointer;
-
-  transition: 0.22s ease;
-
   span {
-    font-size: 0.85rem;
-    font-weight: ${({ $active }) => ($active ? "700" : "500")};
-  }
-
-  small {
-    font-size: 0.7rem;
-    opacity: 0.6;
-  }
-
-  &:hover {
-    border-color: currentColor;
-    transform: translateX(3px);
+    font-size: 0.59rem;
+    opacity: 0.48;
+    letter-spacing: 0.3px;
   }
 `;
 
-const SortList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-`;
-
-const SortOption = styled.button`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  width: 100%;
-  padding: 15px;
-
-  border: 1px solid
-    ${({ $active, $isdark }) =>
-      $active
-        ? $isdark
-          ? "#fff"
-          : "#111"
-        : $isdark
-          ? "rgba(255,255,255,.09)"
-          : "rgba(0,0,0,.08)"};
-
-  background: ${({ $active, $isdark }) =>
-    $active ? ($isdark ? "rgba(255,255,255,.07)" : "#f6f6f6") : "transparent"};
-
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-
-  transition: 0.2s ease;
-
-  span {
-    font-size: 0.8rem;
-  }
-
-  &:hover {
-    border-color: currentColor;
-  }
-`;
-
-const CheckCircle = styled.div`
-  width: 20px;
-  height: 20px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: ${({ $active, $isdark }) =>
-    $active ? ($isdark ? "#fff" : "#111") : "transparent"};
-
-  border: 1px solid
-    ${({ $active, $isdark }) =>
-      $active ? ($isdark ? "#fff" : "#111") : $isdark ? "#555" : "#ccc"};
-
-  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
-  font-size: 11px;
-`;
-
-const PanelFooter = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 12px;
-
-  padding: 20px 28px;
-
-  border-top: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)")};
-
-  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
-
-  @media (max-width: 480px) {
-    padding: 17px 20px;
-  }
-`;
-
-const ResetButton = styled.button`
-  padding: 15px 10px;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.2)" : "#ddd")};
-
-  background: transparent;
-  color: inherit;
-
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-
-  cursor: pointer;
-  transition: 0.25s ease;
-
-  &:hover {
-    border-color: currentColor;
-  }
-`;
-
-const ApplyButton = styled.button`
-  padding: 15px 10px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-
-  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-
-  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
-
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-
-  cursor: pointer;
-  transition: 0.25s ease;
-
-  &:hover {
-    opacity: 0.8;
-    transform: translateY(-2px);
-  }
+const ResultCount = styled.span`
+  font-size: 0.6rem;
+  opacity: 0.55;
 `;
 
 /* =========================================================
-   ACTIVE FILTERS
-========================================================= */
-
-const ActiveFilters = styled.div`
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: -15px 0 30px;
-`;
-
-const ActiveTag = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 7px;
-
-  padding: 8px 11px;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.17)" : "#e4e4e4")};
-
-  background: ${({ $isdark }) => ($isdark ? "#191919" : "#fff")};
-
-  color: inherit;
-  font-size: 0.68rem;
-  cursor: pointer;
-`;
-
-/* =========================================================
-   PRODUCT GRID
+   GRILLE PRODUITS
 ========================================================= */
 
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 18px;
-  row-gap: 55px;
-  animation: ${fadeIn} 0.6s ease;
+  column-gap: 1px;
+  row-gap: 0;
 
-  @media (max-width: 1100px) {
+  background: ${({ $isdark }) =>
+    $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.08)"};
+
+  animation: ${fadeIn} 0.5s ease;
+
+  @media (max-width: 1000px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  @media (max-width: 780px) {
+  @media (max-width: 700px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 10px;
-    row-gap: 35px;
-  }
-
-  @media (max-width: 480px) {
-    column-gap: 8px;
-    row-gap: 30px;
   }
 `;
 
 const ProductCard = styled.article`
   min-width: 0;
+  padding: 0 0 13px;
   cursor: pointer;
-  animation: ${fadeUp} 0.55s ease both;
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#fff")};
+  animation: ${fadeUp} 0.45s ease both;
 
   &:hover .product-image {
-    transform: scale(1.045);
-  }
-
-  &:hover .product-overlay {
-    opacity: 1;
-  }
-
-  &:hover .quick-button {
-    transform: translateY(0);
-    opacity: 1;
+    transform: scale(1.035);
   }
 `;
 
 const ImageWrapper = styled.div`
   position: relative;
   width: 100%;
-  aspect-ratio: 4/5;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: ${({ $isdark }) => ($isdark ? "#191919" : "#f3f3f1")};
-  margin-bottom: 14px;
+  background: ${({ $isdark }) => ($isdark ? "#171717" : "#f4f4f2")};
 `;
 
 const ProductImage = styled.img`
@@ -706,127 +323,81 @@ const ProductImage = styled.img`
   object-fit: cover;
 
   opacity: ${({ $active }) => ($active ? 1 : 0)};
+
   transition:
-    opacity 0.45s ease,
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-`;
-
-const ProductOverlay = styled.div`
-  position: absolute;
-  inset: 0;
-
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 14px;
-
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.48), transparent 45%);
-
-  opacity: 0;
-  transition: opacity 0.3s ease;
-
-  pointer-events: none;
-
-  @media (max-width: 780px) {
-    display: none;
-  }
-`;
-
-const OverlayText = styled.span`
-  color: white;
-  font-size: 0.65rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-`;
-
-const QuickButton = styled.button`
-  position: relative;
-  z-index: 4;
-
-  display: flex;
-  align-items: center;
-  gap: 7px;
-
-  padding: 10px 13px;
-  border: none;
-
-  background: white;
-  color: #111;
-
-  font-size: 0.65rem;
-  font-weight: 700;
-  cursor: pointer;
-
-  transform: translateY(12px);
-  opacity: 0;
-  transition: 0.3s ease;
-  pointer-events: auto;
+    opacity 0.4s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 `;
 
 const Badge = styled.div`
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
   z-index: 5;
 
-  padding: 7px 9px;
-
   color: #111;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 1.3px;
+  font-size: 0.54rem;
+  font-weight: 500;
+  letter-spacing: 1px;
   text-transform: uppercase;
-
   writing-mode: vertical-rl;
 
   @media (max-width: 480px) {
     top: 7px;
     left: 7px;
-    padding: 5px 7px;
-    font-size: 0.32rem;
+    font-size: 0.46rem;
   }
 `;
 
 const DiscountBadge = styled.div`
   position: absolute;
-  left: 12px;
-  bottom: 12px;
+  left: 9px;
+  bottom: 9px;
   z-index: 3;
 
-  padding: 6px 9px;
+  padding: 4px 6px;
   background: #a43b32;
   color: white;
-
-  font-size: 0.58rem;
-  font-weight: 800;
-
-  @media (max-width: 600px) {
-    left: 7px;
-    bottom: 7px;
-    padding: 5px 6px;
-    font-size: 0.48rem;
-  }
+  font-size: 0.53rem;
+  font-weight: 500;
 `;
 
 const CardContent = styled.div`
-  padding: 0 2px;
+  padding: 10px 9px 0;
+
+  @media (max-width: 480px) {
+    padding: 8px 7px 0;
+  }
 `;
 
 const ProductTop = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px;
 `;
 
 const ProductTitle = styled.h2`
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.35;
-  font-weight: 500;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.1px;
 
   @media (max-width: 480px) {
-    font-size: 0.74rem;
+    font-size: 0.64rem;
+  }
+`;
+
+const Gadget = styled.span`
+  flex-shrink: 0;
+  font-size: 0.48rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  opacity: 0.6;
+
+  @media (max-width: 480px) {
+    display: none;
   }
 `;
 
@@ -834,43 +405,23 @@ const PriceRow = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 8px;
+  gap: 7px;
+  margin-top: 5px;
 `;
 
 const ProductPrice = styled.span`
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.68rem;
+  font-weight: 500;
 
   @media (max-width: 480px) {
-    font-size: 0.76rem;
+    font-size: 0.63rem;
   }
 `;
 
 const OldPrice = styled.span`
-  font-size: 0.76rem;
+  font-size: 0.59rem;
   text-decoration: line-through;
-  opacity: 0.45;
-
-  @media (max-width: 480px) {
-    font-size: 0.68rem;
-  }
-`;
-
-const Gadget = styled.span`
-  flex-shrink: 0;
-  padding: 5px 7px;
-
-  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
-
-  font-size: 0.5rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-
-  @media (max-width: 480px) {
-    display: none;
-  }
+  opacity: 0.42;
 `;
 
 const Validation = styled.div`
@@ -879,135 +430,367 @@ const Validation = styled.div`
   gap: 4px;
   margin-top: 5px;
 
-  font-size: 0.56rem;
-  font-weight: 600;
-
+  font-size: 0.53rem;
+  font-weight: 400;
   color: ${({ $disponible }) => ($disponible ? "#39815b" : "#b04439")};
 
-  @media (max-width: 600px) {
-    font-size: 0.47rem;
+  svg {
+    width: 10px;
+    height: 10px;
   }
 `;
 
 /* =========================================================
-   LOAD MORE
+   GRANDE IMAGE ÉDITORIALE
 ========================================================= */
+
+const EditorialImage = styled.section`
+  position: relative;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: ${({ $isdark }) => ($isdark ? "#171717" : "#eee")};
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    height: min(78vh, 850px);
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.8s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.015);
+  }
+
+  @media (max-width: 600px) {
+    img {
+      height: 68vh;
+      min-height: 420px;
+    }
+  }
+`;
+
+const EditorialCaption = styled.div`
+  position: absolute;
+  left: 5%;
+  bottom: 7%;
+  color: white;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+
+  span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  strong {
+    display: block;
+    font-size: clamp(1.3rem, 4vw, 3rem);
+    font-weight: 400;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+  }
+`;
+
+/* =========================================================
+   FILTRES
+========================================================= */
+
+const FilterBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+`;
+
+const FilterPanel = styled.div`
+  width: min(420px, 100%);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  animation: ${fadeIn} 0.25s ease;
+`;
+
+const PanelHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px;
+  border-bottom: 1px solid
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
+
+  span {
+    display: block;
+    font-size: 0.57rem;
+    letter-spacing: 1.5px;
+    opacity: 0.5;
+    margin-bottom: 5px;
+  }
+
+  strong {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+`;
+
+const CloseButton = styled.button`
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 17px;
+`;
+
+const PanelBody = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+
+  &::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #aaa;
+  }
+`;
+
+const SectionLabel = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+
+  span:last-child {
+    opacity: 0.4;
+  }
+`;
+
+const SearchBox = styled.div`
+  position: relative;
+  margin-bottom: 28px;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    font-size: 14px;
+    opacity: 0.45;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 35px;
+    border: 1px solid
+      ${({ $isdark }) =>
+        $isdark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.12)"};
+    background: transparent;
+    color: inherit;
+    outline: none;
+    font-size: 16px;
+  }
+`;
+
+const CategoryList = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 28px;
+`;
+
+const CategoryItem = styled.button`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+
+  border: none;
+  border-bottom: 1px solid
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
+
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  span {
+    font-size: 0.76rem;
+    font-weight: ${({ $active }) => ($active ? "600" : "400")};
+  }
+
+  small {
+    font-size: 0.62rem;
+    opacity: 0.45;
+  }
+`;
+
+const SortList = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
+
+const SortOption = styled.button`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+
+  border: none;
+  border-bottom: 1px solid
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
+
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  span {
+    font-size: 0.74rem;
+  }
+
+  svg {
+    opacity: ${({ $active }) => ($active ? 1 : 0)};
+    font-size: 14px;
+  }
+`;
+
+const PanelFooter = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
+`;
+
+const FooterButton = styled.button`
+  padding: 13px 8px;
+  border: 1px solid
+    ${({ $primary, $isdark }) =>
+      $primary ? ($isdark ? "#fff" : "#111") : $isdark ? "#444" : "#ddd"};
+
+  background: ${({ $primary, $isdark }) =>
+    $primary ? ($isdark ? "#fff" : "#111") : "transparent"};
+
+  color: ${({ $primary, $isdark }) =>
+    $primary ? ($isdark ? "#111" : "#fff") : "inherit"};
+
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+`;
+
+/* =========================================================
+   FILTRES ACTIFS
+========================================================= */
+
+const ActiveFilters = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 4%;
+`;
+
+const ActiveTag = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#444" : "#ddd")};
+  background: transparent;
+  color: inherit;
+  font-size: 0.59rem;
+  cursor: pointer;
+`;
+
+/* =========================================================
+   EMPTY STATE / LOAD MORE
+========================================================= */
+
+const EmptyState = styled.div`
+  grid-column: 1 / -1;
+  padding: 75px 20px;
+  text-align: center;
+
+  svg {
+    font-size: 22px;
+    opacity: 0.4;
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  p {
+    font-size: 0.7rem;
+    opacity: 0.5;
+  }
+`;
 
 const LoadMoreWrapper = styled.div`
   display: flex;
   justify-content: center;
-  margin-top: 70px;
+  padding: 35px 0;
 `;
 
 const LoadMore = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 15px 25px;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.25)" : "#111")};
-
+  padding: 11px 20px;
+  border: 1px solid currentColor;
   background: transparent;
   color: inherit;
-
-  cursor: pointer;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 1.2px;
+  font-size: 0.65rem;
+  letter-spacing: 0.7px;
   text-transform: uppercase;
-
-  transition: 0.25s ease;
-
-  &:hover {
-    background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-    color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
-    transform: translateY(-3px);
-  }
+  cursor: pointer;
 `;
 
 /* =========================================================
-   EMPTY STATE
-========================================================= */
-
-const EmptyState = styled.div`
-  grid-column: 1/-1;
-  min-height: 300px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  text-align: center;
-  padding: 40px;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)")};
-`;
-
-const EmptyIcon = styled.div`
-  width: 60px;
-  height: 60px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-  margin-bottom: 18px;
-
-  background: ${({ $isdark }) => ($isdark ? "#1b1b1b" : "#f3f3f3")};
-  font-size: 24px;
-`;
-
-const EmptyTitle = styled.h3`
-  margin: 0 0 8px;
-  font-size: 1.2rem;
-`;
-
-const EmptyText = styled.p`
-  margin: 0;
-  max-width: 430px;
-  line-height: 1.7;
-  opacity: 0.6;
-  font-size: 0.9rem;
-`;
-
-/* =========================================================
-   LOADING
+   SKELETON
 ========================================================= */
 
 const SkeletonGrid = styled.div`
-  width: min(1300px, 88%);
-  margin: 60px auto;
-
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  gap: 1px;
+  background: ${({ $isdark }) => ($isdark ? "#333" : "#eee")};
 
-  @media (max-width: 1100px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (max-width: 780px) {
-    width: calc(100% - 32px);
+  @media (max-width: 700px) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
   }
 `;
 
 const SkeletonCard = styled.div`
-  aspect-ratio: 4/5;
-
+  aspect-ratio: 4 / 5;
   background: linear-gradient(
     90deg,
     ${({ $isdark }) => ($isdark ? "#151515" : "#eee")} 0%,
     ${({ $isdark }) => ($isdark ? "#222" : "#f8f8f8")} 50%,
     ${({ $isdark }) => ($isdark ? "#151515" : "#eee")} 100%
   );
-
   background-size: 500px 100%;
   animation: ${shimmer} 1.3s infinite linear;
 `;
@@ -1020,106 +803,57 @@ const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 3000;
-
   display: ${({ $show }) => ($show ? "flex" : "none")};
   align-items: center;
   justify-content: center;
-
   padding: 20px;
   background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(10px);
-  animation: ${fadeIn} 0.25s ease;
+  backdrop-filter: blur(8px);
 `;
 
 const ModalContent = styled.div`
   position: relative;
-  width: min(440px, 100%);
-  padding: 45px 35px;
-
+  width: min(390px, 100%);
+  padding: 35px 25px;
   background: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-
   text-align: center;
-  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.3);
-  animation: ${fadeUp} 0.35s ease;
 
-  @media (max-width: 480px) {
-    padding: 35px 22px;
+  h2 {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  p {
+    font-size: 0.72rem;
+    line-height: 1.7;
+    opacity: 0.6;
   }
 `;
 
 const ModalClose = styled.button`
   position: absolute;
-  top: 15px;
-  right: 15px;
-
-  width: 34px;
-  height: 34px;
-
+  top: 12px;
+  right: 12px;
   border: none;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: ${({ $isdark }) => ($isdark ? "#242424" : "#f2f2f2")};
+  background: transparent;
   color: inherit;
   cursor: pointer;
 `;
 
-const ModalIcon = styled.div`
-  width: 64px;
-  height: 64px;
-
-  margin: 0 auto 20px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
-  color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
-  font-size: 25px;
-`;
-
-const ModalTitle = styled.h2`
-  margin: 0 0 12px;
-  font-size: 1.5rem;
-`;
-
-const ModalText = styled.p`
-  margin: 0 auto;
-  max-width: 330px;
-  line-height: 1.7;
-  opacity: 0.65;
-  font-size: 0.9rem;
-`;
-
 const ModalButton = styled.button`
-  margin-top: 28px;
   width: 100%;
-  padding: 14px;
-
+  margin-top: 20px;
+  padding: 13px;
   border: none;
   background: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
   color: ${({ $isdark }) => ($isdark ? "#111" : "#fff")};
-
+  font-size: 0.7rem;
   cursor: pointer;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  transition: 0.25s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    opacity: 0.88;
-  }
 `;
 
 /* =========================================================
-   COMPONENT
+   COMPONENT HOMME
 ========================================================= */
 
 export default function Homme() {
@@ -1128,11 +862,10 @@ export default function Homme() {
   const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
 
-  const { ajouterPanier } = useContext(PanierContext);
-
   const token = localStorage.getItem("token");
 
   const [products, setProducts] = useState([]);
+  const [videos, setVideos] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [imageIndexes, setImageIndexes] = useState({});
 
@@ -1140,15 +873,151 @@ export default function Homme() {
   const [sort, setSort] = useState("default");
   const [search, setSearch] = useState("");
 
+  const [collectionView, setCollectionView] = useState("all");
+
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(12);
   const [showModal, setShowModal] = useState(false);
-
   const [showFilters, setShowFilters] = useState(false);
 
+  const videoRef = useRef(null);
+  const [videoIndex, setVideoIndex] = useState(0);
+  const [videoError, setVideoError] = useState(false);
+
   /* =======================================================
-     SCROLL LOCK
-     Bloque le scroll du document pendant l'ouverture
+     FETCH PRODUITS + VIDÉOS
+  ======================================================= */
+
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      const requests = await Promise.allSettled([
+        fetch(`${API_URL}/api/produits`).then((r) => {
+          if (!r.ok) throw new Error("Produits");
+          return r.json();
+        }),
+
+        fetch(`${API_URL}/api/videos/produits`).then((r) => {
+          if (!r.ok) throw new Error("Vidéos");
+          return r.json();
+        }),
+      ]);
+
+      if (!mounted) return;
+
+      const [p, v] = requests;
+
+      if (p.status === "fulfilled") {
+        const data = Array.isArray(p.value) ? p.value : [];
+
+        const valid = data.filter(
+          (product) =>
+            product.images?.length &&
+            genreOf(product.genre) === "homme" &&
+            !(product.precommande === true && product.disponible === false),
+        );
+
+        setProducts(valid);
+
+        const indexes = {};
+
+        valid.forEach((product) => {
+          const mainIndex = product.images.findIndex((img) => img.isMain);
+          indexes[product._id] = mainIndex >= 0 ? mainIndex : 0;
+        });
+
+        setImageIndexes(indexes);
+      } else {
+        console.error("Erreur chargement produits :", p.reason);
+      }
+
+      if (v.status === "fulfilled") {
+        setVideos(
+          Array.isArray(v.value?.videos)
+            ? v.value.videos.filter((video) => video?.url && video?.produitId)
+            : [],
+        );
+      } else {
+        console.error("Erreur chargement vidéos :", v.reason);
+      }
+
+      setLoading(false);
+    };
+
+    load().catch((error) => {
+      console.error(error);
+      if (mounted) setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  /* =======================================================
+     VIDÉOS HOMME — ASSOCIATION PAR PRODUIT
+  ======================================================= */
+
+  const videosByGenre = useMemo(() => {
+    return videos
+      .map((video) => {
+        const id =
+          typeof video.produitId === "object"
+            ? String(video.produitId?._id || video.produitId?.id || "")
+            : String(video.produitId || "");
+
+        const product = products.find((p) => String(p._id) === id);
+
+        if (!product || genreOf(product.genre) !== "homme") {
+          return null;
+        }
+
+        return {
+          ...video,
+          produit: product,
+          videoUrl: media(video.url),
+        };
+      })
+      .filter((video) => video?.videoUrl);
+  }, [videos, products]);
+
+  const activeVideo =
+    videosByGenre.length > 0
+      ? videosByGenre[videoIndex % videosByGenre.length]
+      : null;
+
+  const nextVideo = () => {
+    if (videosByGenre.length > 1) {
+      setVideoIndex((previous) => (previous + 1) % videosByGenre.length);
+    }
+  };
+
+  useEffect(() => {
+    setVideoIndex(0);
+  }, [videosByGenre.length]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (!video || !activeVideo) return;
+
+    setVideoError(false);
+    video.load();
+
+    const playVideo = async () => {
+      try {
+        await video.play();
+      } catch (error) {
+        console.warn("Lecture vidéo impossible :", error);
+      }
+    };
+
+    playVideo();
+  }, [activeVideo?._id, activeVideo?.videoUrl]);
+
+  /* =======================================================
+     SCROLL LOCK FILTRES
   ======================================================= */
 
   useEffect(() => {
@@ -1178,25 +1047,15 @@ export default function Homme() {
     html.style.overflow = "hidden";
 
     const handleEscape = (e) => {
-      if (e.key === "Escape") {
-        setShowFilters(false);
-      }
+      if (e.key === "Escape") setShowFilters(false);
     };
 
     window.addEventListener("keydown", handleEscape);
 
     return () => {
-      body.style.position = previousBodyStyle.position;
-      body.style.top = previousBodyStyle.top;
-      body.style.left = previousBodyStyle.left;
-      body.style.right = previousBodyStyle.right;
-      body.style.width = previousBodyStyle.width;
-      body.style.overflow = previousBodyStyle.overflow;
-
+      Object.assign(body.style, previousBodyStyle);
       html.style.overflow = previousHtmlOverflow;
-
       window.scrollTo(0, scrollY);
-
       window.removeEventListener("keydown", handleEscape);
     };
   }, [showFilters]);
@@ -1207,77 +1066,36 @@ export default function Homme() {
 
   const calculStock = (stockParVariation = {}) => {
     return Object.values(stockParVariation).reduce((total, tailles) => {
-      return total + Object.values(tailles).reduce((v, n) => v + Number(n), 0);
+      return (
+        total +
+        Object.values(tailles || {}).reduce((v, n) => v + Number(n || 0), 0)
+      );
     }, 0);
   };
 
   /* =======================================================
-     FETCH PRODUCTS
-  ======================================================= */
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/produits`);
-
-        if (!res.ok) {
-          throw new Error("Impossible de récupérer les produits.");
-        }
-
-        const data = await res.json();
-
-        const valid = data.filter(
-          (p) =>
-            p.images?.length &&
-            p.genre?.toLowerCase() === "homme" &&
-            !(p.precommande === true && p.disponible === false),
-        );
-
-        setProducts(valid);
-
-        const indexes = {};
-
-        valid.forEach((p) => {
-          const mainIndex = p.images.findIndex((img) => img.isMain);
-          indexes[p._id] = mainIndex >= 0 ? mainIndex : 0;
-        });
-
-        setImageIndexes(indexes);
-
-        setTimeout(() => {
-          setLoading(false);
-        }, 400);
-      } catch (error) {
-        console.error(error);
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
-  /* =======================================================
-     FAVORITES
+     FAVORIS
   ======================================================= */
 
   useEffect(() => {
     if (!token) return;
 
-    fetch(`${import.meta.env.VITE_API_URL}/api/favorites`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+    fetch(`${API_URL}/api/favorites`, {
+      headers: { Authorization: `Bearer ${token}` },
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Impossible de charger les favoris");
+        return res.json();
+      })
       .then((data) => {
-        setFavorites(data.map((f) => f.productId?._id).filter(Boolean));
+        setFavorites(
+          Array.isArray(data)
+            ? data.map((f) => f.productId?._id).filter(Boolean)
+            : [],
+        );
       })
       .catch(console.error);
   }, [token]);
-
-  /* =======================================================
-     TOGGLE FAVORITE
-  ======================================================= */
 
   const toggleFavorite = async (id) => {
     if (!token) {
@@ -1286,19 +1104,14 @@ export default function Homme() {
     }
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/favorites/toggle`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            productId: id,
-          }),
+      const res = await fetch(`${API_URL}/api/favorites/toggle`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({ productId: id }),
+      });
 
       const data = await res.json();
 
@@ -1325,8 +1138,11 @@ export default function Homme() {
       setImageIndexes((prev) => {
         const updated = { ...prev };
 
-        products.forEach((p) => {
-          updated[p._id] = ((prev[p._id] || 0) + 1) % p.images.length;
+        products.forEach((product) => {
+          if (!product.images?.length) return;
+
+          updated[product._id] =
+            ((prev[product._id] || 0) + 1) % product.images.length;
         });
 
         return updated;
@@ -1337,21 +1153,43 @@ export default function Homme() {
   }, [products]);
 
   /* =======================================================
-     CATEGORY COUNTS
+     COLLECTIONS
   ======================================================= */
 
-  const categoryCounts = useMemo(() => {
-    return {
-      tout: products.length,
-      haut: products.filter((p) => p.categorie?.toLowerCase().trim() === "haut")
-        .length,
-      bas: products.filter((p) => p.categorie?.toLowerCase().trim() === "bas")
-        .length,
-      chaussure: products.filter(
+  const collectionProducts = useMemo(() => {
+    if (collectionView === "new") {
+      return products.filter((p) => p.badge === "new");
+    }
+
+    if (collectionView === "promo") {
+      return products.filter((p) => p.badge === "promo");
+    }
+
+    return products;
+  }, [products, collectionView]);
+
+  /* =======================================================
+     CATÉGORIES
+  ======================================================= */
+
+  const categoryCounts = useMemo(
+    () => ({
+      tout: collectionProducts.length,
+
+      haut: collectionProducts.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "haut",
+      ).length,
+
+      bas: collectionProducts.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "bas",
+      ).length,
+
+      chaussure: collectionProducts.filter(
         (p) => p.categorie?.toLowerCase().trim() === "chaussure",
       ).length,
-    };
-  }, [products]);
+    }),
+    [collectionProducts],
+  );
 
   const categories = [
     { value: "tout", label: "Toutes les pièces" },
@@ -1367,14 +1205,16 @@ export default function Homme() {
   ];
 
   /* =======================================================
-     FILTER + SEARCH + SORT
+     FILTRES / RECHERCHE / TRI
   ======================================================= */
 
   const allFilteredProducts = useMemo(() => {
     let filtered =
       filter === "tout"
-        ? [...products]
-        : products.filter((p) => p.categorie?.toLowerCase().trim() === filter);
+        ? [...collectionProducts]
+        : collectionProducts.filter(
+            (p) => p.categorie?.toLowerCase().trim() === filter,
+          );
 
     if (search.trim()) {
       filtered = filtered.filter((p) =>
@@ -1391,22 +1231,90 @@ export default function Homme() {
     }
 
     return filtered;
-  }, [products, filter, sort, search]);
+  }, [collectionProducts, filter, sort, search]);
 
-  const filteredProducts = useMemo(() => {
-    return allFilteredProducts.slice(0, limit);
-  }, [allFilteredProducts, limit]);
+  const filteredProducts = useMemo(
+    () => allFilteredProducts.slice(0, limit),
+    [allFilteredProducts, limit],
+  );
 
   /* =======================================================
-     RESET FILTERS
+     NAVIGATION COLLECTIONS
   ======================================================= */
 
+  const changeCollection = (view) => {
+    setCollectionView(view);
+    setFilter("tout");
+    setSort("default");
+    setSearch("");
+    setLimit(12);
+
+    setTimeout(() => {
+      document.getElementById("toutes-les-pieces")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 50);
+  };
+
   const resetFilters = () => {
+    setCollectionView("all");
     setFilter("tout");
     setSort("default");
     setSearch("");
     setLimit(12);
   };
+
+  /* =======================================================
+     IMAGE ÉDITORIALE
+  ======================================================= */
+
+  const editorialProduct = products[4] || products[0];
+
+  const editorialImage =
+    editorialProduct?.images?.find((img) => img.isMain)?.url ||
+    editorialProduct?.images?.[0]?.url;
+
+  /* =======================================================
+     HEADER COLLECTION RÉUTILISABLE
+  ======================================================= */
+
+  const renderCollectionHeader = () => (
+    <CollectionHeader $isdark={$isdark}>
+      <NavLinks>
+        <button
+          type="button"
+          aria-pressed={collectionView === "new"}
+          onClick={() => changeCollection("new")}
+        >
+          Nouveautés
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={collectionView === "promo"}
+          onClick={() => changeCollection("promo")}
+        >
+          Promotions
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={collectionView === "all"}
+          onClick={() => changeCollection("all")}
+        >
+          Toutes les pièces
+        </button>
+      </NavLinks>
+
+      <FilterTrigger
+        onClick={() => setShowFilters(true)}
+        aria-expanded={showFilters}
+      >
+        Filtrer
+      </FilterTrigger>
+    </CollectionHeader>
+  );
 
   /* =======================================================
      LOADING
@@ -1415,14 +1323,9 @@ export default function Homme() {
   if (loading) {
     return (
       <PageWrapper $isdark={$isdark}>
-        <Hero $isdark={$isdark}>
-          <HeroInner>
-            <Eyebrow>Collection Numa</Eyebrow>
-            <HeroTitle>Homme</HeroTitle>
-          </HeroInner>
-        </Hero>
+        {renderCollectionHeader()}
 
-        <SkeletonGrid>
+        <SkeletonGrid $isdark={$isdark}>
           {Array.from({ length: 8 }).map((_, index) => (
             <SkeletonCard key={index} $isdark={$isdark} />
           ))}
@@ -1432,218 +1335,248 @@ export default function Homme() {
   }
 
   /* =======================================================
+     AFFICHAGE PRODUIT
+  ======================================================= */
+
+  const renderProduct = (p, index) => {
+    const isFav = favorites.includes(p._id);
+    const totalStock = calculStock(p.stockParVariation);
+
+    const prixActuel = Number(p.price);
+    const prixAvant = Number(p.prixAvant);
+
+    const hasDiscount =
+      p.prixAvant !== null &&
+      p.prixAvant !== undefined &&
+      Number.isFinite(prixAvant) &&
+      Number.isFinite(prixActuel) &&
+      prixAvant > prixActuel;
+
+    const reduction = hasDiscount
+      ? Math.round(((prixAvant - prixActuel) / prixAvant) * 100)
+      : 0;
+
+    return (
+      <ProductCard
+        key={p._id}
+        $isdark={$isdark}
+        style={{
+          animationDelay: `${Math.min(index * 0.035, 0.3)}s`,
+        }}
+        onClick={() => navigate(`/produit/${p._id}`)}
+      >
+        <ImageWrapper $isdark={$isdark}>
+          {p.images.map((img, imageIndex) => (
+            <ProductImage
+              className="product-image"
+              key={imageIndex}
+              src={media(img.url)}
+              alt={p.title}
+              loading="lazy"
+              $active={imageIndexes[p._id] === imageIndex}
+            />
+          ))}
+
+          {p.badge && <Badge>{p.badge}</Badge>}
+
+          {hasDiscount && <DiscountBadge>-{reduction}%</DiscountBadge>}
+
+          <Boutonsfavoris
+            active={isFav}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(p._id);
+            }}
+          />
+        </ImageWrapper>
+
+        <CardContent>
+          <ProductTop>
+            <ProductTitle>{p.title}</ProductTitle>
+            {p.gadget && <Gadget>{p.gadget}</Gadget>}
+          </ProductTop>
+
+          <PriceRow>
+            <ProductPrice>
+              {prixActuel.toLocaleString("fr-FR")} FCFA
+            </ProductPrice>
+
+            {hasDiscount && (
+              <OldPrice>{prixAvant.toLocaleString("fr-FR")} FCFA</OldPrice>
+            )}
+          </PriceRow>
+
+          <Validation $disponible={totalStock > 0}>
+            {totalStock > 10 ? (
+              <>
+                <FiCheckCircle />
+                En stock
+              </>
+            ) : totalStock > 0 ? (
+              <>
+                <FiAlertCircle />
+                Plus que {totalStock}
+              </>
+            ) : (
+              <>
+                <FiXCircle />
+                Épuisé
+              </>
+            )}
+          </Validation>
+        </CardContent>
+      </ProductCard>
+    );
+  };
+
+  /* =======================================================
      UI
   ======================================================= */
 
   return (
     <PageWrapper $isdark={$isdark}>
-      <Content>
-        {/* TOOLBAR */}
+      {renderCollectionHeader()}
 
-        <Toolbar $isdark={$isdark}>
-          <ToolbarInfo>
-            <strong>Notre sélection</strong>
-            <span>
-              {allFilteredProducts.length} résultat
-              {allFilteredProducts.length > 1 ? "s" : ""}
-            </span>
-          </ToolbarInfo>
+      {/* GRANDE VIDÉO HOMME */}
 
-          <FilterTrigger
-            $isdark={$isdark}
-            onClick={() => setShowFilters(true)}
-            aria-expanded={showFilters}
-            aria-label="Ouvrir les filtres"
-          >
-            <TriggerLeft>
-              <FiSliders size={17} />
-              Filtrer
-            </TriggerLeft>
-
-            <TriggerArrow $open={showFilters} />
-          </FilterTrigger>
-        </Toolbar>
-
-        {/* ACTIVE FILTERS */}
-
-        {(filter !== "tout" || sort !== "default" || search.trim()) && (
-          <ActiveFilters>
-            {filter !== "tout" && (
-              <ActiveTag $isdark={$isdark} onClick={() => setFilter("tout")}>
-                {categories.find((c) => c.value === filter)?.label}
-                <FiX />
-              </ActiveTag>
-            )}
-
-            {sort !== "default" && (
-              <ActiveTag $isdark={$isdark} onClick={() => setSort("default")}>
-                {sortOptions.find((s) => s.value === sort)?.label}
-                <FiX />
-              </ActiveTag>
-            )}
-
-            {search.trim() && (
-              <ActiveTag $isdark={$isdark} onClick={() => setSearch("")}>
-                {search}
-                <FiX />
-              </ActiveTag>
-            )}
-
-            <ActiveTag $isdark={$isdark} onClick={resetFilters}>
-              Tout effacer
-            </ActiveTag>
-          </ActiveFilters>
+      <VideoHero>
+        {activeVideo && !videoError ? (
+          <video
+            ref={videoRef}
+            key={activeVideo._id}
+            src={activeVideo.videoUrl}
+            autoPlay
+            muted
+            playsInline
+            loop={videosByGenre.length === 1}
+            preload="auto"
+            onEnded={nextVideo}
+            onError={() => setVideoError(true)}
+          />
+        ) : (
+          <VideoFallback $isdark={$isdark}>Collection Homme</VideoFallback>
         )}
+      </VideoHero>
 
-        {/* PRODUCTS */}
+      {/* INFORMATIONS COLLECTION */}
 
-        <Grid>
+      <CollectionInfo id="nouveautes" $isdark={$isdark}>
+        <CollectionTitle>
+          <strong>
+            {collectionView === "new"
+              ? "Nouveautés Homme"
+              : collectionView === "promo"
+                ? "Promotions Homme"
+                : "Collection Homme"}
+          </strong>
+
+          <span>Les essentiels de la saison</span>
+        </CollectionTitle>
+
+        <ResultCount>{allFilteredProducts.length} pièces</ResultCount>
+      </CollectionInfo>
+
+      {/* FILTRES ACTIFS */}
+
+      {(collectionView !== "all" ||
+        filter !== "tout" ||
+        sort !== "default" ||
+        search.trim()) && (
+        <ActiveFilters>
+          {collectionView !== "all" && (
+            <ActiveTag
+              $isdark={$isdark}
+              onClick={() => changeCollection("all")}
+            >
+              {collectionView === "new" ? "Nouveautés" : "Promotions"}
+              <FiX />
+            </ActiveTag>
+          )}
+
+          {filter !== "tout" && (
+            <ActiveTag $isdark={$isdark} onClick={() => setFilter("tout")}>
+              {categories.find((c) => c.value === filter)?.label}
+              <FiX />
+            </ActiveTag>
+          )}
+
+          {sort !== "default" && (
+            <ActiveTag $isdark={$isdark} onClick={() => setSort("default")}>
+              {sortOptions.find((s) => s.value === sort)?.label}
+              <FiX />
+            </ActiveTag>
+          )}
+
+          {search.trim() && (
+            <ActiveTag $isdark={$isdark} onClick={() => setSearch("")}>
+              {search}
+              <FiX />
+            </ActiveTag>
+          )}
+
+          <ActiveTag $isdark={$isdark} onClick={resetFilters}>
+            Tout effacer
+          </ActiveTag>
+        </ActiveFilters>
+      )}
+
+      {/* PRODUITS */}
+
+      <div id="toutes-les-pieces">
+        <Grid $isdark={$isdark}>
           {filteredProducts.length === 0 ? (
-            <EmptyState $isdark={$isdark}>
-              <EmptyIcon $isdark={$isdark}>
-                <FiShoppingBag />
-              </EmptyIcon>
-
-              <EmptyTitle>Aucun produit trouvé</EmptyTitle>
-
-              <EmptyText>
-                Nous n'avons trouvé aucune pièce correspondant à votre
-                recherche. Essayez une autre catégorie ou un autre terme.
-              </EmptyText>
+            <EmptyState>
+              <FiShoppingBag />
+              <h3>Aucune pièce trouvée</h3>
+              <p>Essayez une autre catégorie ou une autre recherche.</p>
             </EmptyState>
           ) : (
-            filteredProducts.map((p, index) => {
-              const isFav = favorites.includes(p._id);
-              const totalStock = calculStock(p.stockParVariation);
+            filteredProducts.map((p, index) => (
+              <Fragment key={p._id}>
+                {renderProduct(p, index)}
 
-              const prixActuel = Number(p.price);
-              const prixAvant = Number(p.prixAvant);
+                {/* GRANDE IMAGE AU MILIEU DE LA COLLECTION */}
 
-              const hasDiscount =
-                p.prixAvant !== null &&
-                p.prixAvant !== undefined &&
-                Number.isFinite(prixAvant) &&
-                Number.isFinite(prixActuel) &&
-                prixAvant > prixActuel;
-
-              const reduction = hasDiscount
-                ? Math.round(((prixAvant - prixActuel) / prixAvant) * 100)
-                : 0;
-
-              return (
-                <ProductCard
-                  key={p._id}
-                  style={{
-                    animationDelay: `${Math.min(index * 0.04, 0.4)}s`,
-                  }}
-                  onClick={() => navigate(`/produit/${p._id}`)}
-                >
-                  <ImageWrapper $isdark={$isdark}>
-                    {p.images.map((img, imageIndex) => (
-                      <ProductImage
-                        className="product-image"
-                        key={imageIndex}
-                        src={img.url}
-                        alt={p.title}
-                        loading="lazy"
-                        $active={imageIndexes[p._id] === imageIndex}
-                      />
-                    ))}
-
-                    {p.badge && <Badge>{p.badge}</Badge>}
-
-                    {hasDiscount && (
-                      <DiscountBadge>-{reduction}%</DiscountBadge>
-                    )}
-
-                    <Boutonsfavoris
-                      active={isFav}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFavorite(p._id);
-                      }}
+                {index === 3 && editorialImage && (
+                  <EditorialImage
+                    $isdark={$isdark}
+                    style={{ gridColumn: "1 / -1" }}
+                    onClick={() =>
+                      editorialProduct &&
+                      navigate(`/produit/${editorialProduct._id}`)
+                    }
+                  >
+                    <img
+                      src={media(editorialImage)}
+                      alt={editorialProduct?.title || "Collection Homme"}
+                      loading="lazy"
                     />
 
-                    <ProductOverlay className="product-overlay">
-                      <OverlayText>Découvrir</OverlayText>
-
-                      <QuickButton
-                        className="quick-button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/produit/${p._id}`);
-                        }}
-                      >
-                        Voir la pièce
-                        <FiArrowRight />
-                      </QuickButton>
-                    </ProductOverlay>
-                  </ImageWrapper>
-
-                  <CardContent>
-                    <ProductTop>
-                      <ProductTitle>{p.title}</ProductTitle>
-
-                      {p.gadget && (
-                        <Gadget $isdark={$isdark}>{p.gadget}</Gadget>
-                      )}
-                    </ProductTop>
-
-                    <PriceRow>
-                      <ProductPrice>
-                        {prixActuel.toLocaleString("fr-FR")} FCFA
-                      </ProductPrice>
-
-                      {hasDiscount && (
-                        <OldPrice>
-                          {prixAvant.toLocaleString("fr-FR")} FCFA
-                        </OldPrice>
-                      )}
-                    </PriceRow>
-
-                    <Validation $disponible={totalStock > 0}>
-                      {totalStock > 10 ? (
-                        <>
-                          <FiCheckCircle />
-                          En stock
-                        </>
-                      ) : totalStock > 0 ? (
-                        <>
-                          <FiAlertCircle />
-                          Plus que {totalStock}
-                        </>
-                      ) : (
-                        <>
-                          <FiXCircle />
-                          Épuisé
-                        </>
-                      )}
-                    </Validation>
-                  </CardContent>
-                </ProductCard>
-              );
-            })
+                    <EditorialCaption>
+                      <span>NUMA — Collection Homme</span>
+                      <strong>
+                        {editorialProduct?.title || "L'art du détail"}
+                      </strong>
+                    </EditorialCaption>
+                  </EditorialImage>
+                )}
+              </Fragment>
+            ))
           )}
         </Grid>
+      </div>
 
-        {/* LOAD MORE */}
+      {/* VOIR PLUS */}
 
-        {allFilteredProducts.length > limit && (
-          <LoadMoreWrapper>
-            <LoadMore
-              $isdark={$isdark}
-              onClick={() => setLimit((prev) => prev + 12)}
-            >
-              Voir plus
-              <FiArrowRight />
-            </LoadMore>
-          </LoadMoreWrapper>
-        )}
-      </Content>
+      {allFilteredProducts.length > limit && (
+        <LoadMoreWrapper>
+          <LoadMore onClick={() => setLimit((prev) => prev + 12)}>
+            Voir plus
+          </LoadMore>
+        </LoadMoreWrapper>
+      )}
 
-      {/* =====================================================
-          FILTER DRAWER
-      ===================================================== */}
+      {/* PANNEAU FILTRES */}
 
       {showFilters && (
         <FilterBackdrop
@@ -1658,40 +1591,31 @@ export default function Homme() {
             role="dialog"
             aria-modal="true"
             aria-label="Filtres des produits"
-            onMouseDown={(e) => e.stopPropagation()}
           >
-            {/* HEADER */}
-
             <PanelHeader $isdark={$isdark}>
-              <PanelHeading>
+              <div>
                 <span>NUMA / COLLECTION HOMME</span>
-                <strong>Filtrer & Trier</strong>
-              </PanelHeading>
+                <strong>Filtrer & trier</strong>
+              </div>
 
               <CloseButton
-                $isdark={$isdark}
                 onClick={() => setShowFilters(false)}
-                aria-label="Fermer les filtres"
+                aria-label="Fermer"
               >
                 <FiX />
               </CloseButton>
             </PanelHeader>
 
-            {/* BODY */}
-
             <PanelBody $isdark={$isdark}>
-              {/* SEARCH */}
-
               <SectionLabel>
                 <span>Recherche</span>
                 <span>01</span>
               </SectionLabel>
 
-              <SearchBox>
-                <SearchIcon />
+              <SearchBox $isdark={$isdark}>
+                <FiSearch />
 
-                <SearchInput
-                  $isdark={$isdark}
+                <input
                   placeholder="Rechercher une pièce..."
                   value={search}
                   onChange={(e) => {
@@ -1699,15 +1623,7 @@ export default function Homme() {
                     setLimit(12);
                   }}
                 />
-
-                {search && (
-                  <ClearSearch $isdark={$isdark} onClick={() => setSearch("")}>
-                    <FiX />
-                  </ClearSearch>
-                )}
               </SearchBox>
-
-              {/* CATEGORIES */}
 
               <SectionLabel>
                 <span>Catégories</span>
@@ -1726,13 +1642,10 @@ export default function Homme() {
                     }}
                   >
                     <span>{category.label}</span>
-
                     <small>{categoryCounts[category.value]} pièces</small>
                   </CategoryItem>
                 ))}
               </CategoryList>
-
-              {/* SORT */}
 
               <SectionLabel>
                 <span>Trier les produits</span>
@@ -1751,57 +1664,45 @@ export default function Homme() {
                     }}
                   >
                     <span>{option.label}</span>
-
-                    <CheckCircle
-                      $active={sort === option.value}
-                      $isdark={$isdark}
-                    >
-                      {sort === option.value && <FiCheck />}
-                    </CheckCircle>
+                    <FiCheck />
                   </SortOption>
                 ))}
               </SortList>
             </PanelBody>
 
-            {/* FOOTER */}
-
             <PanelFooter $isdark={$isdark}>
-              <ResetButton $isdark={$isdark} onClick={resetFilters}>
+              <FooterButton $isdark={$isdark} onClick={resetFilters}>
                 Réinitialiser
-              </ResetButton>
+              </FooterButton>
 
-              <ApplyButton
+              <FooterButton
+                $primary
                 $isdark={$isdark}
                 onClick={() => setShowFilters(false)}
               >
                 Voir {allFilteredProducts.length} pièces
-                <FiArrowRight />
-              </ApplyButton>
+              </FooterButton>
             </PanelFooter>
           </FilterPanel>
         </FilterBackdrop>
       )}
 
-      {/* =====================================================
-          LOGIN MODAL
-      ===================================================== */}
+      {/* MODAL CONNEXION */}
 
       <ModalOverlay $show={showModal}>
         <ModalContent $isdark={$isdark}>
-          <ModalClose $isdark={$isdark} onClick={() => setShowModal(false)}>
+          <ModalClose onClick={() => setShowModal(false)}>
             <FiX />
           </ModalClose>
 
-          <ModalIcon $isdark={$isdark}>
-            <FiHeart />
-          </ModalIcon>
+          <FiHeart size={24} />
 
-          <ModalTitle>Connexion requise</ModalTitle>
+          <h2>Connexion requise</h2>
 
-          <ModalText>
+          <p>
             Connectez-vous à votre compte pour ajouter cette pièce à vos favoris
             et retrouver votre sélection plus tard.
-          </ModalText>
+          </p>
 
           <ModalButton
             $isdark={$isdark}
