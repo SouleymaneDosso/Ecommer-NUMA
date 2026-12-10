@@ -1,12 +1,11 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import {
   FiArrowLeft,
-  FiChevronDown,
   FiChevronUp,
-  FiImage,
+  FiChevronDown,
 } from "react-icons/fi";
 
 import AddToCartBar from "../../components/AddToCartBar";
@@ -18,366 +17,327 @@ import ProductDescription from "../../components/ProductDescription";
 import ProductDetailsInfo from "../../components/ProductDetailsInfo";
 
 // ======================================================
-// STYLES
+// DESIGN
 // ======================================================
 
 const PageWrapper = styled.main`
-  background: #fff;
+  width: 100%;
+  min-height: 100vh;
+  background: #f7f7f5;
   color: #171717;
-  
+  overflow: hidden;
+  position: relative;
+
+  * {
+    box-sizing: border-box;
+  }
 `;
 
-const TopBar = styled.div`
+const GalleryBackground = styled.section`
+  position: relative;
   width: 100%;
-  padding: 22px 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #eeeeeb;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #efeeeb;
 
-  @media (max-width: 768px) {
-    padding: 17px 5%;
+  > * {
+    width: 100%;
+    height: 100%;
   }
 `;
 
 const BackButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  border: none;
-  background: transparent;
-  color: #555;
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 0.25s ease;
+  position: absolute;
+  z-index: 20;
+  top: 22px;
+  left: 22px;
 
-  svg {
-    font-size: 17px;
-    transition: transform 0.25s ease;
-  }
-
-  &:hover {
-    color: #000;
-
-    svg {
-      transform: translateX(-4px);
-    }
-  }
-`;
-
-const TopLabel = styled.span`
-  font-size: 10px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #999;
-
-  @media (max-width: 500px) {
-    font-size: 9px;
-    letter-spacing: 1.5px;
-  }
-`;
-
-const MainContainer = styled.div`
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 35px 5% 0;
-
-  @media (max-width: 768px) {
-    padding: 20px 4% 0;
-  }
-`;
-
-const Breadcrumb = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 28px;
-
-  font-size: 10px;
-  color: #999;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-
-  span:last-child {
-    color: #222;
-  }
-
-  @media (max-width: 768px) {
-    margin-bottom: 18px;
-    font-size: 9px;
-  }
-`;
-
-const ProductWrapper = styled.div`
-  display: grid;
-  grid-template-columns: ${({ $folded }) =>
-    $folded ? "1fr" : "minmax(0, 1.15fr) minmax(340px, 0.85fr)"};
-
-  gap: ${({ $folded }) => ($folded ? "20px" : "7%")};
-  align-items: start;
-  transition: grid-template-columns 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-`;
-
-const GalleryColumn = styled.section`
-  min-width: 0;
-  position: relative;
-`;
-
-const GalleryFrame = styled.div`
-  width: 100%;
-  max-height: ${({ $folded }) => ($folded ? "0px" : "1100px")};
-  opacity: ${({ $folded }) => ($folded ? 0 : 1)};
-  overflow: hidden;
-
-  transform-origin: center top;
-  transform: ${({ $folded }) =>
-    $folded
-      ? "perspective(1400px) rotateX(-82deg) scaleY(0.82)"
-      : "perspective(1400px) rotateX(0deg) scaleY(1)"};
-
-  transition:
-    max-height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease;
-
-  pointer-events: ${({ $folded }) => ($folded ? "none" : "auto")};
-
-  > * {
-    width: 100%;
-  }
-
-  @media (max-width: 900px) {
-    max-height: ${({ $folded }) => ($folded ? "0px" : "900px")};
-  }
-`;
-
-const GalleryControl = styled.button`
-  width: 100%;
-  min-height: 48px;
-  margin-top: ${({ $folded }) => ($folded ? "0" : "18px")};
+  width: 42px;
+  height: 42px;
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
 
-  border: 1px solid #e9e7e2;
-  background: ${({ $folded }) => ($folded ? "#171717" : "#fff")};
-  color: ${({ $folded }) => ($folded ? "#fff" : "#666")};
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
 
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.85);
+  color: #171717;
 
   cursor: pointer;
-  transition: all 0.35s ease;
+  backdrop-filter: blur(12px);
+
+  transition: background 0.2s ease;
 
   svg {
-    font-size: 16px;
-    transition: transform 0.35s ease;
+    font-size: 18px;
   }
 
   &:hover {
-    background: ${({ $folded }) => ($folded ? "#333" : "#f7f6f3")};
-    color: ${({ $folded }) => ($folded ? "#fff" : "#111")};
-    border-color: ${({ $folded }) => ($folded ? "#333" : "#ccc")};
+    background: #fff;
+  }
+
+  @media (max-width: 600px) {
+    top: 15px;
+    left: 15px;
+    width: 38px;
+    height: 38px;
   }
 `;
 
-const GalleryHint = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  margin-top: 13px;
+// ======================================================
+// BOTTOM SHEET
+// ======================================================
 
-  color: #aaa;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+const Sheet = styled.section`
+  position: fixed;
+  z-index: 30;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
 
-  svg {
-    font-size: 13px;
-  }
-`;
+  width: 100%;
+  max-width: 1100px;
 
-const ProductDetails = styled.section`
+  height: ${({ $height }) => `${$height}px`};
+
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  padding: 8px 0 0;
 
-  position: ${({ $folded }) => ($folded ? "relative" : "sticky")};
-  top: 25px;
+  background: #fff;
+  border-radius: 22px 22px 0 0;
 
-  @media (max-width: 900px) {
-    position: relative;
-    top: auto;
-    padding-top: 0;
+  box-shadow: 0 -8px 45px rgba(0, 0, 0, 0.08);
+
+  overflow: hidden;
+
+  transition: ${({ $dragging }) =>
+    $dragging ? "none" : "height 0.32s cubic-bezier(0.22, 1, 0.36, 1)"};
+
+  will-change: height;
+
+  @media (max-width: 600px) {
+    border-radius: 20px 20px 0 0;
   }
 `;
 
-const ProductTopLine = styled.div`
+const SheetHandleArea = styled.div`
+  flex-shrink: 0;
+  width: 100%;
+
+  padding: 13px 24px 15px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: #fff;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+`;
+
+const Handle = styled.div`
+  width: 38px;
+  height: 4px;
+  border-radius: 20px;
+  background: #d5d5d2;
+  margin-bottom: 17px;
+`;
+
+const SheetSummary = styled.div`
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 23px;
+  gap: 20px;
 `;
 
-const ProductCategory = styled.span`
-  color: #999;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
+const SummaryText = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 `;
 
-const Badge = styled.span`
-  padding: 7px 12px;
-  background: ${({ $type }) =>
-    $type === "promo" ? "#f4eee5" : "#edf2ed"};
-
-  color: ${({ $type }) =>
-    $type === "promo" ? "#977347" : "#54705b"};
-
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-`;
-
-const ProductTitle = styled.h1`
+const ProductName = styled.h1`
   margin: 0;
   color: #171717;
 
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(30px, 3.2vw, 49px);
+  font-size: clamp(20px, 2.4vw, 28px);
   font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -1.5px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
 
-  @media (max-width: 768px) {
-    font-size: 34px;
-    letter-spacing: -1px;
-  }
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
-const ProductPrice = styled.div`
+const ProductPrice = styled.span`
+  color: #555;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+`;
+
+const SheetArrow = styled.button`
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: 17px;
-  padding-bottom: 25px;
-  border-bottom: 1px solid #eeece8;
+  align-items: center;
+  justify-content: center;
 
-  strong {
-    font-size: 19px;
-    font-weight: 500;
-    letter-spacing: 0.3px;
+  border: 1px solid #eaeae7;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+
+  svg {
+    font-size: 18px;
   }
 
-  span {
-    font-size: 10px;
-    color: #999;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+  &:hover {
+    background: #f5f5f2;
   }
 `;
 
-const DescriptionWrapper = styled.div`
-  padding: 25px 0;
-  border-bottom: 1px solid #eeece8;
+const SheetContent = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 
-  line-height: 1.8;
+  padding: 0 34px 50px;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #ddd transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 600px) {
+    padding: 0 20px 35px;
+  }
 `;
 
-const SectionSeparator = styled.div`
-  height: 1px;
-  background: #eeece8;
-  margin: 30px 0;
+const Intro = styled.div`
+  padding: 12px 0 24px;
+  border-bottom: 1px solid #eeeeeb;
 `;
 
-const SectionEyebrow = styled.div`
-  margin-bottom: 15px;
+const Eyebrow = styled.div`
+  margin-bottom: 13px;
+
   color: #999;
-  font-size: 10px;
-  letter-spacing: 2.5px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
   text-transform: uppercase;
 `;
 
-const AdditionalSections = styled.div`
-  margin-top: 85px;
-  padding-top: 45px;
-  border-top: 1px solid #eeece8;
+const Badge = styled.span`
+  display: inline-flex;
+  align-items: center;
 
-  @media (max-width: 768px) {
-    margin-top: 55px;
-    padding-top: 30px;
-  }
+  padding: 6px 10px;
+  margin-bottom: 13px;
+
+  background: ${({ $type }) =>
+    $type === "promo" ? "#f5efe7" : "#edf1ec"};
+
+  color: ${({ $type }) =>
+    $type === "promo" ? "#98734e" : "#58705c"};
+
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
 `;
 
-const AdditionalSection = styled.section`
-  margin-bottom: 70px;
+const DescriptionSection = styled.div`
+  padding: 23px 0;
+  border-bottom: 1px solid #eeeeeb;
+`;
 
-  @media (max-width: 768px) {
-    margin-bottom: 45px;
-  }
+const SectionLabel = styled.div`
+  margin-bottom: 15px;
+
+  color: #999;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+`;
+
+const PurchaseSection = styled.div`
+  padding: 24px 0;
+  border-bottom: 1px solid #eeeeeb;
+`;
+
+const DetailsSection = styled.div`
+  padding: 24px 0;
+  border-bottom: 1px solid #eeeeeb;
+`;
+
+const MoreSections = styled.div`
+  padding-top: 35px;
+`;
+
+const ContentSection = styled.section`
+  margin-bottom: 48px;
 `;
 
 const SectionTitle = styled.h2`
-  margin: 0 0 28px;
+  margin: 0 0 22px;
+
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(25px, 3vw, 36px);
+  font-size: 27px;
   font-weight: 400;
-  letter-spacing: -0.7px;
+  letter-spacing: -0.5px;
   color: #171717;
 `;
 
 const ErrorMessage = styled.div`
-  min-height: 55vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 15px;
+  padding: 25px;
   text-align: center;
-  color: #777;
 
   h2 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 400;
-    color: #222;
   }
 
   p {
+    color: #888;
     font-size: 13px;
-  }
-`;
-
-const BackToProducts = styled.button`
-  margin-top: 10px;
-  padding: 14px 25px;
-  border: 1px solid #222;
-  background: #222;
-  color: white;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-
-  &:hover {
-    background: #444;
   }
 `;
 
@@ -395,12 +355,61 @@ export default function Produit() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // Gestion de la galerie
-  const [imagesFolded, setImagesFolded] = useState(false);
+  // Niveaux du Bottom Sheet
+  const [sheetLevel, setSheetLevel] = useState("collapsed");
+  const [sheetHeight, setSheetHeight] = useState(190);
+  const [windowHeight, setWindowHeight] = useState(
+    typeof window !== "undefined" ? window.innerHeight : 800
+  );
+  const [isDragging, setIsDragging] = useState(false);
 
-  // Chargement du produit
+  const dragStartY = useRef(0);
+  const dragStartHeight = useRef(0);
+  const currentHeight = useRef(190);
+  const hasMoved = useRef(false);
+
+  const sheetRef = useRef(null);
+
+  // ------------------------------------------------------
+  // DIMENSIONS DES TROIS NIVEAUX
+  // ------------------------------------------------------
+
+  const getSnapPoints = useCallback(() => {
+    const height =
+      typeof window !== "undefined" ? window.innerHeight : windowHeight;
+
+    return {
+      collapsed: 190,
+      half: Math.round(height * 0.56),
+      expanded: Math.round(height * 0.9),
+    };
+  }, [windowHeight]);
+
+  const setLevel = useCallback(
+    (level) => {
+      const points = getSnapPoints();
+      const nextHeight = points[level];
+
+      currentHeight.current = nextHeight;
+      setSheetHeight(nextHeight);
+      setSheetLevel(level);
+
+      if (sheetRef.current) {
+        sheetRef.current.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      }
+    },
+    [getSnapPoints]
+  );
+
+  // ------------------------------------------------------
+  // CHARGEMENT PRODUIT
+  // ------------------------------------------------------
+
   useEffect(() => {
-    let isMounted = true;
+    let active = true;
 
     async function fetchProduit() {
       setLoading(true);
@@ -412,25 +421,25 @@ export default function Produit() {
         );
 
         if (!res.ok) {
-          throw new Error("Impossible de récupérer ce produit.");
+          throw new Error("Erreur lors du chargement du produit");
         }
 
         const data = await res.json();
 
-        if (!isMounted) return;
+        if (!active) return;
 
         setProduit(data);
         setSelectedSize(data.tailles?.[0] || null);
         setSelectedColor(data.couleurs?.[0] || null);
         setQuantity(1);
-      } catch (err) {
-        console.error("Erreur produit :", err);
+      } catch (error) {
+        console.error("Erreur produit :", error);
 
-        if (isMounted) {
+        if (active) {
           setProduit(null);
         }
       } finally {
-        if (isMounted) {
+        if (active) {
           setLoading(false);
         }
       }
@@ -439,40 +448,118 @@ export default function Produit() {
     fetchProduit();
 
     return () => {
-      isMounted = false;
+      active = false;
     };
   }, [id]);
 
-  // Réinitialiser la galerie lorsqu'on change de produit
+  // ------------------------------------------------------
+  // RESPONSIVE
+  // ------------------------------------------------------
+
   useEffect(() => {
-    setImagesFolded(false);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [id]);
+    const handleResize = () => {
+      setWindowHeight(window.innerHeight);
 
-  // Fermeture automatique des photos au scroll
-  useEffect(() => {
-    let previousFolded = false;
+      const points = {
+        collapsed: 190,
+        half: Math.round(window.innerHeight * 0.56),
+        expanded: Math.round(window.innerHeight * 0.9),
+      };
 
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY;
+      const nextHeight = points[sheetLevel] || points.collapsed;
 
-      if (scrollPosition > 220 && !previousFolded) {
-        previousFolded = true;
-        setImagesFolded(true);
-      }
-
-      if (scrollPosition < 90 && previousFolded) {
-        previousFolded = false;
-        setImagesFolded(false);
-      }
+      currentHeight.current = nextHeight;
+      setSheetHeight(nextHeight);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [sheetLevel]);
+
+  // Réinitialisation lors d'un changement de produit
+  useEffect(() => {
+    setSheetLevel("collapsed");
+    setSheetHeight(190);
+    currentHeight.current = 190;
+  }, [id]);
+
+  // ------------------------------------------------------
+  // GESTION DU SWIPE
+  // ------------------------------------------------------
+
+  const handlePointerDown = (event) => {
+    dragStartY.current = event.clientY;
+    dragStartHeight.current = currentHeight.current;
+    hasMoved.current = false;
+
+    setIsDragging(true);
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event) => {
+    if (!isDragging) return;
+
+    const delta = dragStartY.current - event.clientY;
+
+    if (Math.abs(delta) > 5) {
+      hasMoved.current = true;
+    }
+
+    const points = getSnapPoints();
+
+    const nextHeight = Math.max(
+      points.collapsed,
+      Math.min(points.expanded, dragStartHeight.current + delta)
+    );
+
+    currentHeight.current = nextHeight;
+    setSheetHeight(nextHeight);
+  };
+
+  const handlePointerUp = () => {
+    if (!isDragging) return;
+
+    setIsDragging(false);
+
+    const points = getSnapPoints();
+    const current = currentHeight.current;
+
+    const distances = {
+      collapsed: Math.abs(current - points.collapsed),
+      half: Math.abs(current - points.half),
+      expanded: Math.abs(current - points.expanded),
+    };
+
+    const nearestLevel = Object.keys(distances).reduce((nearest, level) =>
+      distances[level] < distances[nearest] ? level : nearest
+    );
+
+    setLevel(nearestLevel);
+  };
+
+  const handleHandleClick = () => {
+    // Évite de déclencher le clic après un vrai geste de glissement.
+    if (hasMoved.current) {
+      hasMoved.current = false;
+      return;
+    }
+
+    if (sheetLevel === "collapsed") {
+      setLevel("half");
+    } else if (sheetLevel === "half") {
+      setLevel("expanded");
+    } else {
+      setLevel("collapsed");
+    }
+  };
+
+  // ------------------------------------------------------
+  // ÉTATS
+  // ------------------------------------------------------
 
   if (loading) {
     return (
@@ -485,39 +572,31 @@ export default function Produit() {
   if (!produit) {
     return (
       <PageWrapper>
-        <TopBar>
-          <BackButton onClick={() => navigate(-1)}>
-            <FiArrowLeft />
-            Retour
-          </BackButton>
-          <TopLabel>Boutique</TopLabel>
-        </TopBar>
-
         <ErrorMessage>
           <h2>Produit introuvable</h2>
           <p>Ce produit n'est malheureusement pas disponible.</p>
-          <BackToProducts onClick={() => navigate(-1)}>
-            Retour à la boutique
-          </BackToProducts>
         </ErrorMessage>
       </PageWrapper>
     );
   }
 
-  // Images du produit
-  const orderedImages = Array.isArray(produit.images)
+  // ------------------------------------------------------
+  // DONNÉES PRODUIT
+  // ------------------------------------------------------
+
+  const mainImage =
+    produit.images?.find((img) => img.isMain) ||
+    produit.images?.[0];
+
+  const orderedImages = produit.images
     ? [
-        produit.images.find((img) => img.isMain) || produit.images[0],
-        ...produit.images.filter(
-          (img) =>
-            img !==
-            (produit.images.find((image) => image.isMain) ||
-              produit.images[0])
-        ),
+        mainImage,
+        ...produit.images.filter((img) => img !== mainImage),
       ].filter(Boolean)
     : [];
 
-  const productUrl = `${window.location.origin}/produit/${produit._id}`;
+  const productUrl =
+    `${window.location.origin}/produit/${produit._id}`;
 
   const badgeType =
     produit.badge === "promo" ? "promo" : "new";
@@ -526,124 +605,131 @@ export default function Produit() {
     produit.badge ||
     (produit.isNew ? "Nouveau" : "");
 
-  // ======================================================
-  // RENDER
-  // ======================================================
+  const formattedPrice = Number(produit.price || 0).toLocaleString(
+    "fr-FR"
+  );
+
+  // ------------------------------------------------------
+  // AFFICHAGE
+  // ------------------------------------------------------
 
   return (
     <PageWrapper>
-      <TopBar>
-        <BackButton onClick={() => navigate(-1)}>
+      {/* PHOTOS EN ARRIÈRE-PLAN */}
+
+      <GalleryBackground>
+        <ProductImages
+          images={orderedImages}
+          model3D={produit.model3D}
+        />
+
+        <BackButton
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label="Retour"
+        >
           <FiArrowLeft />
-          Retour
         </BackButton>
+      </GalleryBackground>
 
-        <TopLabel>Collection / Boutique</TopLabel>
-      </TopBar>
+      {/* BOTTOM SHEET */}
 
-      <MainContainer>
-        <Breadcrumb>
-          <span>Accueil</span>
-          <span>/</span>
-          <span>Collection</span>
-          <span>/</span>
-          <span>{produit.title}</span>
-        </Breadcrumb>
+      <Sheet
+        ref={undefined}
+        $height={sheetHeight}
+        $dragging={isDragging}
+      >
+        {/* POIGNÉE ET RÉSUMÉ */}
 
-        <ProductWrapper $folded={imagesFolded}>
-          {/* =========================================
-              GALERIE PHOTOS
-          ========================================= */}
+        <SheetHandleArea
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onClick={handleHandleClick}
+          role="button"
+          tabIndex={0}
+          aria-label="Faire glisser pour afficher les informations du produit"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              handleHandleClick();
+            }
+          }}
+        >
+          <Handle />
 
-          <GalleryColumn>
-            <GalleryFrame $folded={imagesFolded}>
-              <ProductImages
-                images={orderedImages}
-                model3D={produit.model3D}
-              />
-            </GalleryFrame>
+          <SheetSummary>
+            <SummaryText>
+              <ProductName>{produit.title}</ProductName>
 
-            <GalleryControl
-              type="button"
-              $folded={imagesFolded}
-              onClick={() => setImagesFolded((prev) => !prev)}
-              aria-expanded={!imagesFolded}
-              aria-label={
-                imagesFolded
-                  ? "Afficher les photos"
-                  : "Masquer les photos"
-              }
-            >
-              {imagesFolded ? (
-                <>
-                  <FiImage />
-                  Afficher les photos
-                  <FiChevronDown />
-                </>
-              ) : (
-                <>
-                  <FiChevronUp />
-                  Refermer les photos
-                  <FiImage />
-                </>
-              )}
-            </GalleryControl>
+              <ProductPrice>
+                {formattedPrice} FCFA
+              </ProductPrice>
+            </SummaryText>
 
-            {!imagesFolded && (
-              <GalleryHint>
+            {sheetLevel === "expanded" ? (
+              <SheetArrow
+                type="button"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLevel("half");
+                }}
+                aria-label="Réduire"
+              >
                 <FiChevronDown />
-                Faites défiler pour découvrir les détails
-              </GalleryHint>
+              </SheetArrow>
+            ) : (
+              <SheetArrow
+                type="button"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+
+                  if (sheetLevel === "collapsed") {
+                    setLevel("half");
+                  } else {
+                    setLevel("expanded");
+                  }
+                }}
+                aria-label="Développer"
+              >
+                <FiChevronUp />
+              </SheetArrow>
             )}
-          </GalleryColumn>
+          </SheetSummary>
+        </SheetHandleArea>
 
-          {/* =========================================
-              INFORMATIONS PRODUIT
-          ========================================= */}
+        {/* CONTENU DÉFILANT */}
 
-          <ProductDetails $folded={imagesFolded}>
-            <ProductTopLine>
-              <ProductCategory>
-                Sélection exclusive
-              </ProductCategory>
+        <SheetContent ref={sheetRef}>
+          <Intro>
+            {badgeLabel && (
+              <Badge $type={badgeType}>
+                {badgeLabel}
+              </Badge>
+            )}
 
-              {(produit.badge || produit.isNew) && (
-                <Badge $type={badgeType}>
-                  {badgeLabel}
-                </Badge>
-              )}
-            </ProductTopLine>
+            <Eyebrow>
+              À propos de cette pièce
+            </Eyebrow>
 
-            <ProductTitle>{produit.title}</ProductTitle>
+            <ProductDescription
+              description={produit.description}
+              quantity={quantity}
+              productName={produit.title}
+              price={produit.price}
+              selectedColor={selectedColor}
+              selectedSize={selectedSize}
+              productUrl={productUrl}
+            />
+          </Intro>
 
-            <ProductPrice>
-              <strong>
-                {Number(produit.price || 0).toLocaleString("fr-FR")} FCFA
-              </strong>
-              <span>Prix de vente</span>
-            </ProductPrice>
-
-            <DescriptionWrapper>
-              <SectionEyebrow>
-                À propos de cette pièce
-              </SectionEyebrow>
-
-              <ProductDescription
-                description={produit.description}
-                quantity={quantity}
-                productName={produit.title}
-                price={produit.price}
-                selectedColor={selectedColor}
-                selectedSize={selectedSize}
-                productUrl={productUrl}
-              />
-            </DescriptionWrapper>
-
-            <SectionSeparator />
-
-            <SectionEyebrow>
-              Personnalisez votre sélection
-            </SectionEyebrow>
+          <PurchaseSection>
+            <SectionLabel>
+              Votre sélection
+            </SectionLabel>
 
             <AddToCartBar
               produit={produit}
@@ -654,47 +740,47 @@ export default function Produit() {
               quantity={quantity}
               setQuantity={setQuantity}
             />
+          </PurchaseSection>
 
-            <SectionSeparator />
+          <DetailsSection>
+            <SectionLabel>
+              Détails du produit
+            </SectionLabel>
 
             <ProductDetailsInfo details={produit.details} />
-          </ProductDetails>
-        </ProductWrapper>
+          </DetailsSection>
 
-        {/* =========================================
-            AVIS CLIENTS ET RECOMMANDATIONS
-        ========================================= */}
+          <MoreSections>
+            <ContentSection>
+              <Eyebrow>
+                Votre expérience
+              </Eyebrow>
 
-        <AdditionalSections>
-          <AdditionalSection>
-            <SectionEyebrow>
-              Votre expérience
-            </SectionEyebrow>
+              <SectionTitle>
+                Les avis clients
+              </SectionTitle>
 
-            <SectionTitle>
-              Les avis de nos clients
-            </SectionTitle>
+              <Comments
+                commentaires={produit.commentaires}
+                produitId={produit._id}
+                userId={localStorage.getItem("userId")}
+              />
+            </ContentSection>
 
-            <Comments
-              commentaires={produit.commentaires}
-              produitId={produit._id}
-              userId={localStorage.getItem("userId")}
-            />
-          </AdditionalSection>
+            <ContentSection>
+              <Eyebrow>
+                Notre sélection
+              </Eyebrow>
 
-          <AdditionalSection>
-            <SectionEyebrow>
-              À découvrir également
-            </SectionEyebrow>
+              <SectionTitle>
+                Vous pourriez aimer
+              </SectionTitle>
 
-            <SectionTitle>
-              Vous pourriez aussi aimer
-            </SectionTitle>
-
-            <Recommendations currentId={produit._id} />
-          </AdditionalSection>
-        </AdditionalSections>
-      </MainContainer>
+              <Recommendations currentId={produit._id} />
+            </ContentSection>
+          </MoreSections>
+        </SheetContent>
+      </Sheet>
     </PageWrapper>
   );
 }
