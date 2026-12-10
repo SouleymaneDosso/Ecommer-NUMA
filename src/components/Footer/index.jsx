@@ -1,16 +1,7 @@
-
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
-import {
-  FiArrowUp,
-  FiArrowDown,
-  FiSend,
-  FiFacebook,
-  FiInstagram,
-  FiChevronDown,
-  FiX,
-} from "react-icons/fi";
+import { FiSend, FiFacebook, FiInstagram, FiChevronDown } from "react-icons/fi";
 import { FaTiktok } from "react-icons/fa6";
 import { useTranslation } from "react-i18next";
 
@@ -57,13 +48,12 @@ const FooterWrapper = styled.footer`
     $state === "open"
       ? "translateY(0)"
       : $state === "peek"
-      ? "translateY(calc(100% - 155px))"
-      : "translateY(calc(100% - 59px))"};
+        ? "translateY(calc(100% - 155px))"
+        : "translateY(calc(100% - 59px))"};
 
-  transition:
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 
-  box-shadow: 0 -15px 60px rgba(0,0,0,0.055);
+  box-shadow: 0 -15px 60px rgba(0, 0, 0, 0.055);
 
   will-change: transform;
 
@@ -74,8 +64,8 @@ const FooterWrapper = styled.footer`
       $state === "open"
         ? "translateY(0)"
         : $state === "peek"
-        ? "translateY(calc(100% - 145px))"
-        : "translateY(calc(100% - 59px))"};
+          ? "translateY(calc(100% - 145px))"
+          : "translateY(calc(100% - 59px))"};
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -288,7 +278,7 @@ const EmailInput = styled.input`
 
   background: transparent;
   color: #000;
-  font-size: 15px;
+  font-size: 16px;
 
   &::placeholder {
     color: #999;
@@ -439,8 +429,7 @@ const Section = styled.div`
   flex-direction: column;
   gap: 1rem;
 
-  animation: ${({ $visible }) =>
-    $visible ? fadeIn : "none"} 0.6s ease both;
+  animation: ${({ $visible }) => ($visible ? fadeIn : "none")} 0.6s ease both;
 
   @media (max-width: 600px) {
     border-top: 1px solid #ddd;
@@ -487,14 +476,14 @@ const LinksContainer = styled.div`
   gap: 0.8rem;
 
   @media (max-width: 600px) {
-    max-height: ${({ $open }) => $open ? "300px" : "0"};
+    max-height: ${({ $open }) => ($open ? "300px" : "0")};
     overflow: hidden;
 
     transition:
       max-height 0.4s ease,
       padding 0.4s ease;
 
-    padding-bottom: ${({ $open }) => $open ? "1.2rem" : "0"};
+    padding-bottom: ${({ $open }) => ($open ? "1.2rem" : "0")};
   }
 `;
 
@@ -594,7 +583,7 @@ const ScrollTopButton = styled.button`
   width: 43px;
   height: 43px;
 
-  display: ${({ $visible }) => $visible ? "flex" : "none"};
+  display: ${({ $visible }) => ($visible ? "flex" : "none")};
   align-items: center;
   justify-content: center;
 
@@ -626,7 +615,7 @@ const CookieBanner = styled.div`
   width: min(94vw, 420px);
   padding: 1.5rem;
 
-  display: ${({ $visible }) => $visible ? "flex" : "none"};
+  display: ${({ $visible }) => ($visible ? "flex" : "none")};
   flex-direction: column;
   gap: 1rem;
 
@@ -634,7 +623,7 @@ const CookieBanner = styled.div`
   color: #000;
 
   border: 1px solid #000;
-  box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
 `;
 
 const CookieText = styled.p`
@@ -654,15 +643,15 @@ const CookieButton = styled.button`
   padding: 12px;
   border: 1px solid #000;
 
-  background: ${({ $primary }) => $primary ? "#000" : "#fff"};
-  color: ${({ $primary }) => $primary ? "#fff" : "#000"};
+  background: ${({ $primary }) => ($primary ? "#000" : "#fff")};
+  color: ${({ $primary }) => ($primary ? "#fff" : "#000")};
 
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 
   &:hover {
-    background: ${({ $primary }) => $primary ? "#333" : "#eee"};
+    background: ${({ $primary }) => ($primary ? "#333" : "#eee")};
   }
 `;
 
@@ -677,7 +666,7 @@ const Overlay = styled.div`
 
   padding: 20px;
 
-  background: rgba(0,0,0,0.65);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(5px);
 `;
 
@@ -733,8 +722,6 @@ export default function Footer() {
   const [openIndex, setOpenIndex] = useState(null);
   const [visible, setVisible] = useState([]);
 
-  const [scrollVisible, setScrollVisible] = useState(false);
-
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -773,7 +760,7 @@ export default function Footer() {
       {
         threshold: 0,
         rootMargin: "0px 0px 0px 0px",
-      }
+      },
     );
 
     observer.observe(sentinel);
@@ -810,8 +797,7 @@ export default function Footer() {
   const handleTouchEnd = (e) => {
     if (touchStartY.current === null) return;
 
-    const delta =
-      touchStartY.current - e.changedTouches[0].clientY;
+    const delta = touchStartY.current - e.changedTouches[0].clientY;
 
     if (delta > 55) {
       openDrawer();
@@ -834,12 +820,12 @@ export default function Footer() {
             const index = entry.target.dataset.index;
 
             setVisible((prev) =>
-              prev.includes(index) ? prev : [...prev, index]
+              prev.includes(index) ? prev : [...prev, index],
             );
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     sectionRefs.current.forEach((el) => {
@@ -847,26 +833,6 @@ export default function Footer() {
     });
 
     return () => observer.disconnect();
-  }, []);
-
-  /* =======================================================
-     SCROLL TOP
-  ======================================================= */
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollVisible(window.scrollY > window.innerHeight);
-    };
-
-    handleScroll();
-
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
   }, []);
 
   /* =======================================================
@@ -1052,9 +1018,7 @@ export default function Footer() {
           onClick={toggleDrawer}
           aria-expanded={drawerState === "open"}
           aria-label={
-            drawerState === "open"
-              ? "Fermer le footer"
-              : "Ouvrir le footer"
+            drawerState === "open" ? "Fermer le footer" : "Ouvrir le footer"
           }
         >
           <span className="handle-left">
@@ -1064,17 +1028,9 @@ export default function Footer() {
               {drawerState === "open"
                 ? "Fermer"
                 : drawerState === "peek"
-                ? "Explorer notre univers"
-                : "Notre univers"}
+                  ? "Explorer notre univers"
+                  : "Notre univers"}
             </span>
-          </span>
-
-          <span className="handle-icon">
-            {drawerState === "open" ? (
-              <FiX />
-            ) : (
-              <FiArrowUp />
-            )}
           </span>
         </DrawerHandle>
 
@@ -1085,14 +1041,11 @@ export default function Footer() {
             <NewsletterContent>
               <Eyebrow>NUMA COMMUNITY</Eyebrow>
 
-              <NewsletterTitle>
-                Entrez dans l’univers NUMA.
-              </NewsletterTitle>
+              <NewsletterTitle>Entrez dans l’univers NUMA.</NewsletterTitle>
 
               <NewsletterSubtitle>
-                Recevez nos nouvelles collections,
-                nos inspirations et nos offres
-                exclusives directement dans votre boîte mail.
+                Recevez nos nouvelles collections, nos inspirations et nos
+                offres exclusives directement dans votre boîte mail.
               </NewsletterSubtitle>
             </NewsletterContent>
 
@@ -1119,9 +1072,7 @@ export default function Footer() {
               </NewsletterForm>
 
               {messagevue && (
-                <ConfirmationText>
-                  ✓ Inscription réussie
-                </ConfirmationText>
+                <ConfirmationText>✓ Inscription réussie</ConfirmationText>
               )}
             </div>
           </NewsletterSection>
@@ -1133,9 +1084,8 @@ export default function Footer() {
               <Brand>NUMA</Brand>
 
               <BrandText>
-                Une vision contemporaine de la mode,
-                pensée pour celles et ceux qui aiment
-                les pièces fortes, simples et intemporelles.
+                Une vision contemporaine de la mode, pensée pour celles et ceux
+                qui aiment les pièces fortes, simples et intemporelles.
               </BrandText>
 
               <SocialRow>
@@ -1166,9 +1116,7 @@ export default function Footer() {
                 <TitleButton
                   type="button"
                   onClick={() =>
-                    setOpenIndex(
-                      openIndex === index ? null : index
-                    )
+                    setOpenIndex(openIndex === index ? null : index)
                   }
                   aria-expanded={openIndex === index}
                 >
@@ -1177,9 +1125,7 @@ export default function Footer() {
                   <FiChevronDown
                     style={{
                       transform:
-                        openIndex === index
-                          ? "rotate(180deg)"
-                          : "rotate(0deg)",
+                        openIndex === index ? "rotate(180deg)" : "rotate(0deg)",
                     }}
                   />
                 </TitleButton>
@@ -1205,10 +1151,7 @@ export default function Footer() {
             <CookiePreferences>
               <span>Confidentialité & cookies</span>
 
-              <button
-                type="button"
-                onClick={() => setCookieVisible(true)}
-              >
+              <button type="button" onClick={() => setCookieVisible(true)}>
                 Modifier les préférences
               </button>
             </CookiePreferences>
@@ -1222,9 +1165,8 @@ export default function Footer() {
 
       <CookieBanner $visible={cookieVisible}>
         <CookieText>
-          Nous utilisons des cookies pour améliorer votre
-          expérience et, avec votre accord, envoyer des
-          communications marketing.
+          Nous utilisons des cookies pour améliorer votre expérience et, avec
+          votre accord, envoyer des communications marketing.
         </CookieText>
 
         <CookieButtons>
@@ -1246,24 +1188,6 @@ export default function Footer() {
       </CookieBanner>
 
       {/* =================================================
-          SCROLL TOP
-      ================================================= */}
-
-      <ScrollTopButton
-        $visible={scrollVisible}
-        type="button"
-        aria-label="Retour en haut"
-        onClick={() => {
-          window.scrollTo({
-            top: 0,
-            behavior: "smooth",
-          });
-        }}
-      >
-        <FiArrowUp />
-      </ScrollTopButton>
-
-      {/* =================================================
           NEWSLETTER MODAL
       ================================================= */}
 
@@ -1272,13 +1196,11 @@ export default function Footer() {
           <ModalBox>
             <Eyebrow>NUMA EXCLUSIVE</Eyebrow>
 
-            <ModalTitle>
-              Newsletter exclusive.
-            </ModalTitle>
+            <ModalTitle>Newsletter exclusive.</ModalTitle>
 
             <ModalText>
-              Recevez nos nouvelles collections,
-              nos inspirations et nos offres privées.
+              Recevez nos nouvelles collections, nos inspirations et nos offres
+              privées.
             </ModalText>
 
             <NewsletterForm onSubmit={handleNewsletterSubmit}>
@@ -1292,20 +1214,21 @@ export default function Footer() {
               />
 
               <SubmitButton type="submit" disabled={loading}>
-                {loading ? <Spinner /> : <>S’inscrire <FiSend /></>}
+                {loading ? (
+                  <Spinner />
+                ) : (
+                  <>
+                    S’inscrire <FiSend />
+                  </>
+                )}
               </SubmitButton>
             </NewsletterForm>
 
             {messagevue && (
-              <ConfirmationText>
-                ✓ Inscription réussie
-              </ConfirmationText>
+              <ConfirmationText>✓ Inscription réussie</ConfirmationText>
             )}
 
-            <CloseBtn
-              type="button"
-              onClick={handleCloseNewsletter}
-            >
+            <CloseBtn type="button" onClick={handleCloseNewsletter}>
               Fermer
             </CloseBtn>
           </ModalBox>
