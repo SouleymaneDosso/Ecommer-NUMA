@@ -27,10 +27,10 @@ const FooterSentinel = styled.div`
 `;
 
 const FooterSpacer = styled.div`
-  height: 25px;
+  height: 35px;
 
   @media (max-width: 768px) {
-    height: 25px;
+    height: 35px;
   }
 `;
 
