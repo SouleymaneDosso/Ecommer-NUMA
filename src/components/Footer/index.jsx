@@ -26,6 +26,14 @@ const FooterSentinel = styled.div`
   pointer-events: none;
 `;
 
+const FooterSpacer = styled.div`
+  height: 20px;
+
+  @media (max-width: 768px) {
+    height: 20px;
+  }
+`;
+
 const FooterWrapper = styled.footer`
   position: fixed;
   z-index: 10000;
@@ -1158,6 +1166,7 @@ export default function Footer() {
           </FooterExtras>
         </FooterContent>
       </FooterWrapper>
+       <FooterSpacer />
 
       {/* =================================================
           COOKIE BANNER
