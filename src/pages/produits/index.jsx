@@ -1,12 +1,7 @@
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import {
-  FiArrowLeft,
-  FiChevronUp,
-  FiChevronDown,
-} from "react-icons/fi";
+import { FiArrowLeft } from "react-icons/fi";
 
 import AddToCartBar from "../../components/AddToCartBar";
 import ProductImages from "../../components/ProductImages";
@@ -107,27 +102,25 @@ const Sheet = styled.section`
   flex-direction: column;
 
   background: #fff;
-  border-radius: 22px 22px 0 0;
 
   box-shadow: 0 -8px 45px rgba(0, 0, 0, 0.08);
 
   overflow: hidden;
 
-  transition: ${({ $dragging }) =>
-    $dragging ? "none" : "height 0.32s cubic-bezier(0.22, 1, 0.36, 1)"};
+transition: ${({ $dragging }) =>
+  $dragging
+    ? "none"
+    : "height 520ms cubic-bezier(0.16, 1, 0.3, 1)"};
 
-  will-change: height;
+will-change: height;
 
-  @media (max-width: 600px) {
-    border-radius: 20px 20px 0 0;
-  }
 `;
+
 
 const SheetHandleArea = styled.div`
   flex-shrink: 0;
   width: 100%;
-
-  padding: 13px 24px 15px;
+  padding: 20px 28px 22px;
 
   display: flex;
   flex-direction: column;
@@ -145,11 +138,34 @@ const SheetHandleArea = styled.div`
 
 const Handle = styled.div`
   width: 38px;
-  height: 4px;
-  border-radius: 20px;
-  background: #d5d5d2;
-  margin-bottom: 17px;
+  height: 3px;
+  background: #c9c9c5;
+  margin-bottom: 24px;
 `;
+
+const SheetContent = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 22px 34px 60px;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    padding: 22px 20px 45px;
+    
+  }
+`;
+
 
 const SheetSummary = styled.div`
   width: 100%;
@@ -215,33 +231,7 @@ const SheetArrow = styled.button`
   }
 `;
 
-const SheetContent = styled.div`
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
 
-  padding: 0 34px 50px;
-
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-
-  scrollbar-width: thin;
-  scrollbar-color: #ddd transparent;
-
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #ddd;
-    border-radius: 10px;
-  }
-
-  @media (max-width: 600px) {
-    padding: 0 20px 35px;
-  }
-`;
 
 const Intro = styled.div`
   padding: 12px 0 24px;
@@ -265,11 +255,9 @@ const Badge = styled.span`
   padding: 6px 10px;
   margin-bottom: 13px;
 
-  background: ${({ $type }) =>
-    $type === "promo" ? "#f5efe7" : "#edf1ec"};
+  background: ${({ $type }) => ($type === "promo" ? "#f5efe7" : "#edf1ec")};
 
-  color: ${({ $type }) =>
-    $type === "promo" ? "#98734e" : "#58705c"};
+  color: ${({ $type }) => ($type === "promo" ? "#98734e" : "#58705c")};
 
   font-size: 9px;
   letter-spacing: 1.3px;
@@ -359,7 +347,7 @@ export default function Produit() {
   const [sheetLevel, setSheetLevel] = useState("collapsed");
   const [sheetHeight, setSheetHeight] = useState(190);
   const [windowHeight, setWindowHeight] = useState(
-    typeof window !== "undefined" ? window.innerHeight : 800
+    typeof window !== "undefined" ? window.innerHeight : 800,
   );
   const [isDragging, setIsDragging] = useState(false);
 
@@ -401,7 +389,7 @@ export default function Produit() {
         });
       }
     },
-    [getSnapPoints]
+    [getSnapPoints],
   );
 
   // ------------------------------------------------------
@@ -417,7 +405,7 @@ export default function Produit() {
 
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/produits/${id}`
+          `${import.meta.env.VITE_API_URL}/api/produits/${id}`,
         );
 
         if (!res.ok) {
@@ -513,7 +501,7 @@ export default function Produit() {
 
     const nextHeight = Math.max(
       points.collapsed,
-      Math.min(points.expanded, dragStartHeight.current + delta)
+      Math.min(points.expanded, dragStartHeight.current + delta),
     );
 
     currentHeight.current = nextHeight;
@@ -535,7 +523,7 @@ export default function Produit() {
     };
 
     const nearestLevel = Object.keys(distances).reduce((nearest, level) =>
-      distances[level] < distances[nearest] ? level : nearest
+      distances[level] < distances[nearest] ? level : nearest,
     );
 
     setLevel(nearestLevel);
@@ -585,29 +573,21 @@ export default function Produit() {
   // ------------------------------------------------------
 
   const mainImage =
-    produit.images?.find((img) => img.isMain) ||
-    produit.images?.[0];
+    produit.images?.find((img) => img.isMain) || produit.images?.[0];
 
   const orderedImages = produit.images
-    ? [
-        mainImage,
-        ...produit.images.filter((img) => img !== mainImage),
-      ].filter(Boolean)
+    ? [mainImage, ...produit.images.filter((img) => img !== mainImage)].filter(
+        Boolean,
+      )
     : [];
 
-  const productUrl =
-    `${window.location.origin}/produit/${produit._id}`;
+  const productUrl = `${window.location.origin}/produit/${produit._id}`;
 
-  const badgeType =
-    produit.badge === "promo" ? "promo" : "new";
+  const badgeType = produit.badge === "promo" ? "promo" : "new";
 
-  const badgeLabel =
-    produit.badge ||
-    (produit.isNew ? "Nouveau" : "");
+  const badgeLabel = produit.badge || (produit.isNew ? "Nouveau" : "");
 
-  const formattedPrice = Number(produit.price || 0).toLocaleString(
-    "fr-FR"
-  );
+  const formattedPrice = Number(produit.price || 0).toLocaleString("fr-FR");
 
   // ------------------------------------------------------
   // AFFICHAGE
@@ -618,10 +598,7 @@ export default function Produit() {
       {/* PHOTOS EN ARRIÈRE-PLAN */}
 
       <GalleryBackground>
-        <ProductImages
-          images={orderedImages}
-          model3D={produit.model3D}
-        />
+        <ProductImages images={orderedImages} model3D={produit.model3D} />
 
         <BackButton
           type="button"
@@ -634,11 +611,7 @@ export default function Produit() {
 
       {/* BOTTOM SHEET */}
 
-      <Sheet
-        ref={undefined}
-        $height={sheetHeight}
-        $dragging={isDragging}
-      >
+      <Sheet ref={undefined} $height={sheetHeight} $dragging={isDragging}>
         {/* POIGNÉE ET RÉSUMÉ */}
 
         <SheetHandleArea
@@ -663,9 +636,7 @@ export default function Produit() {
             <SummaryText>
               <ProductName>{produit.title}</ProductName>
 
-              <ProductPrice>
-                {formattedPrice} FCFA
-              </ProductPrice>
+              <ProductPrice>{formattedPrice} FCFA</ProductPrice>
             </SummaryText>
 
             {sheetLevel === "expanded" ? (
@@ -677,9 +648,7 @@ export default function Produit() {
                   setLevel("half");
                 }}
                 aria-label="Réduire"
-              >
-                <FiChevronDown />
-              </SheetArrow>
+              ></SheetArrow>
             ) : (
               <SheetArrow
                 type="button"
@@ -694,9 +663,7 @@ export default function Produit() {
                   }
                 }}
                 aria-label="Développer"
-              >
-                <FiChevronUp />
-              </SheetArrow>
+              ></SheetArrow>
             )}
           </SheetSummary>
         </SheetHandleArea>
@@ -705,15 +672,9 @@ export default function Produit() {
 
         <SheetContent ref={sheetRef}>
           <Intro>
-            {badgeLabel && (
-              <Badge $type={badgeType}>
-                {badgeLabel}
-              </Badge>
-            )}
+            {badgeLabel && <Badge $type={badgeType}>{badgeLabel}</Badge>}
 
-            <Eyebrow>
-              À propos de cette pièce
-            </Eyebrow>
+            <Eyebrow>À propos de cette pièce</Eyebrow>
 
             <ProductDescription
               description={produit.description}
@@ -727,9 +688,7 @@ export default function Produit() {
           </Intro>
 
           <PurchaseSection>
-            <SectionLabel>
-              Votre sélection
-            </SectionLabel>
+            <SectionLabel>Votre sélection</SectionLabel>
 
             <AddToCartBar
               produit={produit}
@@ -743,22 +702,16 @@ export default function Produit() {
           </PurchaseSection>
 
           <DetailsSection>
-            <SectionLabel>
-              Détails du produit
-            </SectionLabel>
+            <SectionLabel>Détails du produit</SectionLabel>
 
             <ProductDetailsInfo details={produit.details} />
           </DetailsSection>
 
           <MoreSections>
             <ContentSection>
-              <Eyebrow>
-                Votre expérience
-              </Eyebrow>
+              <Eyebrow>Votre expérience</Eyebrow>
 
-              <SectionTitle>
-                Les avis clients
-              </SectionTitle>
+              <SectionTitle>Les avis clients</SectionTitle>
 
               <Comments
                 commentaires={produit.commentaires}
@@ -768,13 +721,9 @@ export default function Produit() {
             </ContentSection>
 
             <ContentSection>
-              <Eyebrow>
-                Notre sélection
-              </Eyebrow>
+              <Eyebrow>Notre sélection</Eyebrow>
 
-              <SectionTitle>
-                Vous pourriez aimer
-              </SectionTitle>
+              <SectionTitle>Vous pourriez aimer</SectionTitle>
 
               <Recommendations currentId={produit._id} />
             </ContentSection>
