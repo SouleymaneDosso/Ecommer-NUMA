@@ -959,6 +959,7 @@ const totalStock = hasVariationStock
               selectedColor={selectedColor}
               selectedSize={selectedSize}
               productUrl={productUrl}
+              sizeGuide={produit.sizeGuide || []}
             />
           </Intro>
 

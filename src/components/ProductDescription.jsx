@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
@@ -68,7 +67,7 @@ const SectionHeader = styled.div`
     margin: 7px 0 0;
     font-size: 20px;
     font-weight: 500;
-    letter-spacing: -.5px;
+    letter-spacing: -0.5px;
   }
 `;
 
@@ -99,7 +98,7 @@ const DescriptionButton = styled.button`
   letter-spacing: 1px;
   text-transform: uppercase;
   cursor: pointer;
-  transition: .25s;
+  transition: 0.25s;
 
   svg {
     font-size: 15px;
@@ -109,6 +108,75 @@ const DescriptionButton = styled.button`
     border-color: #a08b6b;
     color: #a08b6b;
   }
+`;
+
+const SizeGuideButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 13px 17px;
+  border: 1px solid #e8e5df;
+  background: #f8f7f4;
+  color: #191919;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.25s;
+
+  &:hover {
+    border-color: #a08b6b;
+    color: #a08b6b;
+  }
+`;
+
+const SizeGuideTable = styled.div`
+  width: 100%;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    min-width: 380px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #eeeae4;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f8f7f4;
+    color: #a08b6b;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  td {
+    color: #555;
+  }
+
+  td:first-child {
+    color: #191919;
+    font-weight: 600;
+  }
+`;
+
+const SizeGuideNote = styled.p`
+  margin-top: 17px;
+  color: #888;
+  font-size: 10px;
+  line-height: 1.8;
 `;
 
 /* ============================
@@ -123,10 +191,10 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(18, 18, 18, .55);
+  background: rgba(18, 18, 18, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  animation: ${fadeIn} .2s ease;
+  animation: ${fadeIn} 0.2s ease;
 
   @media (max-width: 600px) {
     padding: 0;
@@ -147,8 +215,8 @@ const Modal = styled.div`
   flex-direction: column;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 20px 80px rgba(0, 0, 0, .15);
-  animation: ${modalIn} .3s ease;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.15);
+  animation: ${modalIn} 0.3s ease;
 
   @media (max-width: 600px) {
     max-width: 100%;
@@ -188,7 +256,7 @@ const ModalTitle = styled.h2`
   margin: 0;
   font-size: 19px;
   font-weight: 500;
-  letter-spacing: -.5px;
+  letter-spacing: -0.5px;
   color: #191919;
 `;
 
@@ -202,7 +270,7 @@ const CloseButton = styled.button`
   background: #fff;
   color: #555;
   cursor: pointer;
-  transition: .2s;
+  transition: 0.2s;
 
   svg {
     font-size: 16px;
@@ -351,7 +419,7 @@ const FreeDelivery = styled.div`
   color: #416d48;
   font-size: 8px;
   font-weight: 600;
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
 
   svg {
@@ -441,23 +509,23 @@ const WhatsAppButton = styled.a`
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: ${({ $disabled }) => $disabled ? "#aaa" : "#191919"};
+  background: ${({ $disabled }) => ($disabled ? "#aaa" : "#191919")};
   color: #fff;
   text-decoration: none;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
-  transition: .25s;
-  cursor: ${({ $disabled }) => $disabled ? "not-allowed" : "pointer"};
-  pointer-events: ${({ $disabled }) => $disabled ? "none" : "auto"};
+  transition: 0.25s;
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  pointer-events: ${({ $disabled }) => ($disabled ? "none" : "auto")};
 
   svg {
     font-size: 16px;
   }
 
   &:hover {
-    background: ${({ $disabled }) => $disabled ? "#aaa" : "#a08b6b"};
+    background: ${({ $disabled }) => ($disabled ? "#aaa" : "#a08b6b")};
   }
 `;
 
@@ -484,18 +552,23 @@ export default function ProductDescription({
   selectedColor,
   selectedSize,
   productUrl,
+  sizeGuide = [],
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
 
   const canOrder = Boolean(selectedColor && selectedSize);
   const deliveryFree = quantity >= 2;
 
-  const closeModal = () => setIsOpen(false);
+  const closeModal = () => {
+    setIsOpen(false);
+    setIsSizeGuideOpen(false);
+  };
 
   /* BLOQUER LE SCROLL DE LA PAGE */
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen && !isSizeGuideOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     const previousTouchAction = document.body.style.touchAction;
@@ -516,7 +589,7 @@ export default function ProductDescription({
       document.body.style.touchAction = previousTouchAction;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, isSizeGuideOpen]);
 
   const formattedPrice = Number(price || 0).toLocaleString("fr-FR");
 
@@ -536,8 +609,7 @@ Lien du produit : ${productUrl || "Non disponible"}
 Merci !
 `;
 
-  const whatsappLink =
-    `https://wa.me/2250700247693?text=${encodeURIComponent(message)}`;
+  const whatsappLink = `https://wa.me/2250700247693?text=${encodeURIComponent(message)}`;
 
   return (
     <Wrapper>
@@ -559,6 +631,18 @@ Merci !
         <FiEye />
         Voir la description
       </DescriptionButton>
+
+      {sizeGuide.length > 0 && (
+        <SizeGuideButton
+          type="button"
+          onClick={() => setIsSizeGuideOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={isSizeGuideOpen}
+        >
+          <FiEye />
+          Consulter le guide des tailles
+        </SizeGuideButton>
+      )}
 
       {/* MODAL COMPLET */}
 
@@ -696,13 +780,81 @@ Merci !
                   </WhatsAppButton>
                 </WhatsAppSection>
 
-                <ModalFooter>
-                  L'élégance dans chaque détail
-                </ModalFooter>
+                <ModalFooter>L'élégance dans chaque détail</ModalFooter>
               </ModalContent>
             </Modal>
           </ModalOverlay>,
-          document.body
+          document.body,
+        )}
+
+      {isSizeGuideOpen &&
+        createPortal(
+          <ModalOverlay onMouseDown={() => setIsSizeGuideOpen(false)}>
+            <Modal
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="size-guide-title"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <ModalHeader>
+                <div>
+                  <ModalEyebrow>NUMA · Bien choisir</ModalEyebrow>
+                  <ModalTitle id="size-guide-title">
+                    Guide des tailles
+                  </ModalTitle>
+                </div>
+
+                <CloseButton
+                  type="button"
+                  onClick={() => setIsSizeGuideOpen(false)}
+                  aria-label="Fermer"
+                >
+                  <FiX />
+                </CloseButton>
+              </ModalHeader>
+
+              <ModalContent>
+                <ContentSection>
+                  <ContentHeading>
+                    <span>01</span>
+                    <h3>Tableau des mesures</h3>
+                  </ContentHeading>
+
+                  <SizeGuideTable>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Taille</th>
+                          <th>Poitrine</th>
+                          <th>Taille</th>
+                          <th>Hanches</th>
+                          <th>Longueur</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {sizeGuide.map((item) => (
+                          <tr key={item.size}>
+                            <td>{item.size}</td>
+                            <td>{item.measurements?.poitrine ?? "—"}</td>
+                            <td>{item.measurements?.taille ?? "—"}</td>
+                            <td>{item.measurements?.hanches ?? "—"}</td>
+                            <td>{item.measurements?.longueur ?? "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </SizeGuideTable>
+
+                  <SizeGuideNote>
+                    Les mesures sont exprimées en centimètres. Elles sont
+                    indicatives et peuvent légèrement varier selon le modèle.
+                  </SizeGuideNote>
+                </ContentSection>
+              </ModalContent>
+            </Modal>
+          </ModalOverlay>,
+          document.body,
         )}
     </Wrapper>
   );
