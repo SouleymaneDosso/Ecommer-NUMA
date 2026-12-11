@@ -494,7 +494,7 @@ const MobileFooter = styled.div`
   letter-spacing: 2px;
   text-transform: uppercase;
   opacity: 0.7;
-  padding-bottom: 10px;
+  padding-bottom: 20px;
 `;
 
 const MobileFooterLink = styled(Link)`
