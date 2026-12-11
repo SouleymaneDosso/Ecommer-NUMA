@@ -518,10 +518,14 @@ const FilterPanel = styled.div`
   width: min(420px, 100%);
   height: 100%;
   display: flex;
+  padding: 60px;
   flex-direction: column;
   background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
   animation: ${fadeIn} 0.25s ease;
+  @media (max-width: 600px) {
+    width: 100%;
+  };
 `;
 
 const PanelHeader = styled.div`
