@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css } from "styled-components";
@@ -199,11 +198,7 @@ const HeaderWrapper = styled.header`
   @media (max-width: 768px) {
     height: 68px;
     top: ${({ $hidden, $topBarVisible }) =>
-      $hidden
-        ? "-68px"
-        : $topBarVisible
-          ? "46px"
-          : "0"};
+      $hidden ? "-68px" : $topBarVisible ? "46px" : "0"};
   }
 `;
 
@@ -386,8 +381,7 @@ const SearchForm = styled.form`
   display: flex;
   align-items: center;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)"};
+    ${({ $isdark }) => ($isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)")};
 `;
 
 const SearchInput = styled.input`
@@ -401,8 +395,7 @@ const SearchInput = styled.input`
   letter-spacing: 1px;
 
   &::placeholder {
-    color: ${({ $isdark }) =>
-      $isdark ? "#888" : "rgba(255,255,255,0.55)"};
+    color: ${({ $isdark }) => ($isdark ? "#888" : "rgba(255,255,255,0.55)")};
   }
 `;
 
@@ -429,6 +422,9 @@ const MobileOverlay = styled.div`
   flex-direction: column;
   padding: 30px 8% 45px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 `;
 
 const MobileMenuHeader = styled.div`
@@ -474,7 +470,9 @@ const MenuLink = styled(Link)`
 
   animation: ${({ $open }) =>
     $open
-      ? css`${menuReveal} 0.6s ease both`
+      ? css`
+          ${menuReveal} 0.6s ease both
+        `
       : "none"};
 
   &:hover {
@@ -534,10 +532,7 @@ function Header() {
   const isHome = location.pathname === "/";
 
   const totalItems = Array.isArray(ajouter)
-    ? ajouter.reduce(
-        (acc, item) => acc + (Number(item.quantite) || 0),
-        0
-      )
+    ? ajouter.reduce((acc, item) => acc + (Number(item.quantite) || 0), 0)
     : 0;
 
   const isFavoritesPage = location.pathname === "/favoris";
@@ -577,11 +572,27 @@ function Header() {
   useEffect(() => {
     if (!menuOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const scrollY = window.scrollY;
+
+    const previousBodyStyle = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
     document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      Object.assign(document.body.style, previousBodyStyle);
+      window.scrollTo(0, scrollY);
     };
   }, [menuOpen]);
 
@@ -612,9 +623,7 @@ function Header() {
 
   const toggleTheme = () => {
     const changeTheme =
-      themeContext?.themeToglle ??
-      themeContext?.ToggleTheme ??
-      (() => {});
+      themeContext?.themeToglle ?? themeContext?.ToggleTheme ?? (() => {});
 
     changeTheme();
   };
@@ -683,11 +692,7 @@ function Header() {
         <HeaderInner>
           <DesktopNav>
             {navLinks.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                $isdark={$isdark}
-              >
+              <NavLink key={item.path} to={item.path} $isdark={$isdark}>
                 {item.label}
               </NavLink>
             ))}
@@ -821,38 +826,24 @@ function Header() {
             </MenuLink>
           ))}
 
-          <MenuLink
-            to="/favoris"
-            $isdark={$isdark}
-            $open={menuOpen}
-          >
+          <MenuLink to="/favoris" $isdark={$isdark} $open={menuOpen}>
             Mes favoris
             <FiBookmark />
           </MenuLink>
 
-          <MenuLink
-            to="/compte"
-            $isdark={$isdark}
-            $open={menuOpen}
-          >
+          <MenuLink to="/compte" $isdark={$isdark} $open={menuOpen}>
             Mon compte
             <FiArrowUpRight />
           </MenuLink>
 
-          <MenuLink
-            to="/admin-livreur"
-            $isdark={$isdark}
-            $open={menuOpen}
-          >
+          <MenuLink to="/admin-livreur" $isdark={$isdark} $open={menuOpen}>
             Espace livreur
             <FiArrowUpRight />
           </MenuLink>
         </MobileLinks>
 
         <MobileFooter>
-          <MobileFooterLink to="/apropo">
-            À propos de NUMA
-          </MobileFooterLink>
+          <MobileFooterLink to="/apropo">À propos de NUMA</MobileFooterLink>
 
           <MobileFooterLink to="/paiement-3x">
             Nos moyens de paiement
