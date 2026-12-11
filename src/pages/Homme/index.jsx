@@ -518,6 +518,7 @@ const FilterPanel = styled.div`
   width: min(420px, 100%);
   height: 100%;
   max-height: 100dvh;
+  padding:60px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
