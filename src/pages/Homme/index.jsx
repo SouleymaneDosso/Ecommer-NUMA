@@ -80,7 +80,7 @@ const PageWrapper = styled.main`
 
 const CollectionHeader = styled.header`
   position: sticky;
-  top: 25px;
+  top: 30px;
   z-index: 90;
 
   width: 100%;
@@ -517,21 +517,41 @@ const FilterBackdrop = styled.div`
 const FilterPanel = styled.div`
   width: min(420px, 100%);
   height: 100%;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
-  color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
+  overflow: hidden;
+
+  background: ${({ $isdark }) =>
+    $isdark ? "#141414" : "#fff"};
+
+  color: ${({ $isdark }) =>
+    $isdark ? "#fff" : "#111"};
+
   animation: ${fadeIn} 0.25s ease;
 `;
 
 const PanelHeader = styled.div`
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 22px;
+
+  min-height: 75px;
+  padding: 15px 20px;
+
+  background: ${({ $isdark }) =>
+    $isdark ? "#141414" : "#fff"};
+
   border-bottom: 1px solid
     ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+      $isdark
+        ? "rgba(255,255,255,.1)"
+        : "rgba(0,0,0,.08)"};
 
   span {
     display: block;
@@ -562,9 +582,12 @@ const CloseButton = styled.button`
 
 const PanelBody = styled.div`
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 22px;
+  -webkit-overflow-scrolling: touch;
+
+  padding: 20px;
 
   &::-webkit-scrollbar {
     width: 3px;
@@ -682,13 +705,24 @@ const SortOption = styled.button`
 `;
 
 const PanelFooter = styled.div`
+  flex-shrink: 0;
+
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: 10px;
-  padding: 16px 22px;
+
+  padding: 12px 20px;
+
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+
+  background: ${({ $isdark }) =>
+    $isdark ? "#141414" : "#fff"};
+
   border-top: 1px solid
     ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+      $isdark
+        ? "rgba(255,255,255,.1)"
+        : "rgba(0,0,0,.08)"};
 `;
 
 const FooterButton = styled.button`
