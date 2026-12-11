@@ -1738,18 +1738,37 @@ export default function Homme() {
             aria-label="Filtres des produits"
           >
             <PanelHeader $isdark={$isdark}>
-              <div>
-                <span>NUMA / COLLECTION HOMME</span>
-                <strong>Filtrer & trier</strong>
-              </div>
+  <div>
+    <span>NUMA / COLLECTION HOMME</span>
+    <strong>Filtrer & trier</strong>
+  </div>
 
-              <CloseButton
-                onClick={() => setShowFilters(false)}
-                aria-label="Fermer"
-              >
-                <FiX />
-              </CloseButton>
-            </PanelHeader>
+  <button
+    type="button"
+    onClick={() => setShowFilters(false)}
+    style={{
+      position: "fixed",
+      top: "15px",
+      right: "15px",
+      zIndex: 99999,
+      width: "45px",
+      height: "45px",
+      borderRadius: "50%",
+      background: "#e53935",
+      color: "#ffffff",
+      border: "2px solid #ffffff",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      fontSize: "25px",
+      boxShadow: "0 3px 12px rgba(0,0,0,.35)"
+    }}
+    aria-label="Fermer les filtres"
+  >
+    <FiX size={25} />
+  </button>
+</PanelHeader>
 
             <PanelBody $isdark={$isdark}>
               <SectionLabel>
