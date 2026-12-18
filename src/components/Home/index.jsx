@@ -61,8 +61,8 @@ const genreOf = (g) =>
 ===================================================== */
 
 const imageZoom = keyframes`
-  from { transform: scale(1.04); }
-  to { transform: scale(1.14); }
+  from { transform: scale(1.10); }
+  to { transform: scale(1.22); }
 `;
 
 const lineReveal = keyframes`
@@ -404,8 +404,8 @@ const TextLink = styled(Link)`
 ===================================================== */
 
 const Hero = styled.section`
-  min-height: 760px;
-  height: min(900px, 92svh);
+   min-height: 850px;
+  height: min(1050px, 100svh);
   position: relative;
   overflow: hidden;
   background: #25231f;
@@ -513,8 +513,8 @@ const Hero = styled.section`
   }
 
   @media (max-width: 700px) {
-    height: 78svh;
-    min-height: 580px;
+   height: 90svh;
+  min-height: 680px;
 
     .hero-content {
       left: 7%;
