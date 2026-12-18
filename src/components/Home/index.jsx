@@ -201,47 +201,44 @@ function HeroShader({ src }) {
           }
         `}
         fragmentShader={`
-          uniform sampler2D uTexture;
-          uniform float uTime;
-          uniform float uImageAspect;
-          uniform float uViewportAspect;
-          uniform vec2 uMouse;
+  uniform sampler2D uTexture;
+  uniform float uTime;
+  uniform float uImageAspect;
+  uniform float uViewportAspect;
+  uniform vec2 uMouse;
 
-          varying vec2 vUv;
+  varying vec2 vUv;
 
-          void main() {
-            vec2 uv = vUv;
+  void main() {
+    // Même logique que background-size: cover
+    vec2 uv = vUv;
 
-            if (uImageAspect > uViewportAspect) {
-  float scale = uViewportAspect / uImageAspect;
-  uv.x = (uv.x - 0.5) * scale + 0.5;
-} else {
-  float scale = uImageAspect / uViewportAspect;
-  uv.y = (uv.y - 0.5) * scale + 0.5;
-}
+    if (uImageAspect > uViewportAspect) {
+      float scale = uViewportAspect / uImageAspect;
+      uv.x = (uv.x - 0.5) * scale + 0.5;
+    } else {
+      float scale = uImageAspect / uViewportAspect;
+      // Point focal à 20 % depuis le haut
+      uv.y = uv.y * scale + (1.0 - scale) * 0.80;
+    }
 
-            float distanceToMouse = distance(vUv, uMouse * 0.5 + 0.5);
+    // Distorsion subtile à la souris
+    vec2 mouseUV = vec2(uMouse.x, uMouse.y);
+    float distanceToMouse = distance(vUv, mouseUV * 0.5 + 0.5);
 
-            float influence = smoothstep(
-              0.55,
-              0.0,
-              distanceToMouse
-            );
+    float influence = 1.0 - smoothstep(0.0, 0.55, distanceToMouse);
 
-            float wave = sin(
-              vUv.y * 8.0 + uTime * 0.55
-            ) * 0.0025;
+    float wave = sin(vUv.y * 8.0 + uTime * 0.55) * 0.0015;
+    float distortion = influence * 0.004;
 
-            float distortion = influence * 0.012;
+    uv.x += wave + distortion;
+    uv.y += cos(vUv.x * 7.0 + uTime * 0.4) * 0.001;
 
-            uv.x += wave + distortion;
-            uv.y += cos(vUv.x * 7.0 + uTime * 0.4) * 0.0015;
+    vec4 color = texture2D(uTexture, uv);
 
-            vec4 color = texture2D(uTexture, uv);
-
-            gl_FragColor = color;
-          }
-        `}
+    gl_FragColor = color;
+  }
+`}
       />
     </mesh>
   );
@@ -421,7 +418,7 @@ const Hero = styled.section`
     position: absolute;
     inset: 0;
     background-size: cover;
-    background-position: center ;
+    background-position: center 20%;
 
     background-repeat: no-repeat;
     animation: ${imageZoom} 15s ease-in-out infinite alternate;
