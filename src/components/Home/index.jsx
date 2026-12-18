@@ -61,8 +61,8 @@ const genreOf = (g) =>
 ===================================================== */
 
 const imageZoom = keyframes`
-  from { transform: scale(1.10); }
-  to { transform: scale(1.22); }
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
 `;
 
 const lineReveal = keyframes`
@@ -404,7 +404,7 @@ const TextLink = styled(Link)`
 ===================================================== */
 
 const Hero = styled.section`
-   min-height: 850px;
+  min-height: 850px;
   height: min(1050px, 100svh);
   position: relative;
   overflow: hidden;
@@ -412,19 +412,21 @@ const Hero = styled.section`
   isolation: isolate;
 
   .hero-parallax {
-    position: absolute;
-    inset: -8%;
-    will-change: transform;
-  }
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
 
-  .hero-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    animation: ${imageZoom} 15s ease-in-out infinite alternate;
-    will-change: transform;
-  }
+.hero-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 0%;
+  margin-top: 49px;
+  background-repeat: no-repeat;
+  animation: ${imageZoom} 15s ease-in-out infinite alternate;
+  will-change: transform;
+}
 
   .webgl-layer {
     position: absolute;
@@ -513,8 +515,8 @@ const Hero = styled.section`
   }
 
   @media (max-width: 700px) {
-   height: 90svh;
-  min-height: 680px;
+    height: 90svh;
+    min-height: 680px;
 
     .hero-content {
       left: 7%;
