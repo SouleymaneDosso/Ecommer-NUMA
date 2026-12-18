@@ -213,12 +213,12 @@ function HeroShader({ src }) {
             vec2 uv = vUv;
 
             if (uImageAspect > uViewportAspect) {
-              float scale = uViewportAspect / uImageAspect;
-              uv.x = (uv.x - 0.5) * scale + 0.5;
-            } else {
-              float scale = uImageAspect / uViewportAspect;
-              uv.y = (uv.y - 0.5) * scale + 0.5;
-            }
+  float scale = uViewportAspect / uImageAspect;
+  uv.x = (uv.x - 0.5) * scale + 0.5;
+} else {
+  float scale = uImageAspect / uViewportAspect;
+  uv.y = (uv.y - 0.5) * scale + 0.5;
+}
 
             float distanceToMouse = distance(vUv, uMouse * 0.5 + 0.5);
 
@@ -412,21 +412,21 @@ const Hero = styled.section`
   isolation: isolate;
 
   .hero-parallax {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
 
-.hero-image {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center 0%;
-  margin-top: 49px;
-  background-repeat: no-repeat;
-  animation: ${imageZoom} 15s ease-in-out infinite alternate;
-  will-change: transform;
-}
+  .hero-image {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center ;
+
+    background-repeat: no-repeat;
+    animation: ${imageZoom} 15s ease-in-out infinite alternate;
+    will-change: transform;
+  }
 
   .webgl-layer {
     position: absolute;
@@ -1223,7 +1223,7 @@ export default function HomePremium() {
 
   const heroY = useTransform(scrollYProgress, [0, 0.35], [0, 170]);
 
-  const heroScale = useTransform(scrollYProgress, [0, 0.3], [1.12, 1]);
+  const heroScale = useTransform(scrollYProgress, [0, 0.3], [1, 1]);
 
   /* FETCH */
 
@@ -1455,12 +1455,12 @@ export default function HomePremium() {
                   ? `url("${heroImage}")`
                   : "linear-gradient(120deg,#50483e,#171715)",
               }}
-              initial={reduceMotion ? false : { opacity: 0, scale: 1.2 }}
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.02 }}
               animate={{
                 opacity: 1,
                 scale: 1,
               }}
-              exit={reduceMotion ? undefined : { opacity: 0, scale: 1.08 }}
+              exit={reduceMotion ? undefined : { opacity: 0, scale: 1 }}
               transition={{
                 duration: 1.5,
                 ease: [0.22, 1, 0.36, 1],
