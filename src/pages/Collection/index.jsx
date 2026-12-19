@@ -63,7 +63,6 @@ const Page = styled.main`
   width: 100%;
   background: var(--bg);
   color: var(--ink);
-  padding-bottom: 100px;
   overflow: hidden;
 
   * {

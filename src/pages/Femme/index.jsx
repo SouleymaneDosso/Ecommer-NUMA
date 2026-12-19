@@ -66,7 +66,6 @@ const shimmer = keyframes`
 
 const PageWrapper = styled.main`
   min-height: 100vh;
-  padding-bottom: 60px;
 
   background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#fff")};
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};

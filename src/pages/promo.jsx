@@ -14,7 +14,6 @@ const PageWrapper = styled.main`
   background: #f8f7f4;
   padding: 0;
   margin: 0;
-  padding-bottom: 60px;
 `;
 
 const PageContainer = styled.div`
