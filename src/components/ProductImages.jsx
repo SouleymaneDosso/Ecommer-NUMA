@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import { Canvas } from "@react-three/fiber";
@@ -10,24 +10,19 @@ import {
   Bounds,
   Environment,
 } from "@react-three/drei";
-import {
-  FiX,
-  FiMaximize2,
-  FiBox,
-  FiMove,
-} from "react-icons/fi";
+import { FiX, FiMaximize2, FiBox } from "react-icons/fi";
 
 /* ========================================
    ANIMATIONS
 ======================================== */
 
 const fadeIn = keyframes`
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 `;
 
 const zoomIn = keyframes`
-  from { opacity: 0; transform: scale(1.025); }
+  from { opacity: 0; transform: scale(1.015); }
   to { opacity: 1; transform: scale(1); }
 `;
 
@@ -40,9 +35,9 @@ const Wrapper = styled.div`
   height: 100%;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   color: #171717;
   font-family: inherit;
-  animation: ${fadeIn} 0.5s ease both;
 `;
 
 const Gallery = styled.div`
@@ -54,14 +49,14 @@ const Gallery = styled.div`
 
 const Stage = styled.div`
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  isolation: isolate;
   background: #fff;
-  animation: ${zoomIn} 0.55s ease both;
-  touch-action: pan-y;
+  touch-action: none;
+  overscroll-behavior: contain;
 `;
 
 const ProductImage = styled.img`
@@ -70,13 +65,14 @@ const ProductImage = styled.img`
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
+  padding: 0;
+  margin: 0;
   cursor: zoom-in;
-  padding: 12px;
-  animation: ${zoomIn} 0.45s ease both;
   user-select: none;
   -webkit-user-drag: none;
+  animation: ${zoomIn} 0.35s ease both;
 `;
 
 const ModelStage = styled.div`
@@ -90,7 +86,53 @@ const ModelStage = styled.div`
     display: block;
     width: 100%;
     height: 100%;
-    touch-action: pan-y;
+    touch-action: none;
+  }
+`;
+
+const Dots = styled.div`
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  pointer-events: auto;
+
+  @media (max-width: 650px) {
+    left: 13px;
+    gap: 12px;
+  }
+`;
+
+const Dot = styled.button`
+  display: block;
+  flex-shrink: 0;
+  width: ${({ $active }) => ($active ? "9px" : "6px")};
+  height: ${({ $active }) => ($active ? "9px" : "6px")};
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: ${({ $active }) => ($active ? "#111" : "#999")};
+  opacity: ${({ $active }) => ($active ? 1 : 0.65)};
+  cursor: pointer;
+  transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 1px solid #111;
+    outline-offset: 4px;
   }
 `;
 
@@ -99,71 +141,16 @@ const Label = styled.div`
   z-index: 5;
   top: 20px;
   right: 20px;
-  padding: 9px 12px;
-  background: rgba(255, 255, 255, 0.88);
   color: #171717;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  border: 1px solid #ededed;
   pointer-events: none;
 
   @media (max-width: 650px) {
     top: 13px;
     right: 13px;
-    font-size: 8px;
-  }
-`;
-
-/* Points de navigation sur la photo */
-
-const Dots = styled.div`
-  position: absolute;
-  z-index: 8;
-  left: 22px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  padding: 13px 9px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 30px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-
-  @media (max-width: 650px) {
-    left: 12px;
-    gap: 12px;
-    padding: 12px 8px;
-  }
-`;
-
-const Dot = styled.button`
-  width: ${({ $active }) => ($active ? "9px" : "7px")};
-  height: ${({ $active }) => ($active ? "9px" : "7px")};
-  flex-shrink: 0;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: ${({ $active }) => ($active ? "#111" : "#aaa")};
-  opacity: ${({ $active }) => ($active ? 1 : 0.65)};
-  cursor: pointer;
-  transition: all 0.25s ease;
-
-  &:hover {
-    background: #111;
-    opacity: 1;
-    transform: scale(1.2);
-  }
-
-  &:focus-visible {
-    outline: 2px solid #111;
-    outline-offset: 4px;
   }
 `;
 
@@ -172,8 +159,6 @@ const Controls = styled.div`
   z-index: 7;
   right: 20px;
   bottom: 20px;
-  display: flex;
-  gap: 9px;
 
   @media (max-width: 650px) {
     right: 13px;
@@ -182,21 +167,21 @@ const Controls = styled.div`
 `;
 
 const IconButton = styled.button`
-  width: 43px;
-  height: 43px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.92);
   color: #171717;
   cursor: pointer;
-  transition: 0.25s ease;
+  transition: 0.2s ease;
 
   &:hover {
     background: #171717;
     color: #fff;
-    transform: scale(1.06);
   }
 
   &:focus-visible {
@@ -209,19 +194,12 @@ const ZoomHint = styled.div`
   position: absolute;
   z-index: 5;
   right: 20px;
-  bottom: 76px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  bottom: 73px;
   color: #555;
   font-size: 10px;
   letter-spacing: 0.3px;
   pointer-events: none;
   opacity: 0.8;
-
-  svg {
-    font-size: 13px;
-  }
 
   @media (max-width: 650px) {
     right: 13px;
@@ -234,7 +212,7 @@ const Counter = styled.div`
   position: absolute;
   z-index: 5;
   bottom: 25px;
-  left: 22px;
+  left: 20px;
   color: #555;
   font-size: 10px;
   font-weight: 700;
@@ -242,8 +220,8 @@ const Counter = styled.div`
   pointer-events: none;
 
   @media (max-width: 650px) {
-    bottom: 17px;
     left: 13px;
+    bottom: 17px;
   }
 `;
 
@@ -258,9 +236,10 @@ const Fullscreen = styled.div`
   width: 100%;
   height: 100%;
   height: 100dvh;
-  background: #fff;
   overflow: hidden;
-  touch-action: pan-y;
+  background: #fff;
+  touch-action: none;
+  overscroll-behavior: contain;
 `;
 
 const FullscreenImage = styled.img`
@@ -271,13 +250,10 @@ const FullscreenImage = styled.img`
   display: block;
   object-fit: contain;
   object-position: center;
-  padding: 25px;
+  padding: 0;
+  margin: 0;
   user-select: none;
   -webkit-user-drag: none;
-
-  @media (max-width: 650px) {
-    padding: 12px;
-  }
 `;
 
 const FullscreenModel = styled.div`
@@ -288,9 +264,10 @@ const FullscreenModel = styled.div`
   background: #fff;
 
   canvas {
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
+    touch-action: none;
   }
 `;
 
@@ -299,24 +276,12 @@ const CloseButton = styled(IconButton)`
   z-index: 10;
   top: max(20px, env(safe-area-inset-top));
   right: max(20px, env(safe-area-inset-right));
-  background: rgba(255, 255, 255, 0.94);
 `;
 
 const FullscreenDots = styled(Dots)`
-  position: absolute;
   left: 25px;
 
   @media (max-width: 650px) {
-    left: 12px;
-  }
-`;
-
-const FullscreenCounter = styled(Counter)`
-  bottom: 25px;
-  left: 25px;
-
-  @media (max-width: 650px) {
-    bottom: 17px;
     left: 13px;
   }
 `;
@@ -346,11 +311,9 @@ function ModelViewer({ url }) {
       gl={{ antialias: true, alpha: false }}
     >
       <color attach="background" args={["#ffffff"]} />
-
       <ambientLight intensity={1.5} />
       <directionalLight position={[4, 6, 5]} intensity={2} castShadow />
       <directionalLight position={[-4, 2, -3]} intensity={1} />
-
       <Environment preset="studio" />
 
       <ProductModel url={url} />
@@ -371,27 +334,34 @@ function ModelViewer({ url }) {
    MAIN COMPONENT
 ======================================== */
 
-export default function ProductImages({ images = [], model3D = null }) {
+export default function ProductImages({
+  images = [],
+  model3D = null,
+  onReachEnd,
+}) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const touchStartY = useRef(null);
-  const lastWheelTime = useRef(0);
+  const wheelLocked = useRef(false);
+  const endTriggered = useRef(false);
 
-  const urls = useMemo(() => {
-    return images
-      .filter((img) => img?.url)
-      .map((img) => ({
-        url: img.url,
-        title: img.title || "",
-        type: "image",
-      }));
-  }, [images]);
+  const urls = useMemo(
+    () =>
+      images
+        .filter((img) => img?.url)
+        .map((img) => ({
+          url: img.url,
+          title: img.title || "",
+          type: "image",
+        })),
+    [images]
+  );
 
   const hasModel = Boolean(model3D?.url);
 
-  const items = useMemo(() => {
-    return [
+  const items = useMemo(
+    () => [
       ...urls,
       ...(hasModel
         ? [
@@ -402,14 +372,24 @@ export default function ProductImages({ images = [], model3D = null }) {
             },
           ]
         : []),
-    ];
-  }, [urls, hasModel, model3D?.url]);
+    ],
+    [urls, hasModel, model3D?.url]
+  );
+
+  const activeItem = items[selectedIndex];
 
   useEffect(() => {
     setSelectedIndex(0);
+    endTriggered.current = false;
   }, [items.length, model3D?.url]);
 
-  /* Bloquer le scroll de la page en plein écran */
+  useEffect(() => {
+    endTriggered.current = false;
+  }, [selectedIndex]);
+
+  /* ========================================
+     VERROUILLAGE DU SCROLL DU MODAL
+  ======================================== */
 
   useEffect(() => {
     if (!isFullscreen) return;
@@ -445,20 +425,14 @@ export default function ProductImages({ images = [], model3D = null }) {
     html.style.overscrollBehavior = "none";
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setIsFullscreen(false);
-      }
+      if (e.key === "Escape") setIsFullscreen(false);
 
       if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-        setSelectedIndex((prev) =>
-          prev === 0 ? items.length - 1 : prev - 1
-        );
+        setSelectedIndex((prev) => Math.max(0, prev - 1));
       }
 
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-        setSelectedIndex((prev) =>
-          prev === items.length - 1 ? 0 : prev + 1
-        );
+        setSelectedIndex((prev) => Math.min(items.length - 1, prev + 1));
       }
     };
 
@@ -472,66 +446,84 @@ export default function ProductImages({ images = [], model3D = null }) {
     };
   }, [isFullscreen, items.length]);
 
-  /* Navigation entre les photos */
+  if (!items.length) return null;
 
-  const previousItem = () => {
-    setSelectedIndex((prev) =>
-      prev === 0 ? items.length - 1 : prev - 1
-    );
-  };
+  /* ========================================
+     NAVIGATION
+  ======================================== */
 
-  const nextItem = () => {
-    setSelectedIndex((prev) =>
-      prev === items.length - 1 ? 0 : prev + 1
-    );
-  };
+  const previousItem = useCallback(() => {
+    setSelectedIndex((prev) => Math.max(0, prev - 1));
+  }, []);
 
-  /* Défilement vertical à la molette */
+  const nextItem = useCallback(
+    (allowPanel = true) => {
+      setSelectedIndex((prev) => {
+        if (prev < items.length - 1) {
+          return prev + 1;
+        }
 
-  const handleWheel = (e) => {
-    if (items.length <= 1 || activeItem.type === "3d") return;
+        if (allowPanel && !endTriggered.current) {
+          endTriggered.current = true;
+          onReachEnd?.();
+        }
+
+        return prev;
+      });
+    },
+    [items.length, onReachEnd]
+  );
+
+  /* ========================================
+     MOLETTE : LA PAGE NE DÉFILE PAS
+  ======================================== */
+
+  const handleWheel = (e, allowPanel = true) => {
+    if (activeItem?.type === "3d" || items.length <= 1) return;
 
     e.preventDefault();
+    e.stopPropagation();
 
-    const now = Date.now();
+    if (wheelLocked.current || Math.abs(e.deltaY) < 12) return;
 
-    if (now - lastWheelTime.current < 450) return;
-
-    if (Math.abs(e.deltaY) < 15) return;
-
-    lastWheelTime.current = now;
+    wheelLocked.current = true;
 
     if (e.deltaY > 0) {
-      nextItem();
+      nextItem(allowPanel);
     } else {
       previousItem();
     }
+
+    window.setTimeout(() => {
+      wheelLocked.current = false;
+    }, 450);
   };
 
-  /* Défilement vertical au toucher */
+  /* ========================================
+     TOUCH : SWIPE VERTICAL
+  ======================================== */
 
   const handleTouchStart = (e) => {
-    if (activeItem.type === "3d") return;
-
+    if (activeItem?.type === "3d") return;
     touchStartY.current = e.touches[0].clientY;
   };
 
-  const handleTouchEnd = (e) => {
+  const handleTouchEnd = (e, allowPanel = true) => {
     if (
-      items.length <= 1 ||
-      activeItem.type === "3d" ||
-      touchStartY.current === null
+      activeItem?.type === "3d" ||
+      touchStartY.current === null ||
+      items.length <= 1
     ) {
       touchStartY.current = null;
       return;
     }
 
     const endY = e.changedTouches[0].clientY;
-    const difference = touchStartY.current - endY;
+    const distance = touchStartY.current - endY;
 
-    if (Math.abs(difference) > 45) {
-      if (difference > 0) {
-        nextItem();
+    if (Math.abs(distance) > 45) {
+      if (distance > 0) {
+        nextItem(allowPanel);
       } else {
         previousItem();
       }
@@ -540,9 +532,41 @@ export default function ProductImages({ images = [], model3D = null }) {
     touchStartY.current = null;
   };
 
-  if (!items.length) return null;
+  /* ========================================
+     DOTS
+  ======================================== */
 
-  const activeItem = items[selectedIndex];
+  const renderDots = (fullscreen = false) => {
+    const DotsComponent = fullscreen ? FullscreenDots : Dots;
+
+    if (items.length <= 1) return null;
+
+    return (
+      <DotsComponent aria-label="Navigation des photos">
+        {items.map((item, index) => (
+          <Dot
+            key={`${item.url}-${index}`}
+            type="button"
+            $active={selectedIndex === index}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIndex(index);
+            }}
+            aria-label={
+              item.type === "3d"
+                ? "Afficher le modèle 3D"
+                : `Afficher la photo ${index + 1}`
+            }
+            aria-current={selectedIndex === index ? "true" : undefined}
+          />
+        ))}
+      </DotsComponent>
+    );
+  };
+
+  /* ========================================
+     CONTENU ACTIF
+  ======================================== */
 
   const renderActiveContent = () => {
     if (activeItem.type === "3d") {
@@ -564,52 +588,30 @@ export default function ProductImages({ images = [], model3D = null }) {
     );
   };
 
-  const renderDots = (FullscreenMode = false) => {
-    const DotsComponent = FullscreenMode ? FullscreenDots : Dots;
-
-    return (
-      items.length > 1 && (
-        <DotsComponent aria-label="Navigation des images">
-          {items.map((item, index) => (
-            <Dot
-              key={`${item.url}-${index}`}
-              type="button"
-              $active={selectedIndex === index}
-              onClick={() => setSelectedIndex(index)}
-              aria-label={
-                item.type === "3d"
-                  ? "Afficher le modèle 3D"
-                  : `Afficher la photo ${index + 1}`
-              }
-              aria-current={selectedIndex === index ? "true" : undefined}
-            />
-          ))}
-        </DotsComponent>
-      )
-    );
-  };
+  /* ========================================
+     RENDER
+  ======================================== */
 
   return (
     <Wrapper>
       <Gallery>
         <Stage
-          onWheel={handleWheel}
+          onWheel={(e) => handleWheel(e, true)}
           onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
+          onTouchEnd={(e) => handleTouchEnd(e, true)}
         >
           {renderActiveContent()}
 
           {activeItem.type === "3d" && (
-            <Label>Modèle 3D interactif</Label>
+            <Label>
+              <FiBox size={12} /> MODÈLE 3D
+            </Label>
           )}
 
           {renderDots()}
 
           {activeItem.type === "image" && (
-            <ZoomHint>
-              <FiMove size={13} />
-              Toucher pour agrandir
-            </ZoomHint>
+            <ZoomHint>Toucher pour agrandir</ZoomHint>
           )}
 
           <Counter>
@@ -633,10 +635,10 @@ export default function ProductImages({ images = [], model3D = null }) {
       {isFullscreen &&
         createPortal(
           <Fullscreen
-            onWheel={handleWheel}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
             onClick={() => setIsFullscreen(false)}
+            onWheel={(e) => handleWheel(e, false)}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={(e) => handleTouchEnd(e, false)}
           >
             {activeItem.type === "3d" ? (
               <FullscreenModel onClick={(e) => e.stopPropagation()}>
@@ -655,12 +657,6 @@ export default function ProductImages({ images = [], model3D = null }) {
             )}
 
             {renderDots(true)}
-
-            <FullscreenCounter>
-              {String(selectedIndex + 1).padStart(2, "0")}
-              {" / "}
-              {String(items.length).padStart(2, "0")}
-            </FullscreenCounter>
 
             <CloseButton
               type="button"
