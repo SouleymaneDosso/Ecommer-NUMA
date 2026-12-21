@@ -194,7 +194,7 @@ const ZoomHint = styled.div`
   position: absolute;
   z-index: 5;
   right: 20px;
-  bottom: 73px;
+  bottom: 80px;
   color: #555;
   font-size: 10px;
   letter-spacing: 0.3px;
@@ -203,7 +203,7 @@ const ZoomHint = styled.div`
 
   @media (max-width: 650px) {
     right: 13px;
-    bottom: 65px;
+    bottom: 80px;
     font-size: 9px;
   }
 `;
