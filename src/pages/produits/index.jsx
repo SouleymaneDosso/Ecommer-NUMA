@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiChevronUp } from "react-icons/fi";
 
 import AddToCartBar from "../../components/AddToCartBar";
 import ProductImages from "../../components/ProductImages";
@@ -18,8 +18,9 @@ import ProductDetailsInfo from "../../components/ProductDetailsInfo";
 
 const PageWrapper = styled.main`
   width: 100%;
-  min-height: 100vh;
-  background: #f7f7f5;
+  height: 100svh;
+  min-height: 100svh;
+  background: #fff;
   color: #171717;
   overflow: hidden;
   position: relative;
@@ -32,10 +33,10 @@ const PageWrapper = styled.main`
 const GalleryBackground = styled.section`
   position: relative;
   width: 100%;
-  height: 100svh;
-  min-height: 560px;
+  height: calc(100svh - 190px);
+  min-height: 0;
   overflow: hidden;
-  background: #efeeeb;
+  background: #fff;
 
   > * {
     width: 100%;
@@ -55,14 +56,13 @@ const BackButton = styled.button`
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
   color: #171717;
 
   cursor: pointer;
   backdrop-filter: blur(12px);
-
   transition: background 0.2s ease;
 
   svg {
@@ -70,7 +70,8 @@ const BackButton = styled.button`
   }
 
   &:hover {
-    background: #fff;
+    background: #171717;
+    color: #fff;
   }
 
   @media (max-width: 600px) {
@@ -102,7 +103,7 @@ const Sheet = styled.section`
 
   background: #fff;
   border-radius: 0;
-  box-shadow: 0 -8px 45px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -8px 35px rgba(0, 0, 0, 0.07);
   overflow: hidden;
 
   transition: ${({ $dragging }) =>
@@ -116,7 +117,7 @@ const Sheet = styled.section`
 const SheetHandleArea = styled.div`
   flex-shrink: 0;
   width: 100%;
-  padding: 18px 28px 20px;
+  padding: 15px 28px 17px;
 
   display: flex;
   flex-direction: column;
@@ -135,9 +136,25 @@ const SheetHandleArea = styled.div`
 const Handle = styled.div`
   width: 38px;
   height: 3px;
-  background: #c9c9c5;
-  border-radius: 0;
-  margin-bottom: 22px;
+  background: #999;
+  border-radius: 3px;
+  margin-bottom: 17px;
+`;
+
+const HandleHint = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+
+  color: #888;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+
+  svg {
+    font-size: 12px;
+  }
 `;
 
 const SheetContent = styled.div`
@@ -203,7 +220,7 @@ const ProductPrice = styled.span`
 
 const Intro = styled.div`
   padding: 12px 0 24px;
-  border-bottom: 1px solid #eeeeeb;
+  border-bottom: 1px solid #eee;
 `;
 
 const Eyebrow = styled.div`
@@ -221,11 +238,9 @@ const Badge = styled.span`
   padding: 6px 10px;
   margin-bottom: 13px;
 
-  background: ${({ $type }) =>
-    $type === "promo" ? "#f5efe7" : "#edf1ec"};
-
-  color: ${({ $type }) =>
-    $type === "promo" ? "#98734e" : "#58705c"};
+  background: #f5f5f5;
+  color: #333;
+  border: 1px solid #e8e8e8;
 
   font-size: 9px;
   letter-spacing: 1.3px;
@@ -234,12 +249,12 @@ const Badge = styled.span`
 
 const PurchaseSection = styled.div`
   padding: 24px 0;
-  border-bottom: 1px solid #eeeeeb;
+  border-bottom: 1px solid #eee;
 `;
 
 const DetailsSection = styled.div`
   padding: 24px 0;
-  border-bottom: 1px solid #eeeeeb;
+  border-bottom: 1px solid #eee;
 `;
 
 const MoreSections = styled.div`
@@ -312,7 +327,7 @@ export default function Produit() {
   const currentHeight = useRef(190);
   const sheetRef = useRef(null);
 
-  // Poignée
+  // Drag de la poignée
   const draggingRef = useRef(false);
   const dragStartY = useRef(0);
   const dragStartHeight = useRef(190);
@@ -326,200 +341,190 @@ export default function Produit() {
   // Scroll souris / trackpad
   const wheelTimer = useRef(null);
 
+  // ======================================================
+  // SEO DYNAMIQUE — PAGE PRODUIT NUMA
+  // ======================================================
 
+  useEffect(() => {
+    if (!produit) return;
 
-// ==========================================
-// SEO DYNAMIQUE — PAGE PRODUIT NUMA
-// ==========================================
+    const BASE_URL = "https://www.numa.luxe";
+    const productUrl = `${BASE_URL}/produit/${produit._id}`;
 
-useEffect(() => {
-  if (!produit) return;
+    const description = (
+      produit.description ||
+      `${produit.title} — Découvrez cette pièce NUMA et commandez en ligne en Côte d'Ivoire.`
+    )
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 300);
 
-  const BASE_URL = "https://www.numa.luxe";
+    const title = `${produit.title} | NUMA`;
 
-  const productUrl = `${BASE_URL}/produit/${produit._id}`;
+    const mainImage =
+      produit.images?.find((img) => img.isMain) ||
+      produit.images?.[0];
 
-  const description = (
-    produit.description ||
-    `${produit.title} — Découvrez cette pièce NUMA et commandez en ligne en Côte d'Ivoire.`
-  )
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 300);
+    const imageUrls = (produit.images || [])
+      .map((img) => img?.url)
+      .filter(Boolean)
+      .map((url) => {
+        try {
+          return new URL(url, BASE_URL).href;
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
 
-  const title = `${produit.title} | NUMA`;
+    document.title = title;
 
-  // Image principale en priorité
-  const mainImage =
-    produit.images?.find((img) => img.isMain) ||
-    produit.images?.[0];
+    const setMeta = (selector, attribute, value, content) => {
+      let element = document.head.querySelector(selector);
 
-  const imageUrls = (produit.images || [])
-    .map((img) => img?.url)
-    .filter(Boolean)
-    .map((url) => {
-      try {
-        return new URL(url, BASE_URL).href;
-      } catch {
-        return null;
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, value);
+        document.head.appendChild(element);
       }
-    })
-    .filter(Boolean);
 
-  // Titre et description
-  document.title = title;
+      element.setAttribute("content", content);
+    };
 
-  const setMeta = (selector, attribute, value, content) => {
-    let element = document.head.querySelector(selector);
-
-    if (!element) {
-      element = document.createElement("meta");
-      element.setAttribute(attribute, value);
-      document.head.appendChild(element);
-    }
-
-    element.setAttribute("content", content);
-  };
-
-  setMeta(
-    'meta[name="description"]',
-    "name",
-    "description",
-    description
-  );
-
-  // Open Graph
-  setMeta(
-    'meta[property="og:title"]',
-    "property",
-    "og:title",
-    title
-  );
-
-  setMeta(
-    'meta[property="og:description"]',
-    "property",
-    "og:description",
-    description
-  );
-
-  setMeta(
-    'meta[property="og:url"]',
-    "property",
-    "og:url",
-    productUrl
-  );
-
-  if (mainImage?.url) {
     setMeta(
-      'meta[property="og:image"]',
-      "property",
-      "og:image",
-      new URL(mainImage.url, BASE_URL).href
+      'meta[name="description"]',
+      "name",
+      "description",
+      description
     );
-  }
 
-  // URL canonique propre à ce produit
-  let canonical = document.head.querySelector(
-    'link[rel="canonical"]'
-  );
+    setMeta(
+      'meta[property="og:title"]',
+      "property",
+      "og:title",
+      title
+    );
 
-  if (!canonical) {
-    canonical = document.createElement("link");
-    canonical.rel = "canonical";
-    document.head.appendChild(canonical);
-  }
+    setMeta(
+      'meta[property="og:description"]',
+      "property",
+      "og:description",
+      description
+    );
 
-  canonical.href = productUrl;
+    setMeta(
+      'meta[property="og:url"]',
+      "property",
+      "og:url",
+      productUrl
+    );
 
-  // Calcul du stock des variations
- const stockVariations = produit.stockParVariation || {};
-
-const variationStock = Object.values(stockVariations).reduce(
-  (total, tailles) =>
-    total +
-    Object.values(tailles || {}).reduce(
-      (sum, quantity) => sum + Number(quantity || 0),
-      0
-    ),
-  0
-);
-
-const hasVariationStock = Object.keys(stockVariations).length > 0;
-
-const totalStock = hasVariationStock
-  ? variationStock
-  : Number(produit.stock || 0);
-
-  let availability = "https://schema.org/OutOfStock";
-
-  if (produit.precommande && produit.disponible !== false) {
-    availability = "https://schema.org/PreOrder";
-  } else if (
-    produit.disponible !== false &&
-    totalStock > 0
-  ) {
-    availability = "https://schema.org/InStock";
-  }
-
-  // Données structurées Product + Offer
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: produit.title,
-    description,
-    image: imageUrls,
-    sku: String(produit._id),
-
-    brand: {
-      "@type": "Brand",
-      name: "NUMA"
-    },
-
-    category: `${produit.genre} ${produit.categorie}`,
-
-    ...(produit.averageRating > 0 && {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: produit.averageRating,
-        bestRating: 5
-      }
-    }),
-
-    offers: {
-      "@type": "Offer",
-      url: productUrl,
-      priceCurrency: "XOF",
-      price: Number(produit.price),
-      availability,
-      itemCondition: "https://schema.org/NewCondition",
-      seller: {
-        "@type": "Organization",
-        name: "NUMA",
-        url: BASE_URL
-      }
+    if (mainImage?.url) {
+      setMeta(
+        'meta[property="og:image"]',
+        "property",
+        "og:image",
+        new URL(mainImage.url, BASE_URL).href
+      );
     }
-  };
 
-  // Mise à jour du JSON-LD sans créer de doublons
-  let jsonLd = document.getElementById("numa-product-jsonld");
+    let canonical = document.head.querySelector(
+      'link[rel="canonical"]'
+    );
 
-  if (!jsonLd) {
-    jsonLd = document.createElement("script");
-    jsonLd.id = "numa-product-jsonld";
-    jsonLd.type = "application/ld+json";
-    document.head.appendChild(jsonLd);
-  }
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
 
-  jsonLd.textContent = JSON.stringify(structuredData);
+    canonical.href = productUrl;
 
-}, [produit]);
+    // Stock des variations
+    const stockVariations = produit.stockParVariation || {};
 
+    const variationStock = Object.values(stockVariations).reduce(
+      (total, tailles) =>
+        total +
+        Object.values(tailles || {}).reduce(
+          (sum, quantity) => sum + Number(quantity || 0),
+          0
+        ),
+      0
+    );
 
-  // ------------------------------------------------------
+    const hasVariationStock =
+      Object.keys(stockVariations).length > 0;
+
+    const totalStock = hasVariationStock
+      ? variationStock
+      : Number(produit.stock || 0);
+
+    let availability = "https://schema.org/OutOfStock";
+
+    if (produit.precommande && produit.disponible !== false) {
+      availability = "https://schema.org/PreOrder";
+    } else if (
+      produit.disponible !== false &&
+      totalStock > 0
+    ) {
+      availability = "https://schema.org/InStock";
+    }
+
+    const structuredData = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: produit.title,
+      description,
+      image: imageUrls,
+      sku: String(produit._id),
+
+      brand: {
+        "@type": "Brand",
+        name: "NUMA",
+      },
+
+      category: `${produit.genre} ${produit.categorie}`,
+
+      ...(produit.averageRating > 0 && {
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: produit.averageRating,
+          bestRating: 5,
+        },
+      }),
+
+      offers: {
+        "@type": "Offer",
+        url: productUrl,
+        priceCurrency: "XOF",
+        price: Number(produit.price),
+        availability,
+        itemCondition: "https://schema.org/NewCondition",
+        seller: {
+          "@type": "Organization",
+          name: "NUMA",
+          url: BASE_URL,
+        },
+      },
+    };
+
+    let jsonLd = document.getElementById("numa-product-jsonld");
+
+    if (!jsonLd) {
+      jsonLd = document.createElement("script");
+      jsonLd.id = "numa-product-jsonld";
+      jsonLd.type = "application/ld+json";
+      document.head.appendChild(jsonLd);
+    }
+
+    jsonLd.textContent = JSON.stringify(structuredData);
+  }, [produit]);
+
+  // ======================================================
   // NIVEAUX DU PANNEAU
-  // ------------------------------------------------------
+  // ======================================================
 
   const getSnapPoints = useCallback(() => {
     const height = window.innerHeight;
@@ -556,12 +561,12 @@ const totalStock = hasVariationStock
       { name: "expanded", height: points.expanded },
     ];
 
-    const nearest = levels.reduce((best, level) => {
-      return Math.abs(current - level.height) <
-        Math.abs(current - best.height)
+    const nearest = levels.reduce((best, level) =>
+      Math.abs(current - level.height) <
+      Math.abs(current - best.height)
         ? level
-        : best;
-    });
+        : best
+    );
 
     currentHeight.current = nearest.height;
     setSheetHeight(nearest.height);
@@ -582,9 +587,17 @@ const totalStock = hasVariationStock
     [getSnapPoints]
   );
 
-  // ------------------------------------------------------
+  // ======================================================
+  // OUVERTURE DU PANNEAU DEPUIS LA DERNIÈRE PHOTO
+  // ======================================================
+
+  const handleGalleryEnd = useCallback(() => {
+    setLevel("half");
+  }, [setLevel]);
+
+  // ======================================================
   // CHARGEMENT PRODUIT
-  // ------------------------------------------------------
+  // ======================================================
 
   useEffect(() => {
     let active = true;
@@ -630,9 +643,9 @@ const totalStock = hasVariationStock
     };
   }, [id]);
 
-  // ------------------------------------------------------
+  // ======================================================
   // REDIMENSIONNEMENT
-  // ------------------------------------------------------
+  // ======================================================
 
   useEffect(() => {
     const handleResize = () => {
@@ -650,9 +663,9 @@ const totalStock = hasVariationStock
     };
   }, [sheetLevel, getSnapPoints]);
 
-  // ------------------------------------------------------
+  // ======================================================
   // RÉINITIALISATION PRODUIT
-  // ------------------------------------------------------
+  // ======================================================
 
   useEffect(() => {
     setSheetLevel("collapsed");
@@ -664,9 +677,9 @@ const totalStock = hasVariationStock
     }
   }, [id]);
 
-  // ------------------------------------------------------
+  // ======================================================
   // NETTOYAGE
-  // ------------------------------------------------------
+  // ======================================================
 
   useEffect(() => {
     return () => {
@@ -676,9 +689,9 @@ const totalStock = hasVariationStock
     };
   }, []);
 
-  // ------------------------------------------------------
+  // ======================================================
   // DRAG SUR LA POIGNÉE
-  // ------------------------------------------------------
+  // ======================================================
 
   const handlePointerDown = (event) => {
     draggingRef.current = true;
@@ -707,9 +720,9 @@ const totalStock = hasVariationStock
     snapToNearest();
   };
 
-  // ------------------------------------------------------
-  // GESTION DU SCROLL SOURIS / TRACKPAD
-  // ------------------------------------------------------
+  // ======================================================
+  // SCROLL SOURIS / TRACKPAD DU PANNEAU
+  // ======================================================
 
   const handleWheel = (event) => {
     const points = getSnapPoints();
@@ -722,6 +735,7 @@ const totalStock = hasVariationStock
 
     const canExpand =
       direction > 0 &&
+      scrollTop <= 0 &&
       currentHeight.current < points.expanded;
 
     const canCollapse =
@@ -746,9 +760,9 @@ const totalStock = hasVariationStock
     }, 160);
   };
 
-  // ------------------------------------------------------
-  // GESTION TACTILE : UN SEUL PROPRIÉTAIRE PAR GESTE
-  // ------------------------------------------------------
+  // ======================================================
+  // GESTION TACTILE DU PANNEAU
+  // ======================================================
 
   const handleTouchStart = (event) => {
     if (!event.touches?.length) return;
@@ -769,10 +783,10 @@ const totalStock = hasVariationStock
     const points = getSnapPoints();
     const scrollTop = sheetRef.current.scrollTop;
 
-    // Décision prise une seule fois par geste.
     if (!touchMode.current) {
       if (
         delta > 0 &&
+        scrollTop <= 0 &&
         currentHeight.current < points.expanded
       ) {
         touchMode.current = "sheet";
@@ -789,10 +803,8 @@ const totalStock = hasVariationStock
       }
     }
 
-    // Le contenu garde le scroll natif.
     if (touchMode.current === "content") return;
 
-    // Le panneau possède exclusivement ce geste.
     if (event.cancelable) {
       event.preventDefault();
     }
@@ -814,9 +826,9 @@ const totalStock = hasVariationStock
     snapToNearest();
   };
 
-  // ------------------------------------------------------
+  // ======================================================
   // ÉTATS
-  // ------------------------------------------------------
+  // ======================================================
 
   if (loading) {
     return (
@@ -839,9 +851,9 @@ const totalStock = hasVariationStock
     );
   }
 
-  // ------------------------------------------------------
+  // ======================================================
   // DONNÉES PRODUIT
-  // ------------------------------------------------------
+  // ======================================================
 
   const mainImage =
     produit.images?.find((img) => img.isMain) ||
@@ -857,18 +869,15 @@ const totalStock = hasVariationStock
   const productUrl =
     `${window.location.origin}/produit/${produit._id}`;
 
-  const badgeType =
-    produit.badge === "promo" ? "promo" : "new";
-
   const badgeLabel =
     produit.badge || (produit.isNew ? "Nouveau" : "");
 
   const formattedPrice = Number(produit.price || 0)
     .toLocaleString("fr-FR");
 
-  // ------------------------------------------------------
+  // ======================================================
   // AFFICHAGE
-  // ------------------------------------------------------
+  // ======================================================
 
   return (
     <PageWrapper>
@@ -876,15 +885,8 @@ const totalStock = hasVariationStock
         <ProductImages
           images={orderedImages}
           model3D={produit.model3D}
+          onReachEnd={handleGalleryEnd}
         />
-
-        <BackButton
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label="Retour"
-        >
-          <FiArrowLeft />
-        </BackButton>
       </GalleryBackground>
 
       <Sheet
@@ -932,6 +934,11 @@ const totalStock = hasVariationStock
               </ProductPrice>
             </SummaryText>
           </SheetSummary>
+
+          <HandleHint>
+            <FiChevronUp />
+            Glisser pour découvrir
+          </HandleHint>
         </SheetHandleArea>
 
         <SheetContent
@@ -944,7 +951,7 @@ const totalStock = hasVariationStock
         >
           <Intro>
             {badgeLabel && (
-              <Badge $type={badgeType}>
+              <Badge>
                 {badgeLabel}
               </Badge>
             )}
