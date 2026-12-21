@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
@@ -11,10 +12,9 @@ import {
 } from "@react-three/drei";
 import {
   FiX,
-  FiChevronLeft,
-  FiChevronRight,
   FiMaximize2,
   FiBox,
+  FiMove,
 } from "react-icons/fi";
 
 /* ========================================
@@ -27,7 +27,7 @@ const fadeIn = keyframes`
 `;
 
 const zoomIn = keyframes`
-  from { opacity: 0; transform: scale(1.035); }
+  from { opacity: 0; transform: scale(1.025); }
   to { opacity: 1; transform: scale(1); }
 `;
 
@@ -37,118 +37,31 @@ const zoomIn = keyframes`
 
 const Wrapper = styled.div`
   width: 100%;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
   color: #171717;
   font-family: inherit;
-  animation: ${fadeIn} 0.6s ease both;
+  animation: ${fadeIn} 0.5s ease both;
 `;
 
 const Gallery = styled.div`
-  display: grid;
-  grid-template-columns: ${({ $hasThumbnails }) =>
-    $hasThumbnails ? "76px minmax(0, 1fr)" : "minmax(0, 1fr)"};
-  gap: 14px;
-  align-items: stretch;
-  width: 100%;
-
-  @media (max-width: 650px) {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 12px;
-  }
-`;
-
-const Thumbnails = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 780px;
-  overflow-y: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (max-width: 650px) {
-    flex-direction: row;
-    width: 100%;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 4px;
-  }
-`;
-
-const Thumbnail = styled.button`
   position: relative;
-  flex-shrink: 0;
-  width: 76px;
-  height: 94px;
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
-  background: #f0efed;
-  border: 1px solid ${({ $active }) => ($active ? "#171717" : "#e7e5e2")};
-  opacity: ${({ $active }) => ($active ? 1 : 0.68)};
-  transition: 0.25s ease;
-
-  &:hover {
-    opacity: 1;
-    border-color: #171717;
-  }
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  @media (max-width: 650px) {
-    width: 65px;
-    height: 76px;
-  }
-`;
-
-const ThreeThumbnail = styled.div`
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  background: #e8e6e2;
-  color: #222;
-
-  svg {
-    font-size: 23px;
-  }
-
-  span {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
+  min-height: 0;
 `;
 
 const Stage = styled.div`
   position: relative;
   width: 100%;
-  height: min(78vh, 820px);
-  min-height: 480px;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
   isolation: isolate;
-  background: #eae8e4;
+  background: #fff;
   animation: ${zoomIn} 0.55s ease both;
-
-  @media (max-width: 650px) {
-    width: 100vw;
-    height: 100svh;
-    min-height: 100svh;
-    margin-left: calc((100% - 100vw) / 2);
-  }
+  touch-action: pan-y;
 `;
 
 const ProductImage = styled.img`
@@ -157,9 +70,13 @@ const ProductImage = styled.img`
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
   cursor: zoom-in;
-  animation: ${zoomIn} 0.6s ease both;
+  padding: 12px;
+  animation: ${zoomIn} 0.45s ease both;
+  user-select: none;
+  -webkit-user-drag: none;
 `;
 
 const ModelStage = styled.div`
@@ -167,7 +84,7 @@ const ModelStage = styled.div`
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #eae8e4;
+  background: #fff;
 
   canvas {
     display: block;
@@ -181,30 +98,87 @@ const Label = styled.div`
   position: absolute;
   z-index: 5;
   top: 20px;
-  left: 20px;
-  padding: 10px 13px;
-  background: rgba(255, 255, 255, 0.78);
-  color: #222;
+  right: 20px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #171717;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  backdrop-filter: blur(12px);
+  border: 1px solid #ededed;
+  pointer-events: none;
 
   @media (max-width: 650px) {
     top: 13px;
-    left: 13px;
+    right: 13px;
     font-size: 8px;
+  }
+`;
+
+/* Points de navigation sur la photo */
+
+const Dots = styled.div`
+  position: absolute;
+  z-index: 8;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 13px 9px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 30px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  @media (max-width: 650px) {
+    left: 12px;
+    gap: 12px;
+    padding: 12px 8px;
+  }
+`;
+
+const Dot = styled.button`
+  width: ${({ $active }) => ($active ? "9px" : "7px")};
+  height: ${({ $active }) => ($active ? "9px" : "7px")};
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: ${({ $active }) => ($active ? "#111" : "#aaa")};
+  opacity: ${({ $active }) => ($active ? 1 : 0.65)};
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  &:hover {
+    background: #111;
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 4px;
   }
 `;
 
 const Controls = styled.div`
   position: absolute;
-  z-index: 6;
-  right: 18px;
-  bottom: 18px;
+  z-index: 7;
+  right: 20px;
+  bottom: 20px;
   display: flex;
   gap: 9px;
+
+  @media (max-width: 650px) {
+    right: 13px;
+    bottom: 13px;
+  }
 `;
 
 const IconButton = styled.button`
@@ -212,65 +186,69 @@ const IconButton = styled.button`
   height: 43px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   color: #171717;
   cursor: pointer;
   transition: 0.25s ease;
 
   &:hover {
     background: #171717;
-    color: white;
-    transform: scale(1.08);
+    color: #fff;
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 3px;
   }
 `;
 
-const Navigation = styled.div`
+const ZoomHint = styled.div`
   position: absolute;
-  z-index: 6;
-  top: 50%;
-  left: 14px;
-  right: 14px;
+  z-index: 5;
+  right: 20px;
+  bottom: 76px;
   display: flex;
-  justify-content: space-between;
-  transform: translateY(-50%);
+  align-items: center;
+  gap: 7px;
+  color: #555;
+  font-size: 10px;
+  letter-spacing: 0.3px;
   pointer-events: none;
-`;
+  opacity: 0.8;
 
-const NavButton = styled.button`
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  color: #171717;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: 0.25s ease;
+  svg {
+    font-size: 13px;
+  }
 
-  &:hover {
-    background: #171717;
-    color: white;
+  @media (max-width: 650px) {
+    right: 13px;
+    bottom: 65px;
+    font-size: 9px;
   }
 `;
 
 const Counter = styled.div`
   position: absolute;
   z-index: 5;
-  bottom: 31px;
-  left: 20px;
+  bottom: 25px;
+  left: 22px;
   color: #555;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
   pointer-events: none;
+
+  @media (max-width: 650px) {
+    bottom: 17px;
+    left: 13px;
+  }
 `;
 
 /* ========================================
-   FULLSCREEN MODAL
+   FULLSCREEN
 ======================================== */
 
 const Fullscreen = styled.div`
@@ -280,8 +258,9 @@ const Fullscreen = styled.div`
   width: 100%;
   height: 100%;
   height: 100dvh;
-  background: #000;
+  background: #fff;
   overflow: hidden;
+  touch-action: pan-y;
 `;
 
 const FullscreenImage = styled.img`
@@ -290,10 +269,15 @@ const FullscreenImage = styled.img`
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
-  margin: 0;
-  padding: 0;
+  padding: 25px;
+  user-select: none;
+  -webkit-user-drag: none;
+
+  @media (max-width: 650px) {
+    padding: 12px;
+  }
 `;
 
 const FullscreenModel = styled.div`
@@ -301,7 +285,7 @@ const FullscreenModel = styled.div`
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #eae8e4;
+  background: #fff;
 
   canvas {
     width: 100%;
@@ -315,12 +299,26 @@ const CloseButton = styled(IconButton)`
   z-index: 10;
   top: max(20px, env(safe-area-inset-top));
   right: max(20px, env(safe-area-inset-right));
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
 `;
 
-const FullscreenNavigation = styled(Navigation)`
-  left: 20px;
-  right: 20px;
+const FullscreenDots = styled(Dots)`
+  position: absolute;
+  left: 25px;
+
+  @media (max-width: 650px) {
+    left: 12px;
+  }
+`;
+
+const FullscreenCounter = styled(Counter)`
+  bottom: 25px;
+  left: 25px;
+
+  @media (max-width: 650px) {
+    bottom: 17px;
+    left: 13px;
+  }
 `;
 
 /* ========================================
@@ -347,7 +345,7 @@ function ModelViewer({ url }) {
       shadows
       gl={{ antialias: true, alpha: false }}
     >
-      <color attach="background" args={["#eae8e4"]} />
+      <color attach="background" args={["#ffffff"]} />
 
       <ambientLight intensity={1.5} />
       <directionalLight position={[4, 6, 5]} intensity={2} castShadow />
@@ -377,7 +375,8 @@ export default function ProductImages({ images = [], model3D = null }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const thumbnailRefs = useRef([]);
+  const touchStartY = useRef(null);
+  const lastWheelTime = useRef(0);
 
   const urls = useMemo(() => {
     return images
@@ -410,13 +409,7 @@ export default function ProductImages({ images = [], model3D = null }) {
     setSelectedIndex(0);
   }, [items.length, model3D?.url]);
 
-  useEffect(() => {
-    thumbnailRefs.current[selectedIndex]?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "nearest",
-    });
-  }, [selectedIndex]);
+  /* Bloquer le scroll de la page en plein écran */
 
   useEffect(() => {
     if (!isFullscreen) return;
@@ -425,7 +418,6 @@ export default function ProductImages({ images = [], model3D = null }) {
     const body = document.body;
     const html = document.documentElement;
 
-    // Sauvegarder les styles existants
     const previousBodyStyles = {
       position: body.style.position,
       top: body.style.top,
@@ -441,7 +433,6 @@ export default function ProductImages({ images = [], model3D = null }) {
       overscrollBehavior: html.style.overscrollBehavior,
     };
 
-    // Bloquer le scroll
     body.style.position = "fixed";
     body.style.top = `-${scrollY}px`;
     body.style.left = "0";
@@ -458,35 +449,95 @@ export default function ProductImages({ images = [], model3D = null }) {
         setIsFullscreen(false);
       }
 
-      if (e.key === "ArrowLeft") {
-        setSelectedIndex((prev) => (prev === 0 ? items.length - 1 : prev - 1));
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        setSelectedIndex((prev) =>
+          prev === 0 ? items.length - 1 : prev - 1
+        );
       }
 
-      if (e.key === "ArrowRight") {
-        setSelectedIndex((prev) => (prev === items.length - 1 ? 0 : prev + 1));
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        setSelectedIndex((prev) =>
+          prev === items.length - 1 ? 0 : prev + 1
+        );
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      // Restaurer les styles précédents
       Object.assign(body.style, previousBodyStyles);
       Object.assign(html.style, previousHtmlStyles);
-
-      // Restaurer la position exacte de la page
       window.scrollTo(0, scrollY);
-
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isFullscreen, items.length]);
 
+  /* Navigation entre les photos */
+
   const previousItem = () => {
-    setSelectedIndex((prev) => (prev === 0 ? items.length - 1 : prev - 1));
+    setSelectedIndex((prev) =>
+      prev === 0 ? items.length - 1 : prev - 1
+    );
   };
 
   const nextItem = () => {
-    setSelectedIndex((prev) => (prev === items.length - 1 ? 0 : prev + 1));
+    setSelectedIndex((prev) =>
+      prev === items.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  /* Défilement vertical à la molette */
+
+  const handleWheel = (e) => {
+    if (items.length <= 1 || activeItem.type === "3d") return;
+
+    e.preventDefault();
+
+    const now = Date.now();
+
+    if (now - lastWheelTime.current < 450) return;
+
+    if (Math.abs(e.deltaY) < 15) return;
+
+    lastWheelTime.current = now;
+
+    if (e.deltaY > 0) {
+      nextItem();
+    } else {
+      previousItem();
+    }
+  };
+
+  /* Défilement vertical au toucher */
+
+  const handleTouchStart = (e) => {
+    if (activeItem.type === "3d") return;
+
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (
+      items.length <= 1 ||
+      activeItem.type === "3d" ||
+      touchStartY.current === null
+    ) {
+      touchStartY.current = null;
+      return;
+    }
+
+    const endY = e.changedTouches[0].clientY;
+    const difference = touchStartY.current - endY;
+
+    if (Math.abs(difference) > 45) {
+      if (difference > 0) {
+        nextItem();
+      } else {
+        previousItem();
+      }
+    }
+
+    touchStartY.current = null;
   };
 
   if (!items.length) return null;
@@ -496,12 +547,9 @@ export default function ProductImages({ images = [], model3D = null }) {
   const renderActiveContent = () => {
     if (activeItem.type === "3d") {
       return (
-        <div
-          style={{ position: "absolute", inset: 0 }}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <ModelStage>
           <ModelViewer url={activeItem.url} />
-        </div>
+        </ModelStage>
       );
     }
 
@@ -511,73 +559,57 @@ export default function ProductImages({ images = [], model3D = null }) {
         src={activeItem.url}
         alt={activeItem.title || "Photo du produit"}
         onClick={() => setIsFullscreen(true)}
+        draggable={false}
       />
+    );
+  };
+
+  const renderDots = (FullscreenMode = false) => {
+    const DotsComponent = FullscreenMode ? FullscreenDots : Dots;
+
+    return (
+      items.length > 1 && (
+        <DotsComponent aria-label="Navigation des images">
+          {items.map((item, index) => (
+            <Dot
+              key={`${item.url}-${index}`}
+              type="button"
+              $active={selectedIndex === index}
+              onClick={() => setSelectedIndex(index)}
+              aria-label={
+                item.type === "3d"
+                  ? "Afficher le modèle 3D"
+                  : `Afficher la photo ${index + 1}`
+              }
+              aria-current={selectedIndex === index ? "true" : undefined}
+            />
+          ))}
+        </DotsComponent>
+      )
     );
   };
 
   return (
     <Wrapper>
-      <Gallery $hasThumbnails={items.length > 1}>
-        {items.length > 1 && (
-          <Thumbnails>
-            {items.map((item, index) => (
-              <Thumbnail
-                key={`${item.url}-${index}`}
-                ref={(el) => {
-                  thumbnailRefs.current[index] = el;
-                }}
-                type="button"
-                $active={selectedIndex === index}
-                onClick={() => setSelectedIndex(index)}
-                aria-label={
-                  item.type === "3d"
-                    ? "Voir le modèle 3D"
-                    : `Voir la photo ${index + 1}`
-                }
-              >
-                {item.type === "3d" ? (
-                  <ThreeThumbnail>
-                    <FiBox />
-                    <span>3D VIEW</span>
-                  </ThreeThumbnail>
-                ) : (
-                  <img
-                    src={item.url}
-                    alt={item.title || `Photo ${index + 1}`}
-                  />
-                )}
-              </Thumbnail>
-            ))}
-          </Thumbnails>
-        )}
+      <Gallery>
+        <Stage
+          onWheel={handleWheel}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {renderActiveContent()}
 
-        <Stage>
-          {activeItem.type === "3d" ? (
-            <ModelStage>
-              <ModelViewer url={activeItem.url} />
-            </ModelStage>
-          ) : (
-            renderActiveContent()
+          {activeItem.type === "3d" && (
+            <Label>Modèle 3D interactif</Label>
           )}
 
-          {items.length > 1 && (
-            <Navigation>
-              <NavButton
-                type="button"
-                onClick={previousItem}
-                aria-label="Élément précédent"
-              >
-                <FiChevronLeft size={20} />
-              </NavButton>
+          {renderDots()}
 
-              <NavButton
-                type="button"
-                onClick={nextItem}
-                aria-label="Élément suivant"
-              >
-                <FiChevronRight size={20} />
-              </NavButton>
-            </Navigation>
+          {activeItem.type === "image" && (
+            <ZoomHint>
+              <FiMove size={13} />
+              Toucher pour agrandir
+            </ZoomHint>
           )}
 
           <Counter>
@@ -590,7 +622,7 @@ export default function ProductImages({ images = [], model3D = null }) {
             <IconButton
               type="button"
               onClick={() => setIsFullscreen(true)}
-              aria-label="Plein écran"
+              aria-label="Ouvrir en plein écran"
             >
               <FiMaximize2 size={18} />
             </IconButton>
@@ -600,9 +632,14 @@ export default function ProductImages({ images = [], model3D = null }) {
 
       {isFullscreen &&
         createPortal(
-          <Fullscreen onClick={() => setIsFullscreen(false)}>
+          <Fullscreen
+            onWheel={handleWheel}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onClick={() => setIsFullscreen(false)}
+          >
             {activeItem.type === "3d" ? (
-              <FullscreenModel>
+              <FullscreenModel onClick={(e) => e.stopPropagation()}>
                 <ModelViewer
                   key={`fullscreen-${activeItem.url}`}
                   url={activeItem.url}
@@ -613,44 +650,27 @@ export default function ProductImages({ images = [], model3D = null }) {
                 src={activeItem.url}
                 alt={activeItem.title || "Photo du produit"}
                 onClick={(e) => e.stopPropagation()}
+                draggable={false}
               />
             )}
+
+            {renderDots(true)}
+
+            <FullscreenCounter>
+              {String(selectedIndex + 1).padStart(2, "0")}
+              {" / "}
+              {String(items.length).padStart(2, "0")}
+            </FullscreenCounter>
 
             <CloseButton
               type="button"
               onClick={() => setIsFullscreen(false)}
-              aria-label="Fermer"
+              aria-label="Fermer le plein écran"
             >
               <FiX size={21} />
             </CloseButton>
-
-            {items.length > 1 && (
-              <FullscreenNavigation>
-                <NavButton
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    previousItem();
-                  }}
-                  aria-label="Élément précédent"
-                >
-                  <FiChevronLeft size={22} />
-                </NavButton>
-
-                <NavButton
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    nextItem();
-                  }}
-                  aria-label="Élément suivant"
-                >
-                  <FiChevronRight size={22} />
-                </NavButton>
-              </FullscreenNavigation>
-            )}
           </Fullscreen>,
-          document.body,
+          document.body
         )}
     </Wrapper>
   );
