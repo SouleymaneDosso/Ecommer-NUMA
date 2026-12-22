@@ -68,9 +68,11 @@ const TopBar = styled.div`
   width: 100%;
   height: ${TOPBAR_HEIGHT}px;
   z-index: 10001;
+
   display: flex;
   align-items: center;
   overflow: hidden;
+
   color: #fff;
   background: #171717;
   font-size: 10px;
@@ -159,16 +161,16 @@ const CloseTopBar = styled.button`
 
 const HeaderWrapper = styled.header`
   position: fixed;
-  top: ${({ $hidden, $topBarVisible }) =>
-    $hidden
-      ? `-${HEADER_HEIGHT}px`
-      : $topBarVisible
-        ? `${TOPBAR_HEIGHT}px`
-        : "0"};
+  top: ${({ $hidden, $topBarVisible }) => {
+    if ($hidden) return "-76px";
+    return $topBarVisible ? `${TOPBAR_HEIGHT}px` : "0px";
+  }};
   left: 0;
   width: 100%;
   height: ${HEADER_HEIGHT}px;
   z-index: 10000;
+  box-sizing: border-box;
+
   transition:
     top 0.4s ease,
     background 0.35s ease,
@@ -197,8 +199,11 @@ const HeaderWrapper = styled.header`
 
   @media (max-width: 768px) {
     height: 68px;
-    top: ${({ $hidden, $topBarVisible }) =>
-      $hidden ? "-68px" : $topBarVisible ? "46px" : "0"};
+
+    top: ${({ $hidden, $topBarVisible }) => {
+      if ($hidden) return "-68px";
+      return $topBarVisible ? "46px" : "0px";
+    }};
   }
 `;
 
