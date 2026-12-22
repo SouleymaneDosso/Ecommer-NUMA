@@ -1,8 +1,10 @@
+
 import { createGlobalStyle } from "styled-components";
 import { ThemeContext } from "../Utils/Context";
 import { useContext } from "react";
 
-const HEADER_HEIGHT = 70;
+const HEADER_HEIGHT = 76;
+const MOBILE_HEADER_HEIGHT = 68;
 
 const StyledGlobalStyle = createGlobalStyle`
   *, *::before, *::after {
@@ -18,21 +20,34 @@ const StyledGlobalStyle = createGlobalStyle`
   }
 
   body {
-  min-height: 100vh;
-  overflow-x: hidden;
+    min-height: 100vh;
+    overflow-x: hidden;
 
-  /* padding-top seulement si ce n'est pas la page hero */
-  padding-top: ${({ $hero }) => ($hero ? "0" : `${HEADER_HEIGHT}px`)};
+    /* Le décalage suit automatiquement l'état du bandeau */
+    padding-top: ${({ $hero }) =>
+      $hero
+        ? "0"
+        : `calc(${HEADER_HEIGHT}px + var(--numa-topbar-height, 50px))`};
 
-  background: ${({ $isDark }) =>
-    $isDark
-      ? "linear-gradient(145deg, #111, #111 60%, #111)"
-      : "linear-gradient(145deg, #ffffff, #f5f5f7 60%, #e8eaed)"};
+    background: ${({ $isDark }) =>
+      $isDark
+        ? "linear-gradient(145deg, #111, #111 60%, #111)"
+        : "linear-gradient(145deg, #ffffff, #f5f5f7 60%, #e8eaed)"};
 
-  color: ${({ $isDark }) => ($isDark ? "#f8fafc" : "#111")};
+    color: ${({ $isDark }) => ($isDark ? "#f8fafc" : "#111")};
 
-  transition: background 0.45s ease, color 0.35s ease, padding-top 0.3s ease;
-}
+    transition:
+      background 0.45s ease,
+      color 0.35s ease,
+      padding-top 0.3s ease;
+
+    @media (max-width: 768px) {
+      padding-top: ${({ $hero }) =>
+        $hero
+          ? "0"
+          : `calc(${MOBILE_HEADER_HEIGHT}px + var(--numa-topbar-height-mobile, 46px))`};
+    }
+  }
 
   ::selection {
     background: ${({ $isDark }) => ($isDark ? "#3b82f6" : "#2563eb")};
@@ -73,7 +88,12 @@ function GlobalStyle({ heroPage }) {
 
   const isDarkMode = theme === "light";
 
-  return <StyledGlobalStyle $isDark={isDarkMode} $hero={heroPage} />;
+  return (
+    <StyledGlobalStyle
+      $isDark={isDarkMode}
+      $hero={heroPage}
+    />
+  );
 }
 
 export default GlobalStyle;

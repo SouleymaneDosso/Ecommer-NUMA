@@ -543,6 +543,46 @@ function Header() {
 
   const isFavoritesPage = location.pathname === "/favoris";
 
+  useEffect(() => {
+  const root = document.documentElement;
+
+  const previousDesktopValue =
+    root.style.getPropertyValue("--numa-topbar-height");
+
+  const previousMobileValue =
+    root.style.getPropertyValue("--numa-topbar-height-mobile");
+
+  root.style.setProperty(
+    "--numa-topbar-height",
+    topBarVisible ? "50px" : "0px"
+  );
+
+  root.style.setProperty(
+    "--numa-topbar-height-mobile",
+    topBarVisible ? "46px" : "0px"
+  );
+
+  return () => {
+    if (previousDesktopValue) {
+      root.style.setProperty(
+        "--numa-topbar-height",
+        previousDesktopValue
+      );
+    } else {
+      root.style.removeProperty("--numa-topbar-height");
+    }
+
+    if (previousMobileValue) {
+      root.style.setProperty(
+        "--numa-topbar-height-mobile",
+        previousMobileValue
+      );
+    } else {
+      root.style.removeProperty("--numa-topbar-height-mobile");
+    }
+  };
+}, [topBarVisible]);
+
   /* =========================
      SCROLL HEADER
   ========================= */

@@ -1,4 +1,3 @@
-
 import {
   useState,
   useEffect,
@@ -39,7 +38,9 @@ const media = (url) => {
 };
 
 const genreOf = (genre) =>
-  String(genre || "").toLowerCase().trim();
+  String(genre || "")
+    .toLowerCase()
+    .trim();
 
 /* =========================================================
    ANIMATIONS
@@ -79,7 +80,7 @@ const PageWrapper = styled.main`
 
 const CollectionHeader = styled.header`
   position: sticky;
-  top: 25px;
+
   z-index: 90;
 
   width: 100%;
@@ -99,8 +100,7 @@ const CollectionHeader = styled.header`
   backdrop-filter: blur(16px);
 
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.07)")};
 
   @media (max-width: 600px) {
     min-height: 48px;
@@ -240,8 +240,7 @@ const CollectionInfo = styled.div`
   padding: 22px 4% 16px;
 
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
 
   @media (max-width: 600px) {
     padding: 16px 13px 12px;
@@ -433,8 +432,7 @@ const Validation = styled.div`
 
   font-size: 0.53rem;
   font-weight: 400;
-  color: ${({ $disponible }) =>
-    $disponible ? "#39815b" : "#b04439"};
+  color: ${({ $disponible }) => ($disponible ? "#39815b" : "#b04439")};
 
   svg {
     width: 10px;
@@ -524,7 +522,7 @@ const FilterPanel = styled.div`
   animation: ${fadeIn} 0.25s ease;
   @media (max-width: 600px) {
     width: 100%;
-  };
+  }
 `;
 
 const PanelHeader = styled.div`
@@ -533,8 +531,7 @@ const PanelHeader = styled.div`
   align-items: center;
   padding: 22px;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
 
   span {
     display: block;
@@ -634,8 +631,7 @@ const CategoryItem = styled.button`
 
   border: none;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
 
   background: transparent;
   color: inherit;
@@ -666,8 +662,7 @@ const SortOption = styled.button`
 
   border: none;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
 
   background: transparent;
   color: inherit;
@@ -690,21 +685,14 @@ const PanelFooter = styled.div`
   gap: 10px;
   padding: 16px 22px;
   border-top: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
 `;
 
 const FooterButton = styled.button`
   padding: 13px 8px;
   border: 1px solid
     ${({ $primary, $isdark }) =>
-      $primary
-        ? $isdark
-          ? "#fff"
-          : "#111"
-        : $isdark
-          ? "#444"
-          : "#ddd"};
+      $primary ? ($isdark ? "#fff" : "#111") : $isdark ? "#444" : "#ddd"};
 
   background: ${({ $primary, $isdark }) =>
     $primary ? ($isdark ? "#fff" : "#111") : "transparent"};
@@ -934,7 +922,7 @@ export default function Femme() {
           (product) =>
             product.images?.length &&
             genreOf(product.genre) === "femme" &&
-            !(product.precommande === true && product.disponible === false)
+            !(product.precommande === true && product.disponible === false),
         );
 
         setProducts(valid);
@@ -942,9 +930,7 @@ export default function Femme() {
         const indexes = {};
 
         valid.forEach((product) => {
-          const mainIndex = product.images.findIndex(
-            (img) => img.isMain
-          );
+          const mainIndex = product.images.findIndex((img) => img.isMain);
 
           indexes[product._id] = mainIndex >= 0 ? mainIndex : 0;
         });
@@ -956,9 +942,7 @@ export default function Femme() {
 
       if (v.status === "fulfilled") {
         const receivedVideos = Array.isArray(v.value?.videos)
-          ? v.value.videos.filter(
-              (video) => video?.url && video?.produitId
-            )
+          ? v.value.videos.filter((video) => video?.url && video?.produitId)
           : [];
 
         setVideos(receivedVideos);
@@ -988,16 +972,10 @@ export default function Femme() {
       .map((video) => {
         const id =
           typeof video.produitId === "object"
-            ? String(
-                video.produitId?._id ||
-                video.produitId?.id ||
-                ""
-              )
+            ? String(video.produitId?._id || video.produitId?.id || "")
             : String(video.produitId || "");
 
-        const product = allProducts.find(
-          (p) => String(p._id) === id
-        );
+        const product = allProducts.find((p) => String(p._id) === id);
 
         if (!product || genreOf(product.genre) !== "femme") {
           return null;
@@ -1019,9 +997,7 @@ export default function Femme() {
 
   const nextVideo = () => {
     if (videosByGenre.length > 1) {
-      setVideoIndex(
-        (previous) => (previous + 1) % videosByGenre.length
-      );
+      setVideoIndex((previous) => (previous + 1) % videosByGenre.length);
     }
   };
 
@@ -1094,18 +1070,12 @@ export default function Femme() {
   ======================================================= */
 
   const calculStock = (stockParVariation = {}) => {
-    return Object.values(stockParVariation).reduce(
-      (total, tailles) => {
-        return (
-          total +
-          Object.values(tailles || {}).reduce(
-            (v, n) => v + Number(n || 0),
-            0
-          )
-        );
-      },
-      0
-    );
+    return Object.values(stockParVariation).reduce((total, tailles) => {
+      return (
+        total +
+        Object.values(tailles || {}).reduce((v, n) => v + Number(n || 0), 0)
+      );
+    }, 0);
   };
 
   /* =======================================================
@@ -1130,7 +1100,7 @@ export default function Femme() {
         setFavorites(
           Array.isArray(data)
             ? data.map((f) => f.productId?._id).filter(Boolean)
-            : []
+            : [],
         );
       })
       .catch(console.error);
@@ -1158,13 +1128,9 @@ export default function Femme() {
 
       if (res.ok) {
         if (data.active) {
-          setFavorites((prev) =>
-            prev.includes(id) ? prev : [...prev, id]
-          );
+          setFavorites((prev) => (prev.includes(id) ? prev : [...prev, id]));
         } else {
-          setFavorites((prev) =>
-            prev.filter((f) => f !== id)
-          );
+          setFavorites((prev) => prev.filter((f) => f !== id));
         }
       }
     } catch (error) {
@@ -1187,8 +1153,7 @@ export default function Femme() {
           if (!product.images?.length) return;
 
           updated[product._id] =
-            ((prev[product._id] || 0) + 1) %
-            product.images.length;
+            ((prev[product._id] || 0) + 1) % product.images.length;
         });
 
         return updated;
@@ -1223,22 +1188,22 @@ export default function Femme() {
       tout: collectionProducts.length,
 
       haut: collectionProducts.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "haut"
+        (p) => p.categorie?.toLowerCase().trim() === "haut",
       ).length,
 
       bas: collectionProducts.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "bas"
+        (p) => p.categorie?.toLowerCase().trim() === "bas",
       ).length,
 
       robe: collectionProducts.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "robe"
+        (p) => p.categorie?.toLowerCase().trim() === "robe",
       ).length,
 
       chaussure: collectionProducts.filter(
-        (p) => p.categorie?.toLowerCase().trim() === "chaussure"
+        (p) => p.categorie?.toLowerCase().trim() === "chaussure",
       ).length,
     }),
-    [collectionProducts]
+    [collectionProducts],
   );
 
   const categories = [
@@ -1264,27 +1229,21 @@ export default function Femme() {
       filter === "tout"
         ? [...collectionProducts]
         : collectionProducts.filter(
-            (p) => p.categorie?.toLowerCase().trim() === filter
+            (p) => p.categorie?.toLowerCase().trim() === filter,
           );
 
     if (search.trim()) {
       filtered = filtered.filter((p) =>
-        p.title?.toLowerCase().includes(
-          search.toLowerCase().trim()
-        )
+        p.title?.toLowerCase().includes(search.toLowerCase().trim()),
       );
     }
 
     if (sort === "asc") {
-      filtered.sort(
-        (a, b) => Number(a.price) - Number(b.price)
-      );
+      filtered.sort((a, b) => Number(a.price) - Number(b.price));
     }
 
     if (sort === "desc") {
-      filtered.sort(
-        (a, b) => Number(b.price) - Number(a.price)
-      );
+      filtered.sort((a, b) => Number(b.price) - Number(a.price));
     }
 
     return filtered;
@@ -1292,7 +1251,7 @@ export default function Femme() {
 
   const filteredProducts = useMemo(
     () => allFilteredProducts.slice(0, limit),
-    [allFilteredProducts, limit]
+    [allFilteredProducts, limit],
   );
 
   /* =======================================================
@@ -1384,10 +1343,7 @@ export default function Femme() {
 
         <SkeletonGrid $isdark={$isdark}>
           {Array.from({ length: 8 }).map((_, index) => (
-            <SkeletonCard
-              key={index}
-              $isdark={$isdark}
-            />
+            <SkeletonCard key={index} $isdark={$isdark} />
           ))}
         </SkeletonGrid>
       </PageWrapper>
@@ -1413,9 +1369,7 @@ export default function Femme() {
       prixAvant > prixActuel;
 
     const reduction = hasDiscount
-      ? Math.round(
-          ((prixAvant - prixActuel) / prixAvant) * 100
-        )
+      ? Math.round(((prixAvant - prixActuel) / prixAvant) * 100)
       : 0;
 
     return (
@@ -1441,9 +1395,7 @@ export default function Femme() {
 
           {p.badge && <Badge>{p.badge}</Badge>}
 
-          {hasDiscount && (
-            <DiscountBadge>-{reduction}%</DiscountBadge>
-          )}
+          {hasDiscount && <DiscountBadge>-{reduction}%</DiscountBadge>}
 
           <Boutonsfavoris
             active={isFav}
@@ -1466,9 +1418,7 @@ export default function Femme() {
             </ProductPrice>
 
             {hasDiscount && (
-              <OldPrice>
-                {prixAvant.toLocaleString("fr-FR")} FCFA
-              </OldPrice>
+              <OldPrice>{prixAvant.toLocaleString("fr-FR")} FCFA</OldPrice>
             )}
           </PriceRow>
 
@@ -1519,26 +1469,21 @@ export default function Femme() {
             onEnded={nextVideo}
             onCanPlay={() => {
               videoRef.current?.play().catch((error) => {
-                console.warn(
-                  "Lecture vidéo impossible :",
-                  error
-                );
+                console.warn("Lecture vidéo impossible :", error);
               });
             }}
             onError={(e) => {
               console.error(
                 "Erreur de lecture vidéo :",
                 e.currentTarget.error,
-                activeVideo.videoUrl
+                activeVideo.videoUrl,
               );
 
               setVideoError(true);
             }}
           />
         ) : (
-          <VideoFallback $isdark={$isdark}>
-            Collection Femme
-          </VideoFallback>
+          <VideoFallback $isdark={$isdark}>Collection Femme</VideoFallback>
         )}
       </VideoHero>
 
@@ -1557,9 +1502,7 @@ export default function Femme() {
           <span>Les essentiels de la saison</span>
         </CollectionTitle>
 
-        <ResultCount>
-          {allFilteredProducts.length} pièces
-        </ResultCount>
+        <ResultCount>{allFilteredProducts.length} pièces</ResultCount>
       </CollectionInfo>
 
       {/* FILTRES ACTIFS */}
@@ -1574,47 +1517,33 @@ export default function Femme() {
               $isdark={$isdark}
               onClick={() => changeCollection("all")}
             >
-              {collectionView === "new"
-                ? "Nouveautés"
-                : "Promotions"}
+              {collectionView === "new" ? "Nouveautés" : "Promotions"}
               <FiX />
             </ActiveTag>
           )}
 
           {filter !== "tout" && (
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={() => setFilter("tout")}
-            >
+            <ActiveTag $isdark={$isdark} onClick={() => setFilter("tout")}>
               {categories.find((c) => c.value === filter)?.label}
               <FiX />
             </ActiveTag>
           )}
 
           {sort !== "default" && (
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={() => setSort("default")}
-            >
+            <ActiveTag $isdark={$isdark} onClick={() => setSort("default")}>
               {sortOptions.find((s) => s.value === sort)?.label}
               <FiX />
             </ActiveTag>
           )}
 
           {search.trim() && (
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={() => setSearch("")}
-            >
+            <ActiveTag $isdark={$isdark} onClick={() => setSearch("")}>
               {search}
               <FiX />
             </ActiveTag>
           )}
 
-          <ActiveTag
-            $isdark={$isdark}
-            onClick={resetFilters}
-          >
+          <ActiveTag $isdark={$isdark} onClick={resetFilters}>
             Tout effacer
           </ActiveTag>
         </ActiveFilters>
@@ -1628,9 +1557,7 @@ export default function Femme() {
             <EmptyState>
               <FiShoppingBag />
               <h3>Aucune pièce trouvée</h3>
-              <p>
-                Essayez une autre catégorie ou une autre recherche.
-              </p>
+              <p>Essayez une autre catégorie ou une autre recherche.</p>
             </EmptyState>
           ) : (
             filteredProducts.map((p, index) => (
@@ -1650,18 +1577,14 @@ export default function Femme() {
                   >
                     <img
                       src={media(editorialImage)}
-                      alt={
-                        editorialProduct?.title ||
-                        "Collection Femme"
-                      }
+                      alt={editorialProduct?.title || "Collection Femme"}
                       loading="lazy"
                     />
 
                     <EditorialCaption>
                       <span>NUMA — Collection Femme</span>
                       <strong>
-                        {editorialProduct?.title ||
-                          "L'art du détail"}
+                        {editorialProduct?.title || "L'art du détail"}
                       </strong>
                     </EditorialCaption>
                   </EditorialImage>
@@ -1676,9 +1599,7 @@ export default function Femme() {
 
       {allFilteredProducts.length > limit && (
         <LoadMoreWrapper>
-          <LoadMore
-            onClick={() => setLimit((prev) => prev + 12)}
-          >
+          <LoadMore onClick={() => setLimit((prev) => prev + 12)}>
             Voir plus
           </LoadMore>
         </LoadMoreWrapper>
@@ -1750,9 +1671,7 @@ export default function Femme() {
                     }}
                   >
                     <span>{category.label}</span>
-                    <small>
-                      {categoryCounts[category.value]} pièces
-                    </small>
+                    <small>{categoryCounts[category.value]} pièces</small>
                   </CategoryItem>
                 ))}
               </CategoryList>
@@ -1781,10 +1700,7 @@ export default function Femme() {
             </PanelBody>
 
             <PanelFooter $isdark={$isdark}>
-              <FooterButton
-                $isdark={$isdark}
-                onClick={resetFilters}
-              >
+              <FooterButton $isdark={$isdark} onClick={resetFilters}>
                 Réinitialiser
               </FooterButton>
 
@@ -1813,8 +1729,8 @@ export default function Femme() {
           <h2>Connexion requise</h2>
 
           <p>
-            Connectez-vous à votre compte pour ajouter cette pièce
-            à vos favoris et retrouver votre sélection plus tard.
+            Connectez-vous à votre compte pour ajouter cette pièce à vos favoris
+            et retrouver votre sélection plus tard.
           </p>
 
           <ModalButton

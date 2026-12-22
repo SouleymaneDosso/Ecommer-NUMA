@@ -56,7 +56,7 @@ const FooterEntry = styled.div`
   max-width: 1100px;
   margin: 0 auto;
   padding: 35px 20px 45px;
-
+background: linear-gradient(145deg, #ffffff, #f5f5f7 60%, #e8eaed);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -71,10 +71,10 @@ const FooterEntryButton = styled.button`
   padding: 12px 0;
 
   border: none;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid black;
 
   background: transparent;
-  color: #777;
+  color: black;
 
   font-size: 9px;
   font-weight: 800;
