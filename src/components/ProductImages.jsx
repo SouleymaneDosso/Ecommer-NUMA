@@ -301,10 +301,6 @@ function ProductModel({ url }) {
   const { scene } = useGLTF(url);
 
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
-  const stageRef = useRef(null);
-  const endTriggered = useRef(false);
-
-  const touchStartX = useRef(null);
 
   return (
     <Bounds fit clip observe margin={1.3}>
@@ -367,6 +363,7 @@ export default function ProductImages({
 
   const stageRef = useRef(null);
   const endTriggered = useRef(false);
+  const touchStartX = useRef(null);
 
   /* ========================================
      IMAGES
@@ -473,11 +470,11 @@ export default function ProductImages({
     const difference = touchStartX.current - touchEndX;
 
     if (Math.abs(difference) > 50) {
-      if (difference > 0) {
-        goTo(selectedIndex + 1);
-      } else {
-        goTo(selectedIndex - 1);
-      }
+      const nextIndex = difference > 0 ? selectedIndex + 1 : selectedIndex - 1;
+
+      const safeIndex = Math.max(0, Math.min(nextIndex, items.length - 1));
+
+      setSelectedIndex(safeIndex);
     }
 
     touchStartX.current = null;
