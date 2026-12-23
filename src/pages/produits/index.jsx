@@ -1,8 +1,7 @@
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import styled from "styled-components";
-import { FiArrowLeft, FiChevronUp } from "react-icons/fi";
 
 import AddToCartBar from "../../components/AddToCartBar";
 import ProductImages from "../../components/ProductImages";
@@ -13,279 +12,211 @@ import ProductDescription from "../../components/ProductDescription";
 import ProductDetailsInfo from "../../components/ProductDetailsInfo";
 
 // ======================================================
+// COULEURS DE L'AMBIANCE
+// ======================================================
+
+const COLOR_THEMES = {
+  bleu: { background: "#dceafa", foreground: "#171717", muted: "#555", border: "rgba(0,0,0,.12)" },
+  blue: { background: "#dceafa", foreground: "#171717", muted: "#555", border: "rgba(0,0,0,.12)" },
+  noir: { background: "#202020", foreground: "#ffffff", muted: "#cccccc", border: "rgba(255,255,255,.2)" },
+  black: { background: "#202020", foreground: "#ffffff", muted: "#cccccc", border: "rgba(255,255,255,.2)" },
+  blanc: { background: "#f4f4f1", foreground: "#171717", muted: "#666", border: "rgba(0,0,0,.12)" },
+  white: { background: "#f4f4f1", foreground: "#171717", muted: "#666", border: "rgba(0,0,0,.12)" },
+  beige: { background: "#e9dfd0", foreground: "#29251f", muted: "#665e53", border: "rgba(0,0,0,.12)" },
+  marron: { background: "#dfc9b4", foreground: "#302319", muted: "#6d5948", border: "rgba(0,0,0,.12)" },
+  brown: { background: "#dfc9b4", foreground: "#302319", muted: "#6d5948", border: "rgba(0,0,0,.12)" },
+  rouge: { background: "#f1dada", foreground: "#321c1c", muted: "#765454", border: "rgba(0,0,0,.12)" },
+  red: { background: "#f1dada", foreground: "#321c1c", muted: "#765454", border: "rgba(0,0,0,.12)" },
+  vert: { background: "#dce8dc", foreground: "#1d2b20", muted: "#536456", border: "rgba(0,0,0,.12)" },
+  green: { background: "#dce8dc", foreground: "#1d2b20", muted: "#536456", border: "rgba(0,0,0,.12)" },
+  rose: { background: "#f1dfe5", foreground: "#38242b", muted: "#745763", border: "rgba(0,0,0,.12)" },
+  pink: { background: "#f1dfe5", foreground: "#38242b", muted: "#745763", border: "rgba(0,0,0,.12)" },
+  gris: { background: "#e2e2e2", foreground: "#202020", muted: "#626262", border: "rgba(0,0,0,.12)" },
+  grey: { background: "#e2e2e2", foreground: "#202020", muted: "#626262", border: "rgba(0,0,0,.12)" },
+  gray: { background: "#e2e2e2", foreground: "#202020", muted: "#626262", border: "rgba(0,0,0,.12)" },
+};
+
+const getColorTheme = (color) => {
+  const normalized = String(
+    typeof color === "object" ? color?.name || color?.value || "" : color || ""
+  ).trim().toLowerCase();
+
+  return (
+    COLOR_THEMES[normalized] || {
+      background: "#eaeaea",
+      foreground: "#202020",
+      muted: "#666666",
+      border: "rgba(0,0,0,.12)",
+    }
+  );
+};
+
+// ======================================================
 // DESIGN
 // ======================================================
 
 const PageWrapper = styled.main`
   width: 100%;
-  height: 100svh;
-  min-height: 100svh;
+  min-height: 100vh;
   background: #fff;
   color: #171717;
-  overflow: hidden;
-  position: relative;
 
   * {
     box-sizing: border-box;
   }
 `;
 
-const GalleryBackground = styled.section`
-  position: relative;
+const ProductLayout = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: start;
   width: 100%;
-  height: calc(100svh - 190px);
-  min-height: 0;
+
+  @media (max-width: 850px) {
+    display: flex;
+    flex-direction: column;
+  }
+`;
+
+const GalleryColumn = styled.section`
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  min-height: 550px;
   overflow: hidden;
-  background: #fff;
+  background: #f7f7f7;
 
   > * {
     width: 100%;
     height: 100%;
   }
-`;
 
-const BackButton = styled.button`
-  position: absolute;
-  z-index: 20;
-  top: 22px;
-  left: 22px;
-  width: 42px;
-  height: 42px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: #171717;
-
-  cursor: pointer;
-  backdrop-filter: blur(12px);
-  transition: background 0.2s ease;
-
-  svg {
-    font-size: 18px;
-  }
-
-  &:hover {
-    background: #171717;
-    color: #fff;
-  }
-
-  @media (max-width: 600px) {
-    top: 15px;
-    left: 15px;
-    width: 38px;
-    height: 38px;
+  @media (max-width: 850px) {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
   }
 `;
 
 // ======================================================
-// BOTTOM SHEET
+// ZONE DYNAMIQUE SELON LA COULEUR
 // ======================================================
 
-const Sheet = styled.section`
-  position: fixed;
-  z-index: 30;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-
+const ColorAtmosphere = styled.section`
   width: 100%;
-  max-width: 1100px;
-  max-height: 94svh;
-  height: ${({ $height }) => `${$height}px`};
+  min-height: 100svh;
+  padding: clamp(28px, 5vw, 66px);
+  background: ${({ $background }) => $background};
+  color: ${({ $foreground }) => $foreground};
 
-  display: flex;
-  flex-direction: column;
+  transition:
+    background-color 550ms cubic-bezier(.22, 1, .36, 1),
+    color 350ms ease;
 
-  background: #fff;
-  border-radius: 0;
-  box-shadow: 0 -8px 35px rgba(0, 0, 0, 0.07);
-  overflow: hidden;
-
-  transition: ${({ $dragging }) =>
-    $dragging
-      ? "none"
-      : "height 420ms cubic-bezier(0.22, 1, 0.36, 1)"};
-
-  will-change: height;
-`;
-
-const SheetHandleArea = styled.div`
-  flex-shrink: 0;
-  width: 100%;
-  padding: 15px 28px 17px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  background: #fff;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-
-  &:active {
-    cursor: grabbing;
+  @media (max-width: 850px) {
+    min-height: auto;
+    padding: 32px 22px 45px;
   }
 `;
 
-const Handle = styled.div`
-  width: 38px;
-  height: 3px;
-  background: #999;
-  border-radius: 3px;
-  margin-bottom: 17px;
-`;
-
-const HandleHint = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 9px;
-
-  color: #888;
-  font-size: 9px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-
-  svg {
-    font-size: 12px;
-  }
-`;
-
-const SheetContent = styled.div`
-  flex: 1;
-  min-height: 0;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  padding: 30px 34px 60px;
-
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (max-width: 600px) {
-    padding: 30px 20px 45px;
-  }
-`;
-
-const SheetSummary = styled.div`
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-`;
-
-const SummaryText = styled.div`
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+const ProductHeader = styled.header`
+  padding-bottom: 28px;
+  border-bottom: 1px solid ${({ $border }) => $border};
 `;
 
 const ProductName = styled.h1`
-  margin: 0;
-  color: #171717;
-
+  margin: 0 0 13px;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(20px, 2.4vw, 28px);
+  font-size: clamp(30px, 3.5vw, 48px);
   font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.5px;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.12;
+  letter-spacing: -1.2px;
+  color: inherit;
 `;
 
-const ProductPrice = styled.span`
-  color: #555;
-  font-size: 13px;
+const ProductPrice = styled.div`
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.4px;
+  letter-spacing: .5px;
+  color: inherit;
 `;
 
-const Intro = styled.div`
-  padding: 12px 0 24px;
-  border-bottom: 1px solid #eee;
+const ProductBadge = styled.span`
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 7px 10px;
+  border: 1px solid ${({ $border }) => $border};
+  color: inherit;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+`;
+
+const IntroSection = styled.section`
+  padding: 30px 0;
+  border-bottom: 1px solid ${({ $border }) => $border};
 `;
 
 const Eyebrow = styled.div`
-  margin-bottom: 13px;
-  color: #999;
+  margin-bottom: 17px;
+  color: ${({ $muted }) => $muted};
   font-size: 9px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 2px;
   text-transform: uppercase;
 `;
 
-const Badge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 10px;
-  margin-bottom: 13px;
+const PurchaseSection = styled.section`
+  width: 100%;
+  padding: 30px 0;
+  border-bottom: 1px solid ${({ $border }) => $border};
 
-  background: #f5f5f5;
-  color: #333;
-  border: 1px solid #e8e8e8;
-
-  font-size: 9px;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
+  > * {
+    width: 100%;
+  }
 `;
 
-const PurchaseSection = styled.div`
-  padding: 24px 0;
-  border-bottom: 1px solid #eee;
+const DetailsSection = styled.section`
+  padding: 30px 0 10px;
 `;
 
-const DetailsSection = styled.div`
-  padding: 24px 0;
-  border-bottom: 1px solid #eee;
-`;
-
-const MoreSections = styled.div`
-  padding-top: 35px;
-`;
-
-const ContentSection = styled.section`
-  margin-bottom: 48px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0 0 22px;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 27px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
+const AdditionalSections = styled.section`
+  width: 100%;
+  padding: 75px clamp(22px, 6vw, 100px);
+  background: #fff;
   color: #171717;
 `;
 
-const SectionLabel = styled.div`
-  margin-bottom: 15px;
+const ContentSection = styled.section`
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 85px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+`;
+
+const SectionTitle = styled.h2`
+  margin: 0 0 30px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -.7px;
+`;
+
+const SectionEyebrow = styled.div`
+  margin-bottom: 14px;
   color: #999;
   font-size: 9px;
-  font-weight: 500;
   letter-spacing: 2px;
   text-transform: uppercase;
 `;
 
 const ErrorMessage = styled.div`
-  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -296,7 +227,7 @@ const ErrorMessage = styled.div`
 
   h2 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 400;
   }
 
@@ -306,43 +237,162 @@ const ErrorMessage = styled.div`
   }
 `;
 
+const AddedFeedback = styled.div`
+  position: fixed;
+  z-index: 100;
+  right: 22px;
+  bottom: 24px;
+  padding: 14px 20px;
+  background: #171717;
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: .3px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.13);
+  animation: appear .3s ease both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 600px) {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    text-align: center;
+  }
+`;
+
 // ======================================================
-// COMPONENT
+// PAGE PRODUIT
 // ======================================================
 
 export default function Produit() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [produit, setProduit] = useState(null);
+  const [videos, setVideos] = useState([]);
+
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [quantity, setQuantity] = useState(1);
+
   const [loading, setLoading] = useState(true);
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
-  const [sheetLevel, setSheetLevel] = useState("collapsed");
-  const [sheetHeight, setSheetHeight] = useState(190);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const currentHeight = useRef(190);
-  const sheetRef = useRef(null);
-
-  // Drag de la poignée
-  const draggingRef = useRef(false);
-  const dragStartY = useRef(0);
-  const dragStartHeight = useRef(190);
-
-  // Geste tactile sur le contenu
-  const touchStartY = useRef(0);
-  const touchStartHeight = useRef(190);
-  const touchMode = useRef(null);
-  const touchActive = useRef(false);
-
-  // Scroll souris / trackpad
-  const wheelTimer = useRef(null);
+  const colorTheme = getColorTheme(selectedColor);
 
   // ======================================================
-  // SEO DYNAMIQUE — PAGE PRODUIT NUMA
+  // CHARGEMENT DU PRODUIT ET DES VIDÉOS
+  // ======================================================
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchProduit() {
+      setLoading(true);
+      setProduit(null);
+      setVideos([]);
+      setSelectedColor(null);
+      setSelectedSize(null);
+      setQuantity(1);
+
+      const API_URL = import.meta.env.VITE_API_URL;
+
+      try {
+        const [productResult, videosResult] = await Promise.all([
+          fetch(`${API_URL}/api/produits/${id}`),
+          fetch(`${API_URL}/api/videos/produits`).catch(() => null),
+        ]);
+
+        if (!productResult.ok) {
+          throw new Error("Erreur lors du chargement du produit");
+        }
+
+        const data = await productResult.json();
+
+        let videosData = [];
+
+        if (videosResult?.ok) {
+          const response = await videosResult.json();
+          videosData = response?.videos || [];
+        }
+
+        if (!active) return;
+
+        setProduit(data);
+        setSelectedSize(data.tailles?.[0] || null);
+        setSelectedColor(data.couleurs?.[0] || null);
+
+        const productVideos = videosData
+          .filter((video) => {
+            const videoProductId =
+              typeof video.produitId === "object"
+                ? video.produitId?._id || video.produitId?.id
+                : video.produitId;
+
+            return (
+              video?.url &&
+              String(videoProductId) === String(data._id)
+            );
+          })
+          .map((video) => ({
+            ...video,
+            url: (() => {
+              try {
+                return new URL(
+                  video.url,
+                  API_URL || window.location.origin
+                ).href;
+              } catch {
+                return video.url;
+              }
+            })(),
+          }));
+
+        setVideos(productVideos);
+      } catch (error) {
+        console.error("Erreur produit :", error);
+
+        if (active) {
+          setProduit(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchProduit();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  // ======================================================
+  // CONFIRMATION D'AJOUT AU PANIER
+  // ======================================================
+
+  useEffect(() => {
+    if (!addedFeedback) return;
+
+    const timer = window.setTimeout(() => {
+      setAddedFeedback(false);
+    }, 2600);
+
+    return () => window.clearTimeout(timer);
+  }, [addedFeedback]);
+
+  // ======================================================
+  // SEO DYNAMIQUE ET DONNÉES STRUCTURÉES
   // ======================================================
 
   useEffect(() => {
@@ -392,33 +442,10 @@ export default function Produit() {
       element.setAttribute("content", content);
     };
 
-    setMeta(
-      'meta[name="description"]',
-      "name",
-      "description",
-      description
-    );
-
-    setMeta(
-      'meta[property="og:title"]',
-      "property",
-      "og:title",
-      title
-    );
-
-    setMeta(
-      'meta[property="og:description"]',
-      "property",
-      "og:description",
-      description
-    );
-
-    setMeta(
-      'meta[property="og:url"]',
-      "property",
-      "og:url",
-      productUrl
-    );
+    setMeta('meta[name="description"]', "name", "description", description);
+    setMeta('meta[property="og:title"]', "property", "og:title", title);
+    setMeta('meta[property="og:description"]', "property", "og:description", description);
+    setMeta('meta[property="og:url"]', "property", "og:url", productUrl);
 
     if (mainImage?.url) {
       setMeta(
@@ -429,9 +456,7 @@ export default function Produit() {
       );
     }
 
-    let canonical = document.head.querySelector(
-      'link[rel="canonical"]'
-    );
+    let canonical = document.head.querySelector('link[rel="canonical"]');
 
     if (!canonical) {
       canonical = document.createElement("link");
@@ -441,21 +466,19 @@ export default function Produit() {
 
     canonical.href = productUrl;
 
-    // Stock des variations
     const stockVariations = produit.stockParVariation || {};
 
     const variationStock = Object.values(stockVariations).reduce(
       (total, tailles) =>
         total +
         Object.values(tailles || {}).reduce(
-          (sum, quantity) => sum + Number(quantity || 0),
+          (sum, amount) => sum + Number(amount || 0),
           0
         ),
       0
     );
 
-    const hasVariationStock =
-      Object.keys(stockVariations).length > 0;
+    const hasVariationStock = Object.keys(stockVariations).length > 0;
 
     const totalStock = hasVariationStock
       ? variationStock
@@ -465,10 +488,7 @@ export default function Produit() {
 
     if (produit.precommande && produit.disponible !== false) {
       availability = "https://schema.org/PreOrder";
-    } else if (
-      produit.disponible !== false &&
-      totalStock > 0
-    ) {
+    } else if (produit.disponible !== false && totalStock > 0) {
       availability = "https://schema.org/InStock";
     }
 
@@ -479,14 +499,11 @@ export default function Produit() {
       description,
       image: imageUrls,
       sku: String(produit._id),
-
       brand: {
         "@type": "Brand",
         name: "NUMA",
       },
-
-      category: `${produit.genre} ${produit.categorie}`,
-
+      category: `${produit.genre || ""} ${produit.categorie || ""}`.trim(),
       ...(produit.averageRating > 0 && {
         aggregateRating: {
           "@type": "AggregateRating",
@@ -494,7 +511,6 @@ export default function Produit() {
           bestRating: 5,
         },
       }),
-
       offers: {
         "@type": "Offer",
         url: productUrl,
@@ -523,311 +539,7 @@ export default function Produit() {
   }, [produit]);
 
   // ======================================================
-  // NIVEAUX DU PANNEAU
-  // ======================================================
-
-  const getSnapPoints = useCallback(() => {
-    const height = window.innerHeight;
-
-    return {
-      collapsed: 190,
-      half: Math.round(height * 0.56),
-      expanded: Math.round(height * 0.9),
-    };
-  }, []);
-
-  const updateSheetHeight = useCallback(
-    (height) => {
-      const points = getSnapPoints();
-
-      const nextHeight = Math.max(
-        points.collapsed,
-        Math.min(points.expanded, height)
-      );
-
-      currentHeight.current = nextHeight;
-      setSheetHeight(nextHeight);
-    },
-    [getSnapPoints]
-  );
-
-  const snapToNearest = useCallback(() => {
-    const points = getSnapPoints();
-    const current = currentHeight.current;
-
-    const levels = [
-      { name: "collapsed", height: points.collapsed },
-      { name: "half", height: points.half },
-      { name: "expanded", height: points.expanded },
-    ];
-
-    const nearest = levels.reduce((best, level) =>
-      Math.abs(current - level.height) <
-      Math.abs(current - best.height)
-        ? level
-        : best
-    );
-
-    currentHeight.current = nearest.height;
-    setSheetHeight(nearest.height);
-    setSheetLevel(nearest.name);
-  }, [getSnapPoints]);
-
-  const setLevel = useCallback(
-    (level) => {
-      const points = getSnapPoints();
-      const nextHeight = points[level];
-
-      if (!nextHeight) return;
-
-      currentHeight.current = nextHeight;
-      setSheetHeight(nextHeight);
-      setSheetLevel(level);
-    },
-    [getSnapPoints]
-  );
-
-  // ======================================================
-  // OUVERTURE DU PANNEAU DEPUIS LA DERNIÈRE PHOTO
-  // ======================================================
-
-  const handleGalleryEnd = useCallback(() => {
-    setLevel("half");
-  }, [setLevel]);
-
-  // ======================================================
-  // CHARGEMENT PRODUIT
-  // ======================================================
-
-  useEffect(() => {
-    let active = true;
-
-    async function fetchProduit() {
-      setLoading(true);
-      setProduit(null);
-
-      try {
-        const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/produits/${id}`
-        );
-
-        if (!res.ok) {
-          throw new Error("Erreur lors du chargement du produit");
-        }
-
-        const data = await res.json();
-
-        if (!active) return;
-
-        setProduit(data);
-        setSelectedSize(data.tailles?.[0] || null);
-        setSelectedColor(data.couleurs?.[0] || null);
-        setQuantity(1);
-      } catch (error) {
-        console.error("Erreur produit :", error);
-
-        if (active) {
-          setProduit(null);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchProduit();
-
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  // ======================================================
-  // REDIMENSIONNEMENT
-  // ======================================================
-
-  useEffect(() => {
-    const handleResize = () => {
-      const points = getSnapPoints();
-      const nextHeight = points[sheetLevel] || points.collapsed;
-
-      currentHeight.current = nextHeight;
-      setSheetHeight(nextHeight);
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [sheetLevel, getSnapPoints]);
-
-  // ======================================================
-  // RÉINITIALISATION PRODUIT
-  // ======================================================
-
-  useEffect(() => {
-    setSheetLevel("collapsed");
-    setSheetHeight(190);
-    currentHeight.current = 190;
-
-    if (sheetRef.current) {
-      sheetRef.current.scrollTop = 0;
-    }
-  }, [id]);
-
-  // ======================================================
-  // NETTOYAGE
-  // ======================================================
-
-  useEffect(() => {
-    return () => {
-      if (wheelTimer.current) {
-        window.clearTimeout(wheelTimer.current);
-      }
-    };
-  }, []);
-
-  // ======================================================
-  // DRAG SUR LA POIGNÉE
-  // ======================================================
-
-  const handlePointerDown = (event) => {
-    draggingRef.current = true;
-    setIsDragging(true);
-
-    dragStartY.current = event.clientY;
-    dragStartHeight.current = currentHeight.current;
-
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  };
-
-  const handlePointerMove = (event) => {
-    if (!draggingRef.current) return;
-
-    const delta = dragStartY.current - event.clientY;
-
-    updateSheetHeight(dragStartHeight.current + delta);
-  };
-
-  const handlePointerUp = () => {
-    if (!draggingRef.current) return;
-
-    draggingRef.current = false;
-    setIsDragging(false);
-
-    snapToNearest();
-  };
-
-  // ======================================================
-  // SCROLL SOURIS / TRACKPAD DU PANNEAU
-  // ======================================================
-
-  const handleWheel = (event) => {
-    const points = getSnapPoints();
-    const content = sheetRef.current;
-
-    if (!content) return;
-
-    const direction = event.deltaY;
-    const scrollTop = content.scrollTop;
-
-    const canExpand =
-      direction > 0 &&
-      scrollTop <= 0 &&
-      currentHeight.current < points.expanded;
-
-    const canCollapse =
-      direction < 0 &&
-      scrollTop <= 0 &&
-      currentHeight.current > points.collapsed;
-
-    if (!canExpand && !canCollapse) return;
-
-    event.preventDefault();
-
-    updateSheetHeight(
-      currentHeight.current + direction * 0.65
-    );
-
-    if (wheelTimer.current) {
-      window.clearTimeout(wheelTimer.current);
-    }
-
-    wheelTimer.current = window.setTimeout(() => {
-      snapToNearest();
-    }, 160);
-  };
-
-  // ======================================================
-  // GESTION TACTILE DU PANNEAU
-  // ======================================================
-
-  const handleTouchStart = (event) => {
-    if (!event.touches?.length) return;
-
-    touchStartY.current = event.touches[0].clientY;
-    touchStartHeight.current = currentHeight.current;
-
-    touchMode.current = null;
-    touchActive.current = false;
-  };
-
-  const handleTouchMove = (event) => {
-    if (!event.touches?.length || !sheetRef.current) return;
-
-    const currentY = event.touches[0].clientY;
-    const delta = touchStartY.current - currentY;
-
-    const points = getSnapPoints();
-    const scrollTop = sheetRef.current.scrollTop;
-
-    if (!touchMode.current) {
-      if (
-        delta > 0 &&
-        scrollTop <= 0 &&
-        currentHeight.current < points.expanded
-      ) {
-        touchMode.current = "sheet";
-        touchActive.current = true;
-      } else if (
-        delta < 0 &&
-        scrollTop <= 0 &&
-        currentHeight.current > points.collapsed
-      ) {
-        touchMode.current = "sheet";
-        touchActive.current = true;
-      } else {
-        touchMode.current = "content";
-      }
-    }
-
-    if (touchMode.current === "content") return;
-
-    if (event.cancelable) {
-      event.preventDefault();
-    }
-
-    updateSheetHeight(
-      touchStartHeight.current + delta
-    );
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchActive.current) {
-      touchMode.current = null;
-      return;
-    }
-
-    touchActive.current = false;
-    touchMode.current = null;
-
-    snapToNearest();
-  };
-
-  // ======================================================
-  // ÉTATS
+  // ÉTATS DE CHARGEMENT ET ERREUR
   // ======================================================
 
   if (loading) {
@@ -881,82 +593,39 @@ export default function Produit() {
 
   return (
     <PageWrapper>
-      <GalleryBackground>
-        <ProductImages
-          images={orderedImages}
-          model3D={produit.model3D}
-          onReachEnd={handleGalleryEnd}
-        />
-      </GalleryBackground>
+      <ProductLayout>
+        <GalleryColumn>
+          <ProductImages
+            images={orderedImages}
+            videos={videos}
+            model3D={produit.model3D}
+          />
+        </GalleryColumn>
 
-      <Sheet
-        $height={sheetHeight}
-        $dragging={isDragging}
-      >
-        <SheetHandleArea
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          role="button"
-          tabIndex={0}
-          aria-label="Faire glisser pour afficher les informations du produit"
-          onKeyDown={(event) => {
-            if (event.key === "ArrowUp") {
-              event.preventDefault();
-
-              setLevel(
-                sheetLevel === "collapsed"
-                  ? "half"
-                  : "expanded"
-              );
-            }
-
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-
-              setLevel(
-                sheetLevel === "expanded"
-                  ? "half"
-                  : "collapsed"
-              );
-            }
-          }}
+        <ColorAtmosphere
+          $background={colorTheme.background}
+          $foreground={colorTheme.foreground}
+          $muted={colorTheme.muted}
+          $border={colorTheme.border}
         >
-          <Handle />
-
-          <SheetSummary>
-            <SummaryText>
-              <ProductName>{produit.title}</ProductName>
-
-              <ProductPrice>
-                {formattedPrice} FCFA
-              </ProductPrice>
-            </SummaryText>
-          </SheetSummary>
-
-          <HandleHint>
-            <FiChevronUp />
-            Glisser pour découvrir
-          </HandleHint>
-        </SheetHandleArea>
-
-        <SheetContent
-          ref={sheetRef}
-          onWheel={handleWheel}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-        >
-          <Intro>
+          <ProductHeader $border={colorTheme.border}>
             {badgeLabel && (
-              <Badge>
+              <ProductBadge $border={colorTheme.border}>
                 {badgeLabel}
-              </Badge>
+              </ProductBadge>
             )}
 
-            <Eyebrow>À propos de cette pièce</Eyebrow>
+            <ProductName>{produit.title}</ProductName>
+
+            <ProductPrice>
+              {formattedPrice} FCFA
+            </ProductPrice>
+          </ProductHeader>
+
+          <IntroSection $border={colorTheme.border}>
+            <Eyebrow $muted={colorTheme.muted}>
+              À propos de cette pièce
+            </Eyebrow>
 
             <ProductDescription
               description={produit.description}
@@ -968,10 +637,12 @@ export default function Produit() {
               productUrl={productUrl}
               sizeGuide={produit.sizeGuide || []}
             />
-          </Intro>
+          </IntroSection>
 
-          <PurchaseSection>
-            <SectionLabel>Votre sélection</SectionLabel>
+          <PurchaseSection $border={colorTheme.border}>
+            <Eyebrow $muted={colorTheme.muted}>
+              Votre sélection
+            </Eyebrow>
 
             <AddToCartBar
               produit={produit}
@@ -981,38 +652,47 @@ export default function Produit() {
               setSelectedSize={setSelectedSize}
               quantity={quantity}
               setQuantity={setQuantity}
+              onAdded={() => setAddedFeedback(true)}
             />
           </PurchaseSection>
 
           <DetailsSection>
-            <SectionLabel>Détails du produit</SectionLabel>
+            <Eyebrow $muted={colorTheme.muted}>
+              Détails du produit
+            </Eyebrow>
 
             <ProductDetailsInfo details={produit.details} />
           </DetailsSection>
+        </ColorAtmosphere>
+      </ProductLayout>
 
-          <MoreSections>
-            <ContentSection>
-              <Eyebrow>Votre expérience</Eyebrow>
+      <AdditionalSections>
+        <ContentSection>
+          <SectionEyebrow>Votre expérience</SectionEyebrow>
 
-              <SectionTitle>Les avis clients</SectionTitle>
+          <SectionTitle>Les avis clients</SectionTitle>
 
-              <Comments
-                commentaires={produit.commentaires}
-                produitId={produit._id}
-                userId={localStorage.getItem("userId")}
-              />
-            </ContentSection>
+          <Comments
+            commentaires={produit.commentaires}
+            produitId={produit._id}
+            userId={localStorage.getItem("userId")}
+          />
+        </ContentSection>
 
-            <ContentSection>
-              <Eyebrow>Notre sélection</Eyebrow>
+        <ContentSection>
+          <SectionEyebrow>Notre sélection</SectionEyebrow>
 
-              <SectionTitle>Vous pourriez aimer</SectionTitle>
+          <SectionTitle>Vous pourriez aimer</SectionTitle>
 
-              <Recommendations currentId={produit._id} />
-            </ContentSection>
-          </MoreSections>
-        </SheetContent>
-      </Sheet>
+          <Recommendations currentId={produit._id} />
+        </ContentSection>
+      </AdditionalSections>
+
+      {addedFeedback && (
+        <AddedFeedback>
+          Produit ajouté au panier
+        </AddedFeedback>
+      )}
     </PageWrapper>
   );
 }

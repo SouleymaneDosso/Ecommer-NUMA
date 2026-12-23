@@ -1,22 +1,20 @@
 
-import styled from "styled-components";
-import { useContext, useEffect, useState } from "react";
+import styled, { keyframes } from "styled-components";
+import { useContext, useEffect, useRef, useState } from "react";
 import { PanierContext } from "../Utils/Context";
-import { useNavigate } from "react-router-dom";
 import {
   FiCheck,
   FiShoppingBag,
   FiArrowRight,
   FiMinus,
   FiPlus,
-  FiX,
   FiShield,
   FiTruck,
 } from "react-icons/fi";
 
-/* ============================
-   COLOR MAP
-============================ */
+/* =========================================
+   COULEURS
+========================================= */
 
 const colorMap = {
   blanc: "#ffffff",
@@ -44,18 +42,57 @@ const colorMap = {
   gold: "#c6a45b",
 };
 
-/* ============================
-   STYLES
-============================ */
+const getColorValue = (color = "") => {
+  const normalized = color.toLowerCase().trim();
+  return colorMap[normalized] || normalized;
+};
 
-const Wrapper = styled.div`
-  width: 100%;
-  margin-top: 30px;
-  color: #191919;
-  font-family: inherit;
+const formatColor = (color) =>
+  color
+    ? color.charAt(0).toUpperCase() + color.slice(1)
+    : "";
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+const appear = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 `;
 
-const Section = styled.div`
+const successAnimation = keyframes`
+  0% { transform: scale(1); }
+  35% { transform: scale(0.97); }
+  70% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+`;
+
+const arrowAnimation = keyframes`
+  0% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+`;
+
+/* =========================================
+   CONTENU
+========================================= */
+
+const Wrapper = styled.div`
+ width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+`;
+
+const Section = styled.section`
   margin-bottom: 28px;
 `;
 
@@ -63,181 +100,154 @@ const SectionHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 14px;
 `;
 
 const SectionTitle = styled.h4`
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
   margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
 `;
 
 const SelectedValue = styled.span`
-  font-size: 12px;
   color: #888;
-  font-weight: 500;
+  font-size: 11px;
 `;
 
 const ColorList = styled.div`
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 11px;
 `;
 
 const ColorOption = styled.button`
-  width: 39px;
-  height: 39px;
+  width: 36px;
+  height: 36px;
   padding: 3px;
   border-radius: 50%;
-  border: ${({ $active }) =>
-    $active ? "1px solid #171717" : "1px solid #e5e5e5"};
-  background: white;
-  cursor: ${({ disabled }) => disabled ? "not-allowed" : "pointer"};
+  border: 1px solid ${({ $active }) =>
+    $active ? "#171717" : "#e5e5e5"};
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: ${({ disabled }) =>
+    disabled ? "not-allowed" : "pointer"};
   opacity: ${({ disabled }) => disabled ? 0.35 : 1};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease;
 
-  &:hover {
-    transform: ${({ disabled }) => disabled ? "none" : "scale(1.08)"};
+  &:hover:not(:disabled) {
+    transform: scale(1.08);
     border-color: #171717;
   }
 
   span {
-    width: 29px;
-    height: 29px;
+    width: 27px;
+    height: 27px;
     border-radius: 50%;
-    background: ${({ color }) => color};
-    border: 1px solid rgba(0,0,0,0.08);
+    background: ${({ $color }) => $color};
+    border: 1px solid rgba(0, 0, 0, 0.1);
   }
 `;
 
 const SizeList = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 8px;
 `;
 
 const SizeOption = styled.button`
-  min-width: 53px;
-  height: 46px;
-  padding: 0 15px;
-  background: ${({ $active }) => $active ? "#191919" : "#fff"};
-  color: ${({ $active }) => $active ? "#fff" : "#333"};
-  border: 1px solid ${({ $active }) => $active ? "#191919" : "#e6e6e6"};
-  font-size: 12px;
+  min-width: 48px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid ${({ $active }) =>
+    $active ? "#171717" : "#e5e5e5"};
+  background: ${({ $active }) =>
+    $active ? "#171717" : "#fff"};
+  color: ${({ $active }) =>
+    $active ? "#fff" : "#333"};
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.5px;
-  cursor: ${({ disabled }) => disabled ? "not-allowed" : "pointer"};
-  opacity: ${({ disabled }) => disabled ? 0.3 : 1};
-  transition: all 0.25s ease;
+  cursor: ${({ disabled }) =>
+    disabled ? "not-allowed" : "pointer"};
+  opacity: ${({ disabled }) => disabled ? 0.35 : 1};
+  transition: all 0.2s ease;
 
-  &:hover {
-    border-color: #191919;
-    background: ${({ disabled, $active }) =>
-      disabled ? "#fff" : $active ? "#333" : "#191919"};
-    color: ${({ disabled }) => disabled ? "#333" : "#fff"};
+  &:hover:not(:disabled) {
+    border-color: #171717;
+    background: #171717;
+    color: #fff;
   }
 `;
 
 const QuantityArea = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 15px;
-  flex-wrap: wrap;
 `;
 
 const QuantityBox = styled.div`
-  height: 53px;
+  height: 43px;
   display: flex;
   align-items: center;
   border: 1px solid #e5e5e5;
-  background: #fff;
 `;
 
 const QuantityButton = styled.button`
-  width: 39px;
+  width: 36px;
   height: 100%;
   border: none;
   background: transparent;
   display: grid;
   place-items: center;
-  cursor: ${({ disabled }) => disabled ? "not-allowed" : "pointer"};
   color: #555;
+  cursor: ${({ disabled }) =>
+    disabled ? "not-allowed" : "pointer"};
   opacity: ${({ disabled }) => disabled ? 0.3 : 1};
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: #000;
   }
 `;
 
 const QuantityValue = styled.span`
-  min-width: 30px;
+  min-width: 28px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 `;
 
 const StockMessage = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: ${({ $available }) => $available ? "#27845b" : "#b34a4a"};
-  margin-top: 14px;
+  gap: 7px;
+  margin-top: 12px;
+  color: #777;
+  font-size: 10px;
 
   span {
-    width: 7px;
-    height: 7px;
+    width: 5px;
+    height: 5px;
+    flex-shrink: 0;
     border-radius: 50%;
-    background: currentColor;
+    background: ${({ $available }) =>
+      $available ? "#171717" : "#aaa"};
   }
 `;
 
-const PurchaseButton = styled.button`
-  width: 100%;
-  min-height: 58px;
-  margin-top: 23px;
-  padding: 0 22px;
-  border: 1px solid #171717;
-  background: ${({ disabled }) => disabled ? "#aaa" : "#171717"};
-  color: #fff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: ${({ disabled }) => disabled ? "not-allowed" : "pointer"};
-  transition: all 0.3s ease;
-
-  span {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-  }
-
-  &:hover {
-    background: ${({ disabled }) => disabled ? "#aaa" : "#333"};
-  }
-
-  &:active {
-    transform: ${({ disabled }) => disabled ? "none" : "scale(0.99)"};
-  }
-`;
+/* =========================================
+   RÉASSURANCE
+========================================= */
 
 const Reassurance = styled.div`
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 20px;
   margin-top: 22px;
-  padding-top: 19px;
+  padding-top: 16px;
   border-top: 1px solid #ededed;
 
   div {
@@ -246,125 +256,166 @@ const Reassurance = styled.div`
     gap: 7px;
     color: #777;
     font-size: 10px;
-    font-weight: 500;
   }
 
   svg {
-    font-size: 14px;
-    flex-shrink: 0;
+    font-size: 13px;
   }
 
   @media (max-width: 400px) {
     flex-direction: column;
+    gap: 10px;
   }
 `;
 
-/* ============================
-   MODAL PREMIUM
-============================ */
+/* =========================================
+   ZONE DU BOUTON
+========================================= */
 
-const Overlay = styled.div`
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0,0,0,0.55);
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: fadeIn 0.25s ease;
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-`;
-
-const Modal = styled.div`
-  width: 100%;
-  max-width: 430px;
-  background: #fff;
-  padding: 38px 30px;
+const PurchaseArea = styled.div`
   position: relative;
-  text-align: center;
-  animation: slideUp 0.3s ease;
+  width: 100%;
+  min-height: 55px;
+  margin-top: 25px;
+  scroll-margin-bottom: 100px;
+`;
 
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+const FloatingDock = styled.div`
+  position: fixed;
+  z-index: 900;
+  left: 50%;
+  bottom: calc(17px + env(safe-area-inset-bottom));
+  width: min(440px, calc(100% - 32px));
+  transform: translateX(-50%);
+  padding: 0;
+  animation: ${appear} 0.35s ease both;
+  pointer-events: none;
+
+  > div {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 600px) {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
   }
 `;
 
-const CloseButton = styled.button`
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  border: none;
-  background: transparent;
-  font-size: 19px;
-  color: #777;
-  cursor: pointer;
-`;
-
-const SuccessIcon = styled.div`
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  background: #f0f5ef;
-  color: #477c4d;
-  display: grid;
-  place-items: center;
-  margin: 0 auto 22px;
-`;
-
-const ModalTitle = styled.h3`
-  font-size: 21px;
-  font-weight: 700;
-  margin: 0 0 10px;
-  letter-spacing: -0.5px;
-`;
-
-const ModalDescription = styled.p`
-  font-size: 13px;
-  line-height: 1.7;
-  color: #888;
-  margin: 0 0 27px;
-`;
-
-const ModalActions = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-const ModalButton = styled.button`
+const DockInner = styled.div`
   width: 100%;
-  min-height: 49px;
-  background: ${({ $secondary }) => $secondary ? "#fff" : "#171717"};
-  color: ${({ $secondary }) => $secondary ? "#171717" : "#fff"};
+  padding: 0;
+  background: transparent;
+`;
+
+const PurchaseButton = styled.button`
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 17px;
+  overflow: hidden;
+
   border: 1px solid #171717;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  border-radius: 2px;
+  background: #171717;
+  color: #fff;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  cursor: ${({ disabled }) =>
+    disabled ? "not-allowed" : "pointer"};
+  opacity: ${({ disabled }) => disabled ? 0.45 : 1};
+
+  transition:
+    transform 0.25s cubic-bezier(.2,.8,.2,1),
+    background 0.25s ease,
+    color 0.25s ease,
+    opacity 0.25s ease;
+
+  .button-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.15px;
+    text-transform: uppercase;
+  }
+
+  .button-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover:not(:disabled) {
+    background: #fff;
+    color: #171717;
+    transform: translateY(-2px);
+
+    .arrow-icon {
+      animation: ${arrowAnimation} 0.55s ease;
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 4px;
+  }
+
+  ${({ $success }) => $success && `
+    animation: ${successAnimation} 0.45s ease;
+    background: #fff;
+    color: #171717;
+  `}
+
+  @media (max-width: 600px) {
+    min-height: 46px;
+  }
+`;
+
+const Feedback = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  color: #171717;
+  font-size: 10px;
+  font-weight: 600;
+  animation: ${appear} 0.25s ease;
+
+  svg {
+    font-size: 12px;
+  }
+`;
+
+const CartLink = styled.button`
+  display: block;
+  margin: 8px auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  font-size: 10px;
   cursor: pointer;
-  transition: 0.2s;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:hover {
-    background: ${({ $secondary }) => $secondary ? "#f5f5f5" : "#333"};
+    color: #171717;
   }
 `;
 
-/* ============================
-   COMPONENT
-============================ */
+/* =========================================
+   COMPOSANT
+========================================= */
 
 export default function AddToCartBar({
   produit,
@@ -374,63 +425,193 @@ export default function AddToCartBar({
   setSelectedSize,
   quantity,
   setQuantity,
+  onAdded,
 }) {
   const { ajouterPanier } = useContext(PanierContext);
-  const [showModal, setShowModal] = useState(false);
-  const navigate = useNavigate();
 
-  const stockParVariation = produit.stockParVariation || {};
+  const [isAdding, setIsAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [isDockVisible, setIsDockVisible] = useState(true);
+
+  const purchaseAreaRef = useRef(null);
+  const stockParVariation = produit?.stockParVariation || {};
 
   const stockDisponible =
     selectedColor && selectedSize
       ? stockParVariation?.[selectedColor]?.[selectedSize] ?? 0
       : 0;
 
+  const canOrder =
+    Boolean(selectedColor && selectedSize) &&
+    stockDisponible > 0 &&
+    quantity > 0 &&
+    quantity <= stockDisponible;
+
+  /* =====================================
+     STOCK ET QUANTITÉ
+  ===================================== */
+
   useEffect(() => {
     if (stockDisponible === 0) {
-      setQuantity(1);
+      if (quantity !== 1) setQuantity(1);
     } else if (quantity > stockDisponible) {
       setQuantity(stockDisponible);
     }
   }, [stockDisponible, quantity, setQuantity]);
 
-  const canOrder =
-    Boolean(selectedColor && selectedSize && stockDisponible > 0);
+  useEffect(() => {
+    if (!added) return;
 
-  const handleAddToCart = () => {
-    if (!canOrder) return;
+    const timer = window.setTimeout(() => {
+      setAdded(false);
+    }, 2400);
 
-    ajouterPanier({
-      id: `${produit._id}_${selectedColor}_${selectedSize}`,
-      productId: produit._id,
-      nom: produit.title,
-      prix: produit.price,
-      image: produit.images?.find((i) => i.isMain)?.url,
-      quantite: quantity,
-      couleur: selectedColor,
-      taille: selectedSize,
-      stockDisponible,
-    });
+    return () => window.clearTimeout(timer);
+  }, [added]);
 
-    setShowModal(true);
+  useEffect(() => {
+    setAdded(false);
+  }, [selectedColor, selectedSize]);
+
+  /* =====================================
+     COMPORTEMENT STICKY / FLOTTANT
+
+     Le bouton est flottant tant que son
+     emplacement naturel n'est pas atteint.
+     À son niveau, il se rattache au bloc.
+     Une fois dépassé, il redevient flottant.
+  ===================================== */
+
+  useEffect(() => {
+    const element = purchaseAreaRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsDockVisible(!entry.isIntersecting);
+      },
+      {
+        root: null,
+        threshold: 0.95,
+        rootMargin: "0px 0px 0px 0px",
+      }
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
+  /* =====================================
+     AJOUT AU PANIER
+  ===================================== */
+
+  const handleAddToCart = async () => {
+    if (!canOrder || isAdding) return;
+
+    setIsAdding(true);
+
+    try {
+      await ajouterPanier({
+        id: `${produit._id}_${selectedColor}_${selectedSize}`,
+        productId: produit._id,
+        nom: produit.title,
+        prix: produit.price,
+        image: produit.images?.find((i) => i.isMain)?.url,
+        quantite: quantity,
+        couleur: selectedColor,
+        taille: selectedSize,
+        stockDisponible,
+      });
+
+      setAdded(true);
+
+      window.dispatchEvent(
+        new CustomEvent("numa:cart-added", {
+          detail: {
+            productName: produit.title,
+            color: selectedColor,
+            accentColor: getColorValue(selectedColor),
+          },
+        })
+      );
+
+      onAdded?.();
+    } catch (error) {
+      console.error("Erreur lors de l'ajout au panier :", error);
+    } finally {
+      setIsAdding(false);
+    }
   };
 
-  const parseColor = (color) =>
-    colorMap[color.toLowerCase()] || color.toLowerCase();
+  /* =====================================
+     BOUTON PARTAGÉ
+  ===================================== */
 
-  const formatColor = (color) =>
-    color ? color.charAt(0).toUpperCase() + color.slice(1) : "";
+  const renderPurchaseButton = () => (
+    <DockInner>
+      <PurchaseButton
+        type="button"
+        disabled={!canOrder || isAdding}
+        $success={added}
+        onClick={handleAddToCart}
+        aria-live="polite"
+      >
+        <span className="button-label">
+          {added ? (
+            <>
+              <FiCheck className="button-icon" />
+              Ajouté au panier
+            </>
+          ) : isAdding ? (
+            <>
+              <FiShoppingBag className="button-icon" />
+              Ajout en cours
+            </>
+          ) : (
+            <>
+              <FiShoppingBag className="button-icon" />
+              Ajouter au panier
+            </>
+          )}
+        </span>
+
+        {added ? (
+          <FiCheck className="button-icon" />
+        ) : (
+          <FiArrowRight className="button-icon arrow-icon" />
+        )}
+      </PurchaseButton>
+
+      {added && (
+        <Feedback role="status">
+          <FiCheck />
+          Article ajouté à votre panier
+        </Feedback>
+      )}
+
+      {added && (
+        <CartLink
+          type="button"
+          onClick={() => window.location.assign("/panier")}
+        >
+          Voir mon panier
+        </CartLink>
+      )}
+    </DockInner>
+  );
 
   return (
     <Wrapper>
-
       {/* COULEURS */}
 
       <Section>
         <SectionHeader>
-          <SectionTitle>Choisir la couleur</SectionTitle>
+          <SectionTitle>Couleur</SectionTitle>
           <SelectedValue>
-            {selectedColor ? formatColor(selectedColor) : "Sélectionnez"}
+            {selectedColor
+              ? formatColor(selectedColor)
+              : "Sélectionner"}
           </SelectedValue>
         </SectionHeader>
 
@@ -444,7 +625,7 @@ export default function AddToCartBar({
               <ColorOption
                 key={color}
                 type="button"
-                color={parseColor(color)}
+                $color={getColorValue(color)}
                 $active={selectedColor === color}
                 disabled={!available}
                 title={formatColor(color)}
@@ -468,9 +649,9 @@ export default function AddToCartBar({
 
       <Section>
         <SectionHeader>
-          <SectionTitle>Choisir la taille</SectionTitle>
+          <SectionTitle>Taille</SectionTitle>
           <SelectedValue>
-            {selectedSize || "Guide des tailles"}
+            {selectedSize || "Sélectionner"}
           </SelectedValue>
         </SectionHeader>
 
@@ -479,7 +660,8 @@ export default function AddToCartBar({
             const stock =
               stockParVariation?.[selectedColor]?.[size] ?? 0;
 
-            const available = Boolean(selectedColor) && stock > 0;
+            const available =
+              Boolean(selectedColor) && stock > 0;
 
             return (
               <SizeOption
@@ -507,7 +689,7 @@ export default function AddToCartBar({
           <SelectedValue>
             {stockDisponible > 0
               ? `${stockDisponible} disponible(s)`
-              : "En attente de sélection"}
+              : "Stock après sélection"}
           </SelectedValue>
         </SectionHeader>
 
@@ -516,7 +698,9 @@ export default function AddToCartBar({
             <QuantityButton
               type="button"
               disabled={!canOrder || quantity <= 1}
-              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              onClick={() =>
+                setQuantity(Math.max(1, quantity - 1))
+              }
               aria-label="Diminuer la quantité"
             >
               <FiMinus />
@@ -528,7 +712,9 @@ export default function AddToCartBar({
               type="button"
               disabled={!canOrder || quantity >= stockDisponible}
               onClick={() =>
-                setQuantity(Math.min(stockDisponible, quantity + 1))
+                setQuantity(
+                  Math.min(stockDisponible, quantity + 1)
+                )
               }
               aria-label="Augmenter la quantité"
             >
@@ -540,27 +726,12 @@ export default function AddToCartBar({
         <StockMessage $available={stockDisponible > 0}>
           <span />
           {!selectedColor || !selectedSize
-            ? "Veuillez choisir une couleur et une taille"
+            ? "Choisissez une couleur et une taille"
             : stockDisponible > 0
-            ? "Article disponible — prêt à être expédié"
-            : "Cette combinaison est actuellement indisponible"}
+            ? "Disponible — prêt à être expédié"
+            : "Combinaison indisponible"}
         </StockMessage>
       </Section>
-
-      {/* ACHAT */}
-
-      <PurchaseButton
-        type="button"
-        disabled={!canOrder}
-        onClick={handleAddToCart}
-      >
-        <span>
-          <FiShoppingBag size={17} />
-          Ajouter au panier
-        </span>
-
-        <FiArrowRight size={19} />
-      </PurchaseButton>
 
       {/* RÉASSURANCE */}
 
@@ -576,56 +747,19 @@ export default function AddToCartBar({
         </div>
       </Reassurance>
 
-      {/* MODAL */}
+      {/* EMPLACEMENT NATUREL DU BOUTON */}
 
-      {showModal && (
-        <Overlay onClick={() => setShowModal(false)}>
-          <Modal onClick={(e) => e.stopPropagation()}>
+      <PurchaseArea ref={purchaseAreaRef}>
+        {!isDockVisible && renderPurchaseButton()}
+      </PurchaseArea>
 
-            <CloseButton
-              type="button"
-              onClick={() => setShowModal(false)}
-              aria-label="Fermer"
-            >
-              <FiX />
-            </CloseButton>
+      {/* VERSION FLOTTANTE */}
 
-            <SuccessIcon>
-              <FiCheck size={28} />
-            </SuccessIcon>
-
-            <ModalTitle>
-              Ajouté avec succès !
-            </ModalTitle>
-
-            <ModalDescription>
-              <strong>{produit.title}</strong>
-              <br />
-              Votre article a été ajouté à votre panier.
-            </ModalDescription>
-
-            <ModalActions>
-              <ModalButton
-                type="button"
-                onClick={() => navigate("/panier")}
-              >
-                Voir mon panier
-                <FiArrowRight style={{ marginLeft: 8 }} />
-              </ModalButton>
-
-              <ModalButton
-                type="button"
-                $secondary
-                onClick={() => setShowModal(false)}
-              >
-                Continuer mes achats
-              </ModalButton>
-            </ModalActions>
-
-          </Modal>
-        </Overlay>
+      {isDockVisible && (
+        <FloatingDock>
+          {renderPurchaseButton()}
+        </FloatingDock>
       )}
-
     </Wrapper>
   );
 }
