@@ -1,5 +1,4 @@
-
-import styled, { keyframes } from "styled-components";
+import styled, { keyframes, css } from "styled-components";
 import { useContext, useEffect, useRef, useState } from "react";
 import { PanierContext } from "../Utils/Context";
 import {
@@ -48,9 +47,7 @@ const getColorValue = (color = "") => {
 };
 
 const formatColor = (color) =>
-  color
-    ? color.charAt(0).toUpperCase() + color.slice(1)
-    : "";
+  color ? color.charAt(0).toUpperCase() + color.slice(1) : "";
 
 /* =========================================
    ANIMATIONS
@@ -85,7 +82,7 @@ const arrowAnimation = keyframes`
 ========================================= */
 
 const Wrapper = styled.div`
- width: 100%;
+  width: 100%;
   max-width: none;
   margin: 0;
   padding: 0;
@@ -129,15 +126,15 @@ const ColorOption = styled.button`
   height: 36px;
   padding: 3px;
   border-radius: 50%;
-  border: 1px solid ${({ $active }) =>
-    $active ? "#171717" : "#e5e5e5"};
+  border: 1px solid ${({ $active }) => ($active ? "#171717" : "#e5e5e5")};
   background: #fff;
   display: grid;
   place-items: center;
-  cursor: ${({ disabled }) =>
-    disabled ? "not-allowed" : "pointer"};
-  opacity: ${({ disabled }) => disabled ? 0.35 : 1};
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
+  opacity: ${({ disabled }) => (disabled ? 0.35 : 1)};
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
 
   &:hover:not(:disabled) {
     transform: scale(1.08);
@@ -163,17 +160,13 @@ const SizeOption = styled.button`
   min-width: 48px;
   height: 40px;
   padding: 0 12px;
-  border: 1px solid ${({ $active }) =>
-    $active ? "#171717" : "#e5e5e5"};
-  background: ${({ $active }) =>
-    $active ? "#171717" : "#fff"};
-  color: ${({ $active }) =>
-    $active ? "#fff" : "#333"};
+  border: 1px solid ${({ $active }) => ($active ? "#171717" : "#e5e5e5")};
+  background: ${({ $active }) => ($active ? "#171717" : "#fff")};
+  color: ${({ $active }) => ($active ? "#fff" : "#333")};
   font-size: 11px;
   font-weight: 600;
-  cursor: ${({ disabled }) =>
-    disabled ? "not-allowed" : "pointer"};
-  opacity: ${({ disabled }) => disabled ? 0.35 : 1};
+  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
+  opacity: ${({ disabled }) => (disabled ? 0.35 : 1)};
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
@@ -204,9 +197,8 @@ const QuantityButton = styled.button`
   display: grid;
   place-items: center;
   color: #555;
-  cursor: ${({ disabled }) =>
-    disabled ? "not-allowed" : "pointer"};
-  opacity: ${({ disabled }) => disabled ? 0.3 : 1};
+  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
+  opacity: ${({ disabled }) => (disabled ? 0.3 : 1)};
 
   &:hover:not(:disabled) {
     color: #000;
@@ -234,8 +226,7 @@ const StockMessage = styled.div`
     height: 5px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: ${({ $available }) =>
-      $available ? "#171717" : "#aaa"};
+    background: ${({ $available }) => ($available ? "#171717" : "#aaa")};
   }
 `;
 
@@ -324,12 +315,11 @@ const PurchaseButton = styled.button`
   align-items: center;
   gap: 12px;
 
-  cursor: ${({ disabled }) =>
-    disabled ? "not-allowed" : "pointer"};
-  opacity: ${({ disabled }) => disabled ? 0.45 : 1};
+  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
+  opacity: ${({ disabled }) => (disabled ? 0.45 : 1)};
 
   transition:
-    transform 0.25s cubic-bezier(.2,.8,.2,1),
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     background 0.25s ease,
     color 0.25s ease,
     opacity 0.25s ease;
@@ -369,11 +359,13 @@ const PurchaseButton = styled.button`
     outline-offset: 4px;
   }
 
-  ${({ $success }) => $success && `
-    animation: ${successAnimation} 0.45s ease;
-    background: #fff;
-    color: #171717;
-  `}
+  ${({ $success }) =>
+    $success &&
+    css`
+      animation: ${successAnimation} 0.45s ease;
+      background: #fff;
+      color: #171717;
+    `}
 
   @media (max-width: 600px) {
     min-height: 46px;
@@ -438,7 +430,7 @@ export default function AddToCartBar({
 
   const stockDisponible =
     selectedColor && selectedSize
-      ? stockParVariation?.[selectedColor]?.[selectedSize] ?? 0
+      ? (stockParVariation?.[selectedColor]?.[selectedSize] ?? 0)
       : 0;
 
   const canOrder =
@@ -494,7 +486,7 @@ export default function AddToCartBar({
         root: null,
         threshold: 0.95,
         rootMargin: "0px 0px 0px 0px",
-      }
+      },
     );
 
     observer.observe(element);
@@ -533,7 +525,7 @@ export default function AddToCartBar({
             color: selectedColor,
             accentColor: getColorValue(selectedColor),
           },
-        })
+        }),
       );
 
       onAdded?.();
@@ -609,16 +601,14 @@ export default function AddToCartBar({
         <SectionHeader>
           <SectionTitle>Couleur</SectionTitle>
           <SelectedValue>
-            {selectedColor
-              ? formatColor(selectedColor)
-              : "Sélectionner"}
+            {selectedColor ? formatColor(selectedColor) : "Sélectionner"}
           </SelectedValue>
         </SectionHeader>
 
         <ColorList>
           {produit.couleurs?.map((color) => {
             const available = Object.values(
-              stockParVariation[color] || {}
+              stockParVariation[color] || {},
             ).some((stock) => stock > 0);
 
             return (
@@ -650,18 +640,14 @@ export default function AddToCartBar({
       <Section>
         <SectionHeader>
           <SectionTitle>Taille</SectionTitle>
-          <SelectedValue>
-            {selectedSize || "Sélectionner"}
-          </SelectedValue>
+          <SelectedValue>{selectedSize || "Sélectionner"}</SelectedValue>
         </SectionHeader>
 
         <SizeList>
           {produit.tailles?.map((size) => {
-            const stock =
-              stockParVariation?.[selectedColor]?.[size] ?? 0;
+            const stock = stockParVariation?.[selectedColor]?.[size] ?? 0;
 
-            const available =
-              Boolean(selectedColor) && stock > 0;
+            const available = Boolean(selectedColor) && stock > 0;
 
             return (
               <SizeOption
@@ -698,9 +684,7 @@ export default function AddToCartBar({
             <QuantityButton
               type="button"
               disabled={!canOrder || quantity <= 1}
-              onClick={() =>
-                setQuantity(Math.max(1, quantity - 1))
-              }
+              onClick={() => setQuantity(Math.max(1, quantity - 1))}
               aria-label="Diminuer la quantité"
             >
               <FiMinus />
@@ -712,9 +696,7 @@ export default function AddToCartBar({
               type="button"
               disabled={!canOrder || quantity >= stockDisponible}
               onClick={() =>
-                setQuantity(
-                  Math.min(stockDisponible, quantity + 1)
-                )
+                setQuantity(Math.min(stockDisponible, quantity + 1))
               }
               aria-label="Augmenter la quantité"
             >
@@ -728,8 +710,8 @@ export default function AddToCartBar({
           {!selectedColor || !selectedSize
             ? "Choisissez une couleur et une taille"
             : stockDisponible > 0
-            ? "Disponible — prêt à être expédié"
-            : "Combinaison indisponible"}
+              ? "Disponible — prêt à être expédié"
+              : "Combinaison indisponible"}
         </StockMessage>
       </Section>
 
@@ -755,11 +737,7 @@ export default function AddToCartBar({
 
       {/* VERSION FLOTTANTE */}
 
-      {isDockVisible && (
-        <FloatingDock>
-          {renderPurchaseButton()}
-        </FloatingDock>
-      )}
+      {isDockVisible && <FloatingDock>{renderPurchaseButton()}</FloatingDock>}
     </Wrapper>
   );
 }
