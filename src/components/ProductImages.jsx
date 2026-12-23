@@ -1,11 +1,4 @@
-
-import {
-  useState,
-  useEffect,
-  useMemo,
-  useRef,
-  useCallback,
-} from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import { Canvas } from "@react-three/fiber";
@@ -307,10 +300,11 @@ const CloseButton = styled(IconButton)`
 function ProductModel({ url }) {
   const { scene } = useGLTF(url);
 
-  const clonedScene = useMemo(
-    () => scene.clone(true),
-    [scene]
-  );
+  const clonedScene = useMemo(() => scene.clone(true), [scene]);
+  const stageRef = useRef(null);
+  const endTriggered = useRef(false);
+
+  const touchStartX = useRef(null);
 
   return (
     <Bounds fit clip observe margin={1.3}>
@@ -338,16 +332,9 @@ function ModelViewer({ url }) {
 
       <ambientLight intensity={1.5} />
 
-      <directionalLight
-        position={[4, 6, 5]}
-        intensity={2}
-        castShadow
-      />
+      <directionalLight position={[4, 6, 5]} intensity={2} castShadow />
 
-      <directionalLight
-        position={[-4, 2, -3]}
-        intensity={1}
-      />
+      <directionalLight position={[-4, 2, -3]} intensity={1} />
 
       <Environment preset="studio" />
 
@@ -394,7 +381,7 @@ export default function ProductImages({
           title: img.title || "",
           type: "image",
         })),
-    [images]
+    [images],
   );
 
   /* ========================================
@@ -410,17 +397,14 @@ export default function ProductImages({
           title: video.title || video.titre || "",
           type: "video",
         })),
-    [videos]
+    [videos],
   );
 
   /* ========================================
      MODELE 3D
   ======================================== */
 
-  const modelUrl =
-    typeof model3D === "string"
-      ? model3D
-      : model3D?.url || null;
+  const modelUrl = typeof model3D === "string" ? model3D : model3D?.url || null;
 
   /* ========================================
      ELEMENTS DE GALERIE
@@ -440,15 +424,13 @@ export default function ProductImages({
           ]
         : []),
     ],
-    [imageItems, videoItems, modelUrl]
+    [imageItems, videoItems, modelUrl],
   );
 
   const activeItem = items[selectedIndex] || items[0];
 
   const progress =
-    items.length > 1
-      ? ((selectedIndex + 1) / items.length) * 100
-      : 100;
+    items.length > 1 ? ((selectedIndex + 1) / items.length) * 100 : 100;
 
   /* ========================================
      NAVIGATION
@@ -456,10 +438,7 @@ export default function ProductImages({
 
   const goTo = useCallback(
     (index) => {
-      const safeIndex = Math.max(
-        0,
-        Math.min(index, items.length - 1)
-      );
+      const safeIndex = Math.max(0, Math.min(index, items.length - 1));
 
       setSelectedIndex(safeIndex);
 
@@ -470,7 +449,7 @@ export default function ProductImages({
         });
       }
     },
-    [items.length]
+    [items.length],
   );
 
   const handleStageScroll = useCallback(() => {
@@ -478,14 +457,31 @@ export default function ProductImages({
 
     if (!stage || !stage.clientWidth) return;
 
-    const index = Math.round(
-      stage.scrollLeft / stage.clientWidth
-    );
+    const index = Math.round(stage.scrollLeft / stage.clientWidth);
 
-    setSelectedIndex((previous) =>
-      previous === index ? previous : index
-    );
+    setSelectedIndex((previous) => (previous === index ? previous : index));
   }, []);
+
+  const handleFullscreenTouchStart = (event) => {
+    touchStartX.current = event.touches[0].clientX;
+  };
+
+  const handleFullscreenTouchEnd = (event) => {
+    if (touchStartX.current === null) return;
+
+    const touchEndX = event.changedTouches[0].clientX;
+    const difference = touchStartX.current - touchEndX;
+
+    if (Math.abs(difference) > 50) {
+      if (difference > 0) {
+        goTo(selectedIndex + 1);
+      } else {
+        goTo(selectedIndex - 1);
+      }
+    }
+
+    touchStartX.current = null;
+  };
 
   /* ========================================
      REINITIALISATION
@@ -564,17 +560,11 @@ export default function ProductImages({
         setIsFullscreen(false);
       }
 
-      if (
-        event.key === "ArrowRight" ||
-        event.key === "ArrowDown"
-      ) {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
         goTo(selectedIndex + 1);
       }
 
-      if (
-        event.key === "ArrowLeft" ||
-        event.key === "ArrowUp"
-      ) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
         goTo(selectedIndex - 1);
       }
     };
@@ -587,10 +577,7 @@ export default function ProductImages({
 
       window.scrollTo(0, scrollY);
 
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isFullscreen, selectedIndex, goTo]);
 
@@ -617,10 +604,11 @@ export default function ProductImages({
         <FullscreenVideo
           key={`fullscreen-video-${activeItem.url}`}
           src={activeItem.url}
-          controls
           autoPlay
           playsInline
-          controlsList="nodownload"
+          muted
+          loop
+          preload="auto"
         />
       );
     }
@@ -642,10 +630,7 @@ export default function ProductImages({
     if (item.type === "3d") {
       return (
         <ModelStage>
-          <ModelViewer
-            key={`model-${item.url}`}
-            url={item.url}
-          />
+          <ModelViewer key={`model-${item.url}`} url={item.url} />
         </ModelStage>
       );
     }
@@ -655,7 +640,6 @@ export default function ProductImages({
         <ProductVideo
           key={item.url}
           src={item.url}
-          controls
           playsInline
           muted
           loop
@@ -690,10 +674,7 @@ export default function ProductImages({
   return (
     <Wrapper>
       <Gallery>
-        <Stage
-          ref={stageRef}
-          onScroll={handleStageScroll}
-        >
+        <Stage ref={stageRef} onScroll={handleStageScroll}>
           {items.map((item, index) => (
             <Slide key={`${item.type}-${item.url}-${index}`}>
               {renderSlide(item, index)}
@@ -720,11 +701,11 @@ export default function ProductImages({
 
       {isFullscreen &&
         createPortal(
-          <Fullscreen
-            onClick={() => setIsFullscreen(false)}
-          >
+          <Fullscreen onClick={() => setIsFullscreen(false)}>
             <FullscreenContent
               onClick={(event) => event.stopPropagation()}
+              onTouchStart={handleFullscreenTouchStart}
+              onTouchEnd={handleFullscreenTouchEnd}
             >
               {renderFullscreenContent()}
             </FullscreenContent>
@@ -743,7 +724,7 @@ export default function ProductImages({
               </ProgressTrack>
             )}
           </Fullscreen>,
-          document.body
+          document.body,
         )}
     </Wrapper>
   );
