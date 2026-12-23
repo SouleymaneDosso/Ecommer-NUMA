@@ -1,3 +1,4 @@
+
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css } from "styled-components";
@@ -11,9 +12,10 @@ import {
   FiSearch,
   FiMenu,
   FiArrowUpRight,
+  FiCheck,
+  FiBookmark,
 } from "react-icons/fi";
 
-import { FiBookmark } from "react-icons/fi";
 import { HiBookmark } from "react-icons/hi2";
 
 import { ThemeContext, PanierContext } from "../../Utils/Context";
@@ -57,6 +59,17 @@ const menuReveal = keyframes`
   }
 `;
 
+const successReveal = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
 /* =========================
    TOP BAR
 ========================= */
@@ -71,13 +84,20 @@ const TopBar = styled.div`
 
   display: flex;
   align-items: center;
+  justify-content: center;
   overflow: hidden;
 
-  color: #fff;
-  background: #171717;
+  color: ${({ $textColor }) => $textColor || "#fff"};
+  background: ${({ $cartFeedback, $accentColor }) =>
+    $cartFeedback ? $accentColor : "#171717"};
+
   font-size: 10px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
+
+  transition:
+    background 0.45s ease,
+    color 0.45s ease;
 
   @media (max-width: 768px) {
     height: 46px;
@@ -135,19 +155,52 @@ const TopBarDot = styled.span`
   flex-shrink: 0;
 `;
 
+const CartSuccessMessage = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  height: 100%;
+  padding: 0 42px;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-align: center;
+
+  animation: ${successReveal} 0.35s ease both;
+
+  svg {
+    flex-shrink: 0;
+    font-size: 15px;
+    stroke-width: 2.5;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    gap: 8px;
+  }
+`;
+
 const CloseTopBar = styled.button`
   position: absolute;
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
+
   border: none;
   background: transparent;
-  color: #fff;
+  color: inherit;
+
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+
   padding: 8px;
 
   &:hover {
@@ -161,10 +214,12 @@ const CloseTopBar = styled.button`
 
 const HeaderWrapper = styled.header`
   position: fixed;
+
   top: ${({ $hidden, $topBarVisible }) => {
     if ($hidden) return "-76px";
     return $topBarVisible ? `${TOPBAR_HEIGHT}px` : "0px";
   }};
+
   left: 0;
   width: 100%;
   height: ${HEADER_HEIGHT}px;
@@ -211,13 +266,18 @@ const HeaderInner = styled.div`
   width: min(1440px, 94%);
   height: 100%;
   margin: auto;
+
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
 
   @media (max-width: 768px) {
-    width: 92%;
-    grid-template-columns: 1fr auto 1fr;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 4%;
+    box-sizing: border-box;
   }
 `;
 
@@ -287,6 +347,7 @@ const Logo = styled(Link)`
   @media (max-width: 768px) {
     font-size: 27px;
     letter-spacing: 6px;
+
   }
 `;
 
@@ -312,10 +373,13 @@ const IconButton = styled.button`
   color: ${({ $isdark }) => ($isdark ? "#202020" : "#fff")};
   cursor: pointer;
   padding: 5px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   font-size: 19px;
+
   transition:
     transform 0.3s ease,
     opacity 0.3s ease;
@@ -334,14 +398,18 @@ const CartCount = styled.span`
   position: absolute;
   top: -5px;
   right: -7px;
+
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
+
   border-radius: 50px;
   background: #b89b68;
   color: #fff;
+
   font-size: 9px;
   font-weight: 700;
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -352,9 +420,11 @@ const MobileMenuButton = styled(IconButton)`
 
   @media (max-width: 900px) {
     display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 5px;
   }
 `;
-
 const DesktopOnly = styled.div`
   display: flex;
 
@@ -372,21 +442,28 @@ const SearchPanel = styled.div`
   top: 100%;
   left: 0;
   width: 100%;
+
   padding: 24px 5%;
+
   background: ${({ $isdark }) => ($isdark ? "#fff" : "#191919")};
+
   border-top: 1px solid
     ${({ $isdark }) =>
       $isdark ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.08)"};
+
   animation: ${fadeSlide} 0.3s ease both;
 `;
 
 const SearchForm = styled.form`
   width: min(650px, 100%);
   margin: auto;
+
   display: flex;
   align-items: center;
+
   border-bottom: 1px solid
-    ${({ $isdark }) => ($isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)")};
+    ${({ $isdark }) =>
+      $isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)"};
 `;
 
 const SearchInput = styled.input`
@@ -394,13 +471,17 @@ const SearchInput = styled.input`
   border: none;
   outline: none;
   background: transparent;
+
   padding: 14px 4px;
+
   color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+
   font-size: 16px;
   letter-spacing: 1px;
 
   &::placeholder {
-    color: ${({ $isdark }) => ($isdark ? "#888" : "rgba(255,255,255,0.55)")};
+    color: ${({ $isdark }) =>
+      $isdark ? "#888" : "rgba(255,255,255,0.55)"};
   }
 `;
 
@@ -408,6 +489,7 @@ const SearchSubmit = styled.button`
   border: none;
   background: transparent;
   color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+
   font-size: 20px;
   cursor: pointer;
   padding: 8px;
@@ -421,11 +503,15 @@ const MobileOverlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 10000;
+
   background: ${({ $isdark }) => ($isdark ? "#f8f7f4" : "#171717")};
   color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+
   display: ${({ $open }) => ($open ? "flex" : "none")};
   flex-direction: column;
+
   padding: 30px 8% 45px;
+
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -442,13 +528,16 @@ const MobileMenuHeader = styled.div`
 const MobileLogo = styled.div`
   font-family: "Times New Roman", serif;
   font-size: 27px;
-  letter-spacing: 7px;
+  letter-spacing: 3px;
+  margin-top:14px;
+  transform: translateY(5px);
 `;
 
 const MobileClose = styled.button`
   border: none;
   background: transparent;
   color: inherit;
+   margin-top:15px;
   font-size: 25px;
   cursor: pointer;
 `;
@@ -463,12 +552,16 @@ const MenuLink = styled(Link)`
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   padding: 19px 0;
+
   border-bottom: 1px solid
     ${({ $isdark }) =>
       $isdark ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.15)"};
+
   color: inherit;
   text-decoration: none;
+
   font-family: "Times New Roman", serif;
   font-size: clamp(25px, 7vw, 38px);
   letter-spacing: 1px;
@@ -492,13 +585,16 @@ const MenuLink = styled(Link)`
 const MobileFooter = styled.div`
   margin-top: auto;
   padding-top: 40px;
+
   display: flex;
   flex-direction: column;
   gap: 16px;
+
   font-size: 11px;
   letter-spacing: 2px;
   text-transform: uppercase;
   opacity: 0.7;
+
   padding-bottom: 20px;
 `;
 
@@ -506,6 +602,45 @@ const MobileFooterLink = styled(Link)`
   color: inherit;
   text-decoration: none;
 `;
+
+/* =========================
+   CONTRASTE COULEUR
+========================= */
+
+const getReadableTextColor = (hexColor) => {
+  if (!hexColor || typeof hexColor !== "string") {
+    return "#ffffff";
+  }
+
+  let hex = hexColor.trim().replace("#", "");
+
+  if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+    hex = hex
+      .split("")
+      .map((char) => char + char)
+      .join("");
+  }
+
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) {
+    return "#ffffff";
+  }
+
+  const red = parseInt(hex.substring(0, 2), 16) / 255;
+  const green = parseInt(hex.substring(2, 4), 16) / 255;
+  const blue = parseInt(hex.substring(4, 6), 16) / 255;
+
+  const linearize = (value) =>
+    value <= 0.04045
+      ? value / 12.92
+      : Math.pow((value + 0.055) / 1.055, 2.4);
+
+  const luminance =
+    0.2126 * linearize(red) +
+    0.7152 * linearize(green) +
+    0.0722 * linearize(blue);
+
+  return luminance > 0.45 ? "#171717" : "#ffffff";
+};
 
 /* =========================
    COMPONENT
@@ -532,56 +667,107 @@ function Header() {
 
   const [topBarVisible, setTopBarVisible] = useState(true);
 
-  // Conserve la logique de thème du composant existant.
+  // État temporaire de confirmation du panier.
+  const [cartFeedback, setCartFeedback] = useState(null);
+
   const $isdark = theme === "dark";
 
   const isHome = location.pathname === "/";
 
   const totalItems = Array.isArray(ajouter)
-    ? ajouter.reduce((acc, item) => acc + (Number(item.quantite) || 0), 0)
+    ? ajouter.reduce(
+        (acc, item) => acc + (Number(item.quantite) || 0),
+        0
+      )
     : 0;
 
   const isFavoritesPage = location.pathname === "/favoris";
 
+  /* =========================
+     HAUTEUR TOP BAR
+  ========================= */
+
   useEffect(() => {
-  const root = document.documentElement;
+    const root = document.documentElement;
 
-  const previousDesktopValue =
-    root.style.getPropertyValue("--numa-topbar-height");
+    const previousDesktopValue =
+      root.style.getPropertyValue("--numa-topbar-height");
 
-  const previousMobileValue =
-    root.style.getPropertyValue("--numa-topbar-height-mobile");
+    const previousMobileValue =
+      root.style.getPropertyValue("--numa-topbar-height-mobile");
 
-  root.style.setProperty(
-    "--numa-topbar-height",
-    topBarVisible ? "50px" : "0px"
-  );
+    root.style.setProperty(
+      "--numa-topbar-height",
+      topBarVisible ? "50px" : "0px"
+    );
 
-  root.style.setProperty(
-    "--numa-topbar-height-mobile",
-    topBarVisible ? "46px" : "0px"
-  );
+    root.style.setProperty(
+      "--numa-topbar-height-mobile",
+      topBarVisible ? "46px" : "0px"
+    );
 
-  return () => {
-    if (previousDesktopValue) {
-      root.style.setProperty(
-        "--numa-topbar-height",
-        previousDesktopValue
-      );
-    } else {
-      root.style.removeProperty("--numa-topbar-height");
-    }
+    return () => {
+      if (previousDesktopValue) {
+        root.style.setProperty(
+          "--numa-topbar-height",
+          previousDesktopValue
+        );
+      } else {
+        root.style.removeProperty("--numa-topbar-height");
+      }
 
-    if (previousMobileValue) {
-      root.style.setProperty(
-        "--numa-topbar-height-mobile",
-        previousMobileValue
-      );
-    } else {
-      root.style.removeProperty("--numa-topbar-height-mobile");
-    }
-  };
-}, [topBarVisible]);
+      if (previousMobileValue) {
+        root.style.setProperty(
+          "--numa-topbar-height-mobile",
+          previousMobileValue
+        );
+      } else {
+        root.style.removeProperty("--numa-topbar-height-mobile");
+      }
+    };
+  }, [topBarVisible]);
+
+  /* =========================
+     ÉCOUTE AJOUT AU PANIER
+  ========================= */
+
+  useEffect(() => {
+    let feedbackTimer = null;
+
+    const handleCartAdded = (event) => {
+      const detail = event.detail || {};
+
+      const accentColor =
+        typeof detail.accentColor === "string" &&
+        detail.accentColor.trim()
+          ? detail.accentColor.trim()
+          : "#171717";
+
+      setCartFeedback({
+        accentColor,
+        textColor: getReadableTextColor(accentColor),
+      });
+
+      if (feedbackTimer) {
+        window.clearTimeout(feedbackTimer);
+      }
+
+      feedbackTimer = window.setTimeout(() => {
+        setCartFeedback(null);
+        feedbackTimer = null;
+      }, 3500);
+    };
+
+    window.addEventListener("numa:cart-added", handleCartAdded);
+
+    return () => {
+      window.removeEventListener("numa:cart-added", handleCartAdded);
+
+      if (feedbackTimer) {
+        window.clearTimeout(feedbackTimer);
+      }
+    };
+  }, []);
 
   /* =========================
      SCROLL HEADER
@@ -604,7 +790,9 @@ function Header() {
       setLastScrollY(currentScrollY);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -667,9 +855,15 @@ function Header() {
     setSearchOpen(false);
   };
 
+  /* =========================
+     THEME
+  ========================= */
+
   const toggleTheme = () => {
     const changeTheme =
-      themeContext?.themeToglle ?? themeContext?.ToggleTheme ?? (() => {});
+      themeContext?.themeToglle ??
+      themeContext?.ToggleTheme ??
+      (() => {});
 
     changeTheme();
   };
@@ -689,35 +883,50 @@ function Header() {
 
   return (
     <>
+      {/* =========================
+          TOP BAR
+      ========================= */}
+
       {topBarVisible && (
-        <TopBar>
-          <TopBarTrack>
-            {[0, 1].map((group) => (
-              <TopBarGroup key={group}>
-                <TopBarMessage to="/paiement-3x">
-                  <span>NUMA PRIVILEGE</span>
-                  Paiement en 3 fois : profitez maintenant, payez à votre rythme
-                  <FiArrowUpRight />
-                </TopBarMessage>
+        <TopBar
+          $cartFeedback={Boolean(cartFeedback)}
+          $accentColor={cartFeedback?.accentColor}
+          $textColor={cartFeedback?.textColor}
+        >
+          {cartFeedback ? (
+            <CartSuccessMessage key="cart-success">
+              <FiCheck />
+              <span>Produit ajouté au panier</span>
+            </CartSuccessMessage>
+          ) : (
+            <TopBarTrack>
+              {[0, 1].map((group) => (
+                <TopBarGroup key={group}>
+                  <TopBarMessage to="/paiement-3x">
+                    <span>NUMA PRIVILEGE</span>
+                    Paiement en 3 fois : profitez maintenant, payez à votre rythme
+                    <FiArrowUpRight />
+                  </TopBarMessage>
 
-                <TopBarDot />
+                  <TopBarDot />
 
-                <TopBarMessage to="/paiement-3x">
-                  Paiement à la livraison également disponible
-                  <FiArrowUpRight />
-                </TopBarMessage>
+                  <TopBarMessage to="/paiement-3x">
+                    Paiement à la livraison également disponible
+                    <FiArrowUpRight />
+                  </TopBarMessage>
 
-                <TopBarDot />
+                  <TopBarDot />
 
-                <TopBarMessage to="/collections">
-                  Découvrez nos collections exclusives
-                  <FiArrowUpRight />
-                </TopBarMessage>
+                  <TopBarMessage to="/collections">
+                    Découvrez nos collections exclusives
+                    <FiArrowUpRight />
+                  </TopBarMessage>
 
-                <TopBarDot />
-              </TopBarGroup>
-            ))}
-          </TopBarTrack>
+                  <TopBarDot />
+                </TopBarGroup>
+              ))}
+            </TopBarTrack>
+          )}
 
           <CloseTopBar
             type="button"
@@ -729,6 +938,10 @@ function Header() {
         </TopBar>
       )}
 
+      {/* =========================
+          HEADER PRINCIPAL
+      ========================= */}
+
       <HeaderWrapper
         $hidden={hidden}
         $transparent={isHome && !scrolled}
@@ -738,7 +951,11 @@ function Header() {
         <HeaderInner>
           <DesktopNav>
             {navLinks.map((item) => (
-              <NavLink key={item.path} to={item.path} $isdark={$isdark}>
+              <NavLink
+                key={item.path}
+                to={item.path}
+                $isdark={$isdark}
+              >
                 {item.label}
               </NavLink>
             ))}
@@ -807,7 +1024,9 @@ function Header() {
               aria-label="Mon panier"
             >
               <FiShoppingBag />
-              {totalItems > 0 && <CartCount>{totalItems}</CartCount>}
+              {totalItems > 0 && (
+                <CartCount>{totalItems}</CartCount>
+              )}
             </IconButton>
 
             <MobileMenuButton
@@ -821,9 +1040,14 @@ function Header() {
           </HeaderActions>
         </HeaderInner>
 
+        {/* RECHERCHE */}
+
         {searchOpen && (
           <SearchPanel $isdark={$isdark}>
-            <SearchForm onSubmit={handleSearch} $isdark={$isdark}>
+            <SearchForm
+              onSubmit={handleSearch}
+              $isdark={$isdark}
+            >
               <SearchInput
                 type="search"
                 placeholder="Que recherchez-vous ?"
@@ -845,6 +1069,10 @@ function Header() {
         )}
       </HeaderWrapper>
 
+      {/* =========================
+          MENU MOBILE
+      ========================= */}
+
       <MobileOverlay $open={menuOpen} $isdark={$isdark}>
         <MobileMenuHeader>
           <MobileLogo>NUMA</MobileLogo>
@@ -865,31 +1093,47 @@ function Header() {
               to={item.path}
               $isdark={$isdark}
               $open={menuOpen}
-              style={{ animationDelay: `${index * 0.07}s` }}
+              style={{
+                animationDelay: `${index * 0.07}s`,
+              }}
             >
               {item.label}
               <FiArrowUpRight />
             </MenuLink>
           ))}
 
-          <MenuLink to="/favoris" $isdark={$isdark} $open={menuOpen}>
+          <MenuLink
+            to="/favoris"
+            $isdark={$isdark}
+            $open={menuOpen}
+          >
             Mes favoris
             <FiBookmark />
           </MenuLink>
 
-          <MenuLink to="/compte" $isdark={$isdark} $open={menuOpen}>
+          <MenuLink
+            to="/compte"
+            $isdark={$isdark}
+            $open={menuOpen}
+          >
             Mon compte
             <FiArrowUpRight />
           </MenuLink>
 
-          <MenuLink to="/admin-livreur" $isdark={$isdark} $open={menuOpen}>
+          <MenuLink
+            to="/admin-livreur"
+            $isdark={$isdark}
+            $open={menuOpen}
+          >
             Espace livreur
             <FiArrowUpRight />
           </MenuLink>
         </MobileLinks>
 
         <MobileFooter>
-          <MobileFooterLink to="/apropo">À propos de NUMA</MobileFooterLink>
+          <MobileFooterLink to="/apropo">
+            À propos de NUMA
+          </MobileFooterLink>
 
           <MobileFooterLink to="/paiement-3x">
             Nos moyens de paiement
