@@ -1,13 +1,13 @@
-
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
+import { socket } from "../services/socket";
 
 function InscriptionLivreur() {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [telephone, setTelephone] = useState('');
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [telephone, setTelephone] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
@@ -20,9 +20,9 @@ function InscriptionLivreur() {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/livreurs/signup`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             username,
@@ -30,16 +30,20 @@ function InscriptionLivreur() {
             password,
             telephone,
           }),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (response.ok) {
         localStorage.setItem("tokenLivreur", data.token);
+
+        // Connexion Socket.IO après inscription
+        socket.connect();
+
         navigate("/admin-livreur");
       } else {
-        console.error('Inscription échouée:', data.message);
+        console.error("Inscription échouée:", data.message);
         alert(data.message || "L'inscription a échoué.");
       }
     } catch (error) {
@@ -62,7 +66,9 @@ function InscriptionLivreur() {
           </Logo>
 
           <BrandText>
-            <BrandName>DELIV<span>+</span></BrandName>
+            <BrandName>
+              DELIV<span>+</span>
+            </BrandName>
             <BrandSubtitle>ESPACE LIVREUR</BrandSubtitle>
           </BrandText>
         </Brand>
@@ -155,15 +161,11 @@ function InscriptionLivreur() {
           </InputRow>
 
           <Terms>
-            <CheckBox
-              type="checkbox"
-              id="terms"
-              required
-            />
+            <CheckBox type="checkbox" id="terms" required />
 
             <TermsText htmlFor="terms">
-              J'accepte les conditions d'utilisation et la politique
-              de confidentialité.
+              J'accepte les conditions d'utilisation et la politique de
+              confidentialité.
             </TermsText>
           </Terms>
 
@@ -185,15 +187,9 @@ function InscriptionLivreur() {
         </Form>
 
         <Footer>
-          <FooterText>
-            Vous avez déjà un compte ?
-          </FooterText>
+          <FooterText>Vous avez déjà un compte ?</FooterText>
 
-          <LoginButton
-            type="button"
-          >
-            Se connecter
-          </LoginButton>
+          <LoginButton type="button">Se connecter</LoginButton>
         </Footer>
 
         <Security>
@@ -336,14 +332,9 @@ const Logo = styled.div`
 
   border-radius: 14px;
 
-  background: linear-gradient(
-    135deg,
-    #ffbd2e,
-    #ff7a00
-  );
+  background: linear-gradient(135deg, #ffbd2e, #ff7a00);
 
-  box-shadow:
-    0 8px 25px rgba(255, 145, 0, 0.25);
+  box-shadow: 0 8px 25px rgba(255, 145, 0, 0.25);
 
   font-size: 23px;
 `;
@@ -426,11 +417,7 @@ const Title = styled.h2`
 `;
 
 const GradientText = styled.span`
-  background: linear-gradient(
-    90deg,
-    #ffd15a,
-    #ff8a00
-  );
+  background: linear-gradient(90deg, #ffd15a, #ff8a00);
 
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -515,7 +502,7 @@ const Input = styled.input`
 
   color: #fff;
 
-   font-size: 16px;
+  font-size: 16px;
 
   transition:
     border-color 0.25s ease,
@@ -589,12 +576,7 @@ const SubmitButton = styled.button`
   border: none;
   border-radius: 14px;
 
-  background: linear-gradient(
-    135deg,
-    #ffc43d 0%,
-    #ff9d00 50%,
-    #ff7200 100%
-  );
+  background: linear-gradient(135deg, #ffc43d 0%, #ff9d00 50%, #ff7200 100%);
 
   color: #111;
 
@@ -603,8 +585,7 @@ const SubmitButton = styled.button`
 
   cursor: pointer;
 
-  box-shadow:
-    0 12px 30px rgba(255, 145, 0, 0.2);
+  box-shadow: 0 12px 30px rgba(255, 145, 0, 0.2);
 
   transition:
     transform 0.25s ease,
@@ -616,8 +597,7 @@ const SubmitButton = styled.button`
 
     filter: brightness(1.08);
 
-    box-shadow:
-      0 16px 38px rgba(255, 145, 0, 0.3);
+    box-shadow: 0 16px 38px rgba(255, 145, 0, 0.3);
   }
 
   &:active:not(:disabled) {
@@ -733,4 +713,3 @@ const SecurityIcon = styled.span`
 `;
 
 export default InscriptionLivreur;
-

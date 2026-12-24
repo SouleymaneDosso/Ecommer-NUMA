@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
-
+import { socket } from "../services/socket";
 function ConnexionLivreur() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -24,9 +24,9 @@ function ConnexionLivreur() {
           },
           body: JSON.stringify({
             username,
-            password, 
+            password,
           }),
-        }
+        },
       );
 
       const data = await res.json();
@@ -38,9 +38,12 @@ function ConnexionLivreur() {
 
         return;
       }
-       localStorage.setItem("tokenLivreur", data.token);
-       navigate("/admin-livreur");
+      localStorage.setItem("tokenLivreur", data.token);
 
+      // Connexion Socket.IO après enregistrement du token
+      socket.connect();
+
+      navigate("/admin-livreur");
     } catch (error) {
       console.error("Erreur :", error);
       alert("Impossible de contacter le serveur.");
@@ -55,7 +58,6 @@ function ConnexionLivreur() {
       <BackgroundGlow className="glow-two" />
 
       <LoginCard>
-
         {/* ================= BRAND ================= */}
 
         <Brand>
@@ -68,9 +70,7 @@ function ConnexionLivreur() {
               DELIV<span>+</span>
             </BrandName>
 
-            <BrandSubtitle>
-              ESPACE LIVREUR
-            </BrandSubtitle>
+            <BrandSubtitle>ESPACE LIVREUR</BrandSubtitle>
           </BrandText>
         </Brand>
 
@@ -88,71 +88,52 @@ function ConnexionLivreur() {
           </Title>
 
           <Description>
-            Connectez-vous à votre espace pour gérer vos
-            livraisons et suivre votre activité.
+            Connectez-vous à votre espace pour gérer vos livraisons et suivre
+            votre activité.
           </Description>
         </Header>
 
         {/* ================= FORM ================= */}
 
         <Form onSubmit={connexion}>
-
           <InputGroup>
-            <Label htmlFor="username">
-              Nom d'utilisateur
-            </Label>
+            <Label htmlFor="username">Nom d'utilisateur</Label>
 
             <InputWrapper>
-              <InputIcon>
-                👤
-              </InputIcon>
+              <InputIcon>👤</InputIcon>
 
               <Input
                 id="username"
                 type="text"
                 placeholder="Votre nom d'utilisateur"
                 value={username}
-                onChange={(e) =>
-                  setUsername(e.target.value)
-                }
+                onChange={(e) => setUsername(e.target.value)}
                 required
               />
             </InputWrapper>
           </InputGroup>
 
           <InputGroup>
-            <Label htmlFor="password">
-              Mot de passe
-            </Label>
+            <Label htmlFor="password">Mot de passe</Label>
 
             <InputWrapper>
-              <InputIcon>
-                🔒
-              </InputIcon>
+              <InputIcon>🔒</InputIcon>
 
               <Input
                 id="password"
                 type="password"
                 placeholder="Votre mot de passe"
                 value={password}
-                onChange={(e) =>
-                  setPassword(e.target.value)
-                }
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </InputWrapper>
           </InputGroup>
 
-          <ForgotPassword>
-            Mot de passe oublié ?
-          </ForgotPassword>
+          <ForgotPassword>Mot de passe oublié ?</ForgotPassword>
 
-          <SubmitButton
-            type="submit"
-            disabled={loading}
-          >
+          <SubmitButton type="submit" disabled={loading}>
             <ButtonContent>
-
               {loading ? (
                 <>
                   <Spinner />
@@ -164,43 +145,30 @@ function ConnexionLivreur() {
                   <Arrow>→</Arrow>
                 </>
               )}
-
             </ButtonContent>
           </SubmitButton>
-
         </Form>
 
         {/* ================= REGISTER ================= */}
 
         <RegisterSection>
-
-          <RegisterText>
-            Vous n'avez pas encore de compte ?
-          </RegisterText>
+          <RegisterText>Vous n'avez pas encore de compte ?</RegisterText>
 
           <RegisterButton
             type="button"
-            onClick={() =>
-              navigate("/inscription-livreur")
-            }
+            onClick={() => navigate("/inscription-livreur")}
           >
             Créer un compte
           </RegisterButton>
-
         </RegisterSection>
 
         {/* ================= SECURITY ================= */}
 
         <Security>
-          <SecurityIcon>
-            🔐
-          </SecurityIcon>
+          <SecurityIcon>🔐</SecurityIcon>
 
-          <span>
-            Connexion sécurisée
-          </span>
+          <span>Connexion sécurisée</span>
         </Security>
-
       </LoginCard>
     </PageContainer>
   );
@@ -353,15 +321,9 @@ const Logo = styled.div`
 
   border-radius: 14px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #ffbd2e,
-      #ff7600
-    );
+  background: linear-gradient(135deg, #ffbd2e, #ff7600);
 
-  box-shadow:
-    0 10px 30px rgba(255, 145, 0, 0.25);
+  box-shadow: 0 10px 30px rgba(255, 145, 0, 0.25);
 
   font-size: 22px;
 `;
@@ -438,8 +400,7 @@ const BadgeDot = styled.span`
 
   background: #ffb51b;
 
-  box-shadow:
-    0 0 10px #ffb51b;
+  box-shadow: 0 0 10px #ffb51b;
 `;
 
 const Title = styled.h2`
@@ -457,12 +418,7 @@ const Title = styled.h2`
 `;
 
 const GradientText = styled.span`
-  background:
-    linear-gradient(
-      90deg,
-      #ffd15a,
-      #ff8500
-    );
+  background: linear-gradient(90deg, #ffd15a, #ff8500);
 
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -488,7 +444,6 @@ const Form = styled.form`
   display: flex;
 
   flex-direction: column;
-  
 
   gap: 19px;
 `;
@@ -534,53 +489,40 @@ const Input = styled.input`
 
   box-sizing: border-box;
 
-  padding:
-    0
-    15px
-    0
-    44px;
+  padding: 0 15px 0 44px;
 
   border-radius: 13px;
 
-  border: 1px solid
-    rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 
   outline: none;
 
-  background:
-    rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.035);
 
   color: white;
 
   font-size: 16px;
 
-  transition:
-    0.25s ease;
+  transition: 0.25s ease;
 
   &::placeholder {
     color: #555b67;
   }
 
   &:hover {
-    background:
-      rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.05);
   }
 
   &:focus {
-    border-color:
-      rgba(255, 176, 24, 0.65);
+    border-color: rgba(255, 176, 24, 0.65);
 
-    background:
-      rgba(255, 176, 24, 0.035);
+    background: rgba(255, 176, 24, 0.035);
 
     box-shadow:
-      0 0 0 3px
-        rgba(255, 176, 24, 0.08),
-      0 8px 25px
-        rgba(0, 0, 0, 0.12);
+      0 0 0 3px rgba(255, 176, 24, 0.08),
+      0 8px 25px rgba(0, 0, 0, 0.12);
 
-    transform:
-      translateY(-1px);
+    transform: translateY(-1px);
   }
 `;
 
@@ -626,13 +568,7 @@ const SubmitButton = styled.button`
 
   border-radius: 14px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #ffc43d,
-      #ff9d00,
-      #ff7200
-    );
+  background: linear-gradient(135deg, #ffc43d, #ff9d00, #ff7200);
 
   color: #111;
 
@@ -642,9 +578,7 @@ const SubmitButton = styled.button`
 
   cursor: pointer;
 
-  box-shadow:
-    0 12px 30px
-      rgba(255, 145, 0, 0.2);
+  box-shadow: 0 12px 30px rgba(255, 145, 0, 0.2);
 
   transition:
     transform 0.25s ease,
@@ -652,20 +586,15 @@ const SubmitButton = styled.button`
     filter 0.25s ease;
 
   &:hover:not(:disabled) {
-    transform:
-      translateY(-2px);
+    transform: translateY(-2px);
 
-    filter:
-      brightness(1.08);
+    filter: brightness(1.08);
 
-    box-shadow:
-      0 16px 38px
-        rgba(255, 145, 0, 0.3);
+    box-shadow: 0 16px 38px rgba(255, 145, 0, 0.3);
   }
 
   &:active:not(:disabled) {
-    transform:
-      translateY(0);
+    transform: translateY(0);
   }
 
   &:disabled {
@@ -693,8 +622,7 @@ const Arrow = styled.span`
   transition: 0.25s;
 
   ${SubmitButton}:hover & {
-    transform:
-      translateX(4px);
+    transform: translateX(4px);
   }
 `;
 
@@ -702,15 +630,13 @@ const Spinner = styled.span`
   width: 16px;
   height: 16px;
 
-  border: 2px solid
-    rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(0, 0, 0, 0.25);
 
   border-top-color: #111;
 
   border-radius: 50%;
 
-  animation:
-    spin 0.7s linear infinite;
+  animation: spin 0.7s linear infinite;
 
   @keyframes spin {
     to {
@@ -784,9 +710,7 @@ const Security = styled.div`
 
   padding-top: 20px;
 
-  border-top:
-    1px solid
-    rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 
   color: #555b67;
 

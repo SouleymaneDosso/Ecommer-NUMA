@@ -326,11 +326,13 @@ export default function CompteClient() {
   // LOGOUT
   // ======================================================
 
-  const logout = () => {
-    localStorage.removeItem("token");
+ const logout = () => {
+  socket.disconnect();
 
-    navigate("/login");
-  };
+  localStorage.removeItem("token");
+
+  navigate("/login");
+};
 
   // ======================================================
   // TOTAL PAYÉ
