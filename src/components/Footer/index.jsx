@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
 import {
@@ -7,7 +8,6 @@ import {
   FiFacebook,
   FiInstagram,
   FiChevronDown,
-  FiArrowUpRight,
 } from "react-icons/fi";
 import { FaTiktok } from "react-icons/fa6";
 import { useTranslation } from "react-i18next";
@@ -29,10 +29,24 @@ const fadeIn = keyframes`
   }
 `;
 
-const spin = keyframes`
-  to {
-    transform: rotate(360deg);
+const overlayFade = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+
+const panelFade = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+`;
+
+const spin = keyframes`
+  to { transform: rotate(360deg); }
 `;
 
 /* =========================================================
@@ -171,7 +185,7 @@ const EmailInput = styled.input`
   outline: none;
   background: transparent;
   color: #000;
-  font-size: 13px;
+  font-size: 16px;
 
   &::placeholder {
     color: #999;
@@ -435,48 +449,99 @@ const CookiePreferences = styled.div`
 `;
 
 /* =========================================================
-   COOKIE BANNER
+   COOKIE MODAL — CENTRAGE PAR OVERLAY + PORTAL
 ========================================================= */
 
-const CookieBanner = styled.div`
+const CookieOverlay = styled.div`
   position: fixed;
   z-index: 20000;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  width: min(94vw, 420px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
   padding: 20px;
-  display: ${({ $visible }) => ($visible ? "flex" : "none")};
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+
+  animation: ${overlayFade} 0.25s ease both;
+`;
+
+const CookieBanner = styled.div`
+  position: relative;
+  flex: 0 1 420px;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  padding: 26px;
+
+  display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 17px;
+
   background: #fff;
   color: #000;
   border: 1px solid #000;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
-  animation: ${fadeIn} 0.3s ease both;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+
+  animation: ${panelFade} 0.3s ease both;
+
+  @media (max-width: 480px) {
+    flex-basis: 100%;
+    padding: 22px 19px;
+  }
+`;
+
+const CookieEyebrow = styled.span`
+  color: #777;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+`;
+
+const CookieTitle = styled.h3`
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.7px;
+  line-height: 1.15;
 `;
 
 const CookieText = styled.p`
   margin: 0;
   font-size: 12px;
-  line-height: 1.7;
+  line-height: 1.8;
   color: #666;
 `;
 
 const CookieButtons = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 9px;
+  width: 100%;
 `;
 
 const CookieButton = styled.button`
-  padding: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 8px;
   border: 1px solid #000;
   background: ${({ $primary }) => ($primary ? "#000" : "#fff")};
   color: ${({ $primary }) => ($primary ? "#fff" : "#000")};
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 
   &:hover {
     background: ${({ $primary }) => ($primary ? "#333" : "#eee")};
@@ -491,26 +556,37 @@ const ModalOverlay = styled.div`
   position: fixed;
   z-index: 30000;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  padding: 20px;
+  box-sizing: border-box;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(5px);
+  animation: ${overlayFade} 0.25s ease both;
 `;
 
 const ModalBox = styled.div`
   position: relative;
-  width: min(92vw, 460px);
-  max-height: 90svh;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 40px);
   overflow-y: auto;
+  box-sizing: border-box;
   padding: 30px;
+
   display: flex;
   flex-direction: column;
   gap: 15px;
+
   background: #fff;
   color: #000;
-  animation: ${fadeIn} 0.35s ease both;
+  animation: ${panelFade} 0.3s ease both;
 
   @media (max-width: 500px) {
     padding: 24px 20px;
@@ -533,6 +609,7 @@ const ModalText = styled.p`
 `;
 
 const CloseBtn = styled.button`
+  min-height: 44px;
   padding: 13px;
   border: 1px solid #000;
   background: #fff;
@@ -594,7 +671,7 @@ export default function Footer() {
   }, []);
 
   /* =======================================================
-     NEWSLETTER SUCCESS MESSAGE
+     SUCCESS MESSAGE
   ======================================================= */
 
   useEffect(() => {
@@ -619,7 +696,7 @@ export default function Footer() {
     if (!email.trim()) return;
 
     if (consent !== "true") {
-      alert("Vous devez accepter les cookies marketing.");
+      alert("Veuillez accepter les cookies marketing pour vous inscrire à notre newsletter.");
       return;
     }
 
@@ -748,12 +825,12 @@ export default function Footer() {
         <FooterIntro>
           <div>
             <IntroLabel>NUMA — NOTRE UNIVERS</IntroLabel>
-            <IntroTitle>THE ART OF BEING YOU.</IntroTitle>
+            <IntroTitle>BEYOND ORDINARY.</IntroTitle>
           </div>
 
           <IntroText>
-            Une vision contemporaine de la mode, pensée pour celles et ceux
-            qui aiment les pièces fortes, simples et intemporelles.
+            Affirmez votre style. Cultivez votre singularité.
+            Exprimez votre aura.
           </IntroText>
         </FooterIntro>
 
@@ -768,8 +845,9 @@ export default function Footer() {
             </NewsletterTitle>
 
             <NewsletterSubtitle>
-              Recevez nos nouvelles collections, nos inspirations et nos
-              offres exclusives directement dans votre boîte mail.
+              Découvrez nos nouvelles collections, nos inspirations
+              et nos actualités en avant-première. Recevez l’essentiel
+              de NUMA directement dans votre boîte mail.
             </NewsletterSubtitle>
           </NewsletterContent>
 
@@ -777,10 +855,10 @@ export default function Footer() {
             <NewsletterForm onSubmit={handleNewsletterSubmit}>
               <EmailInput
                 type="email"
-                placeholder="Votre adresse email"
+                placeholder="Votre adresse e-mail"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                aria-label="Adresse email"
+                aria-label="Adresse e-mail"
                 required
               />
 
@@ -797,7 +875,7 @@ export default function Footer() {
 
             {messagevue && (
               <ConfirmationText>
-                ✓ Inscription réussie
+                ✓ Votre inscription a bien été prise en compte.
               </ConfirmationText>
             )}
           </div>
@@ -808,11 +886,13 @@ export default function Footer() {
         <FooterMain>
           <BrandColumn>
             <Brand>NUMA</Brand>
-            <BrandCaption>THE ART OF BEING YOU</BrandCaption>
+            <BrandCaption>BEYOND ORDINARY</BrandCaption>
 
             <BrandText>
-              Une vision contemporaine de la mode, pensée pour celles et
-              ceux qui aiment les pièces fortes, simples et intemporelles.
+              Vision. Rigueur. Exigence.
+              <br />
+              NUMA célèbre une mode de caractère et aspire à faire rayonner
+              une vision singulière du style, au-delà des tendances.
             </BrandText>
 
             <SocialRow>
@@ -885,82 +965,119 @@ export default function Footer() {
         </FooterBottom>
       </FooterWrapper>
 
-      {/* COOKIE BANNER */}
+      {/* COOKIE MODAL — PORTAL DIRECTEMENT DANS LE BODY */}
 
-      <CookieBanner $visible={cookieVisible}>
-        <CookieText>
-          Nous utilisons des cookies pour améliorer votre expérience et, avec
-          votre accord, envoyer des communications marketing.
-        </CookieText>
-
-        <CookieButtons>
-          <CookieButton
-            $primary
-            type="button"
-            onClick={() => handleCookieConsent(true)}
+      {cookieVisible &&
+        createPortal(
+          <CookieOverlay
+            onClick={() => setCookieVisible(false)}
+            role="presentation"
           >
-            Accepter
-          </CookieButton>
-
-          <CookieButton
-            type="button"
-            onClick={() => handleCookieConsent(false)}
-          >
-            Refuser
-          </CookieButton>
-        </CookieButtons>
-      </CookieBanner>
-
-      {/* NEWSLETTER MODAL */}
-
-      {newsletterVisible && (
-        <ModalOverlay>
-          <ModalBox>
-            <Eyebrow>NUMA EXCLUSIVE</Eyebrow>
-
-            <ModalTitle>Newsletter exclusive.</ModalTitle>
-
-            <ModalText>
-              Recevez nos nouvelles collections, nos inspirations et nos
-              offres privées.
-            </ModalText>
-
-            <NewsletterForm onSubmit={handleNewsletterSubmit}>
-              <EmailInput
-                type="email"
-                placeholder="Votre adresse email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoFocus
-                required
-              />
-
-              <SubmitButton type="submit" disabled={loading}>
-                {loading ? (
-                  <Spinner />
-                ) : (
-                  <>
-                    S’inscrire <FiSend />
-                  </>
-                )}
-              </SubmitButton>
-            </NewsletterForm>
-
-            {messagevue && (
-              <ConfirmationText>
-                ✓ Inscription réussie
-              </ConfirmationText>
-            )}
-
-            <CloseBtn
-              type="button"
-              onClick={handleCloseNewsletter}
+            <CookieBanner
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cookie-title"
+              onClick={(e) => e.stopPropagation()}
             >
-              Fermer
-            </CloseBtn>
-          </ModalBox>
-        </ModalOverlay>
-      )}
+              <CookieEyebrow>NUMA — VOTRE CONFIDENTIALITÉ</CookieEyebrow>
+
+              <CookieTitle id="cookie-title">
+                Votre expérience, vos choix.
+              </CookieTitle>
+
+              <CookieText>
+                Nous utilisons des cookies essentiels au bon fonctionnement
+                du site. Avec votre accord, nous pouvons également utiliser
+                des cookies marketing afin de vous proposer des actualités
+                et des communications adaptées à vos centres d’intérêt.
+                Vous pouvez accepter ou refuser ces cookies à tout moment.
+              </CookieText>
+
+              <CookieButtons>
+                <CookieButton
+                  $primary
+                  type="button"
+                  onClick={() => handleCookieConsent(true)}
+                >
+                  Accepter
+                </CookieButton>
+
+                <CookieButton
+                  type="button"
+                  onClick={() => handleCookieConsent(false)}
+                >
+                  Refuser
+                </CookieButton>
+              </CookieButtons>
+            </CookieBanner>
+          </CookieOverlay>,
+          document.body
+        )}
+
+      {/* NEWSLETTER MODAL — PORTAL DIRECTEMENT DANS LE BODY */}
+
+      {newsletterVisible &&
+        createPortal(
+          <ModalOverlay
+            onClick={handleCloseNewsletter}
+            role="presentation"
+          >
+            <ModalBox
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="newsletter-modal-title"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Eyebrow>NUMA EXCLUSIVE</Eyebrow>
+
+              <ModalTitle id="newsletter-modal-title">
+                L’univers NUMA, en avant-première.
+              </ModalTitle>
+
+              <ModalText>
+                Soyez parmi les premiers informés de nos nouvelles
+                collections, de nos inspirations et de nos offres
+                exclusives. L’essentiel de NUMA, directement dans
+                votre boîte mail.
+              </ModalText>
+
+              <NewsletterForm onSubmit={handleNewsletterSubmit}>
+                <EmailInput
+                  type="email"
+                  placeholder="Votre adresse e-mail"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoFocus
+                  required
+                />
+
+                <SubmitButton type="submit" disabled={loading}>
+                  {loading ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      S’inscrire <FiSend />
+                    </>
+                  )}
+                </SubmitButton>
+              </NewsletterForm>
+
+              {messagevue && (
+                <ConfirmationText>
+                  ✓ Votre inscription a bien été prise en compte.
+                </ConfirmationText>
+              )}
+
+              <CloseBtn
+                type="button"
+                onClick={handleCloseNewsletter}
+              >
+                Fermer
+              </CloseBtn>
+            </ModalBox>
+          </ModalOverlay>,
+          document.body
+        )}
     </>
   );
 }
