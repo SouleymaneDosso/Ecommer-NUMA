@@ -342,9 +342,6 @@ export default function ProductDetailsInfo({ details }) {
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
 
-  const previousOverflowRef = useRef("");
-  const previousPaddingRightRef = useRef("");
-
   const entries =
     details && typeof details === "object"
       ? Object.entries(details).filter(
@@ -355,49 +352,86 @@ export default function ProductDetailsInfo({ details }) {
         )
       : [];
 
-  useEffect(() => {
-    if (!isOpen) return;
+ 
+useEffect(() => {
+  if (!isOpen) return;
 
-    const scrollBarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
+  // Mémoriser la position actuelle
+  const scrollY = window.scrollY;
 
-    previousOverflowRef.current = document.body.style.overflow;
-    previousPaddingRightRef.current = document.body.style.paddingRight;
+  const body = document.body;
+  const html = document.documentElement;
 
-    document.body.style.overflow = "hidden";
+  // Sauvegarder les styles existants
+  const previousStyles = {
+    position: body.style.position,
+    top: body.style.top,
+    left: body.style.left,
+    right: body.style.right,
+    width: body.style.width,
+    overflow: body.style.overflow,
+    paddingRight: body.style.paddingRight,
+    htmlOverflow: html.style.overflow,
+  };
 
-    if (scrollBarWidth > 0) {
-      document.body.style.paddingRight = `${scrollBarWidth}px`;
+  const scrollbarWidth =
+    window.innerWidth - html.clientWidth;
+
+  // Bloquer le scroll de toute la page
+  html.style.overflow = "hidden";
+
+  body.style.position = "fixed";
+  body.style.top = `-${scrollY}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+  body.style.overflow = "hidden";
+
+  if (scrollbarWidth > 0) {
+    body.style.paddingRight = `${scrollbarWidth}px`;
+  }
+
+  const previousActiveElement = document.activeElement;
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      setIsOpen(false);
     }
+  };
 
-    const previousActiveElement = document.activeElement;
+  document.addEventListener("keydown", handleKeyDown);
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
+  const focusFrame = requestAnimationFrame(() => {
+    closeButtonRef.current?.focus();
+  });
 
-    document.addEventListener("keydown", handleKeyDown);
+  return () => {
+    // Restaurer les styles précédents
+    body.style.position = previousStyles.position;
+    body.style.top = previousStyles.top;
+    body.style.left = previousStyles.left;
+    body.style.right = previousStyles.right;
+    body.style.width = previousStyles.width;
+    body.style.overflow = previousStyles.overflow;
+    body.style.paddingRight = previousStyles.paddingRight;
 
-    requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
-    });
+    html.style.overflow = previousStyles.htmlOverflow;
 
-    return () => {
-      document.body.style.overflow = previousOverflowRef.current;
-      document.body.style.paddingRight =
-        previousPaddingRightRef.current;
+    // Restaurer la position exacte de la page
+    window.scrollTo(0, scrollY);
 
-      document.removeEventListener("keydown", handleKeyDown);
+    document.removeEventListener("keydown", handleKeyDown);
+    cancelAnimationFrame(focusFrame);
 
-      if (triggerRef.current) {
-        triggerRef.current.focus();
-      } else if (previousActiveElement?.focus) {
-        previousActiveElement.focus();
-      }
-    };
-  }, [isOpen]);
+    // Restaurer le focus
+    if (triggerRef.current) {
+      triggerRef.current.focus();
+    } else if (previousActiveElement?.focus) {
+      previousActiveElement.focus();
+    }
+  };
+}, [isOpen]);
+
 
   if (entries.length === 0) return null;
 
