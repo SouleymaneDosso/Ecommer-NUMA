@@ -6,7 +6,6 @@ import React, {
   useState,
 } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import {
   FiArrowLeft,
   FiCheck,
@@ -21,144 +20,64 @@ import {
   FiTruck,
   FiClock,
 } from "react-icons/fi";
-
 import { socket } from "../services/socket";
 
 export default function Conversation({ role = "client" }) {
   const navigate = useNavigate();
   const { commandeId } = useParams();
-
   const API_URL = import.meta.env.VITE_API_URL || "";
 
-  // =====================================================
-  // AUTHENTIFICATION
-  // =====================================================
-
-  const typeUtilisateur =
-    role === "livreur" ? "livreur" : "client";
-
-  const tokenKey =
-    typeUtilisateur === "livreur"
-      ? "tokenLivreur"
-      : "token";
-
-  const token = localStorage.getItem(tokenKey);
-
-  // =====================================================
-  // REFS
-  // =====================================================
+  const typeUtilisateur = role === "livreur" ? "livreur" : "client";
+  const token = localStorage.getItem(
+    typeUtilisateur === "livreur" ? "tokenLivreur" : "token",
+  );
 
   const messagesContainerRef = useRef(null);
-
-  const premierChargementRef = useRef(true);
-
   const conversationIdRef = useRef(null);
-
   const messagesRef = useRef([]);
-
   const estEnBasRef = useRef(true);
 
-  // =====================================================
-  // ÉTATS
-  // =====================================================
-
   const [conversation, setConversation] = useState(null);
-
   const [messages, setMessages] = useState([]);
-
-  const [nouveauMessage, setNouveauMessage] =
-    useState("");
-
+  const [nouveauMessage, setNouveauMessage] = useState("");
   const [loading, setLoading] = useState(true);
-
-  const [envoiEnCours, setEnvoiEnCours] =
-    useState(false);
-
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState("");
-
-  const [messageInfo, setMessageInfo] =
-    useState("");
-
-  const [suppressionEnCours, setSuppressionEnCours] =
-    useState(null);
-
-  const [confirmationSuppression, setConfirmationSuppression] =
-    useState(null);
-
+  const [messageInfo, setMessageInfo] = useState("");
+  const [suppressionEnCours, setSuppressionEnCours] = useState(null);
+  const [confirmationSuppression, setConfirmationSuppression] = useState(null);
   const [estEnBas, setEstEnBas] = useState(true);
-
-  const [nouveauxMessages, setNouveauxMessages] =
-    useState(0);
-
-  // =====================================================
-  // IDENTITÉ
-  // =====================================================
+  const [nouveauxMessages, setNouveauxMessages] = useState(0);
 
   const utilisateurConnecte = useMemo(() => {
-    if (!token) {
-      return null;
-    }
-
+    if (!token) return null;
     try {
-      const parties = token.split(".");
-
-      if (parties.length !== 3) {
-        return null;
-      }
-
-      const base64 = parties[1]
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
-
-      const payload = JSON.parse(atob(base64));
-
-      if (!payload.userId) {
-        return null;
-      }
-
-      return {
-        id: payload.userId,
-        type: typeUtilisateur,
-      };
-    } catch (error) {
-      console.error(
-        "Erreur lecture token :",
-        error,
+      const parts = token.split(".");
+      if (parts.length !== 3) return null;
+      const payload = JSON.parse(
+        atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
       );
-
+      return payload.userId
+        ? { id: payload.userId, type: typeUtilisateur }
+        : null;
+    } catch {
       return null;
     }
   }, [token, typeUtilisateur]);
 
-  // =====================================================
-  // SYNCHRONISATION REFS
-  // =====================================================
-
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
-
   useEffect(() => {
     estEnBasRef.current = estEnBas;
   }, [estEnBas]);
-
   useEffect(() => {
-    conversationIdRef.current =
-      conversation?._id || null;
+    conversationIdRef.current = conversation?._id || null;
   }, [conversation?._id]);
-
-  // =====================================================
-  // FETCH API
-  // =====================================================
 
   const fetchAPI = useCallback(
     async (url, options = {}) => {
-      if (!token) {
-        throw new Error(
-          "Token d'authentification manquant.",
-        );
-      }
-
+      if (!token) throw new Error("Token d'authentification manquant.");
       const response = await fetch(url, {
         ...options,
         headers: {
@@ -167,410 +86,161 @@ export default function Conversation({ role = "client" }) {
           ...(options.headers || {}),
         },
       });
-
       let data = null;
-
       try {
         data = await response.json();
       } catch {
-        data = null;
+        /* réponse vide */
       }
-
-      if (!response.ok) {
-        throw new Error(
-          data?.message ||
-            `Erreur HTTP ${response.status}`,
-        );
-      }
-
+      if (!response.ok)
+        throw new Error(data?.message || `Erreur HTTP ${response.status}`);
       return data;
     },
     [token],
   );
 
-  // =====================================================
-  // MESSAGE À MOI
-  // =====================================================
-
   const estMonMessage = useCallback(
     (message) => {
-      if (
-        !message?.expediteur ||
-        !utilisateurConnecte
-      ) {
-        return false;
-      }
-
+      if (!message?.expediteur || !utilisateurConnecte) return false;
       return (
-        message.expediteur.type ===
-          utilisateurConnecte.type &&
-        String(
-          message.expediteur.id,
-        ) ===
-          String(utilisateurConnecte.id)
+        message.expediteur.type === utilisateurConnecte.type &&
+        String(message.expediteur.id) === String(utilisateurConnecte.id)
       );
     },
     [utilisateurConnecte],
   );
 
-  // =====================================================
-  // SCROLL
-  // =====================================================
-
-  const scrollVersBas = useCallback(
-    (smooth = true) => {
-      const container =
-        messagesContainerRef.current;
-
-      if (!container) {
-        return;
-      }
-
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: smooth ? "smooth" : "auto",
-      });
-    },
-    [],
-  );
+  const scrollVersBas = useCallback((smooth = true) => {
+    messagesContainerRef.current?.scrollTo({
+      top: messagesContainerRef.current.scrollHeight,
+      behavior: smooth ? "smooth" : "auto",
+    });
+  }, []);
 
   const verifierSiEnBas = useCallback(() => {
-    const container =
-      messagesContainerRef.current;
-
-    if (!container) {
-      estEnBasRef.current = true;
-      setEstEnBas(true);
-      return true;
-    }
-
-    const distance =
-      container.scrollHeight -
-      container.scrollTop -
-      container.clientHeight;
-
-    const procheDuBas = distance < 100;
-
-    estEnBasRef.current = procheDuBas;
-
-    setEstEnBas(procheDuBas);
-
-    if (procheDuBas) {
-      setNouveauxMessages(0);
-    }
-
-    return procheDuBas;
+    const el = messagesContainerRef.current;
+    const proche =
+      !el || el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+    estEnBasRef.current = proche;
+    setEstEnBas(proche);
+    if (proche) setNouveauxMessages(0);
+    return proche;
   }, []);
 
   useEffect(() => {
-    const container =
-      messagesContainerRef.current;
-
-    if (!container) {
-      return;
-    }
-
-    const handleScroll = () => {
-      verifierSiEnBas();
-    };
-
-    container.addEventListener(
-      "scroll",
-      handleScroll,
-      {
-        passive: true,
-      },
-    );
-
-    return () => {
-      container.removeEventListener(
-        "scroll",
-        handleScroll,
-      );
-    };
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const onScroll = () => verifierSiEnBas();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
   }, [verifierSiEnBas, loading]);
 
-  // =====================================================
-  // CRÉER / RÉCUPÉRER CONVERSATION
-  // =====================================================
-
-  const chargerConversation =
-    useCallback(async () => {
-      if (!commandeId) {
-        setErreur(
-          "Identifiant de commande manquant.",
+  const chargerConversation = useCallback(async () => {
+    if (!commandeId) {
+      setErreur("Identifiant de commande manquant.");
+      return null;
+    }
+    if (!token) {
+      setErreur(
+        typeUtilisateur === "livreur"
+          ? "Vous devez être connecté en tant que livreur."
+          : "Vous devez être connecté en tant que client.",
+      );
+      return null;
+    }
+    try {
+      const data = await fetchAPI(`${API_URL}/api/conversations`, {
+        method: "POST",
+        body: JSON.stringify({ commandeId }),
+      });
+      if (!data?.conversation?._id)
+        throw new Error(
+          "La conversation n'a pas été retournée par le serveur.",
         );
-
-        return null;
-      }
-
-      if (!token) {
-        setErreur(
-          typeUtilisateur === "livreur"
-            ? "Vous devez être connecté en tant que livreur."
-            : "Vous devez être connecté en tant que client.",
-        );
-
-        return null;
-      }
-
-      try {
-        const data = await fetchAPI(
-          `${API_URL}/api/conversations`,
-          {
-            method: "POST",
-            body: JSON.stringify({
-              commandeId,
-            }),
-          },
-        );
-
-        if (!data?.conversation?._id) {
-          throw new Error(
-            "La conversation n'a pas été retournée par le serveur.",
-          );
-        }
-
-        const conversationChargee =
-          data.conversation;
-
-        conversationIdRef.current =
-          conversationChargee._id;
-
-        setConversation(
-          conversationChargee,
-        );
-
-        return conversationChargee;
-      } catch (error) {
-        console.error(
-          "ERREUR CHARGEMENT CONVERSATION :",
-          error,
-        );
-
-        setErreur(
-          error.message ||
-            "Impossible de charger la conversation.",
-        );
-
-        return null;
-      }
-    }, [
-      API_URL,
-      commandeId,
-      fetchAPI,
-      token,
-      typeUtilisateur,
-    ]);
-
-  // =====================================================
-  // RÉCUPÉRER LES MESSAGES
-  // =====================================================
+      conversationIdRef.current = data.conversation._id;
+      setConversation(data.conversation);
+      return data.conversation;
+    } catch (error) {
+      console.error("ERREUR CHARGEMENT CONVERSATION :", error);
+      setErreur(error.message || "Impossible de charger la conversation.");
+      return null;
+    }
+  }, [API_URL, commandeId, fetchAPI, token, typeUtilisateur]);
 
   const chargerMessages = useCallback(
-    async (
-      conversationId,
-      afficherErreur = true,
-    ) => {
-      if (!conversationId) {
-        return null;
-      }
-
+    async (id, afficherErreur = true) => {
+      if (!id) return null;
       try {
         const data = await fetchAPI(
-          `${API_URL}/api/conversations/${conversationId}/messages`,
-          {
-            method: "GET",
-          },
+          `${API_URL}/api/conversations/${id}/messages`,
+          { method: "GET" },
         );
-
-        const nouveaux =
-          data?.messages || [];
-
-        /*
-         * On fusionne avec les messages déjà
-         * reçus en temps réel afin qu'un message
-         * Socket.IO ne soit pas écrasé par une
-         * requête REST arrivée un peu plus tard.
-         */
-        setMessages((anciensMessages) => {
+        const incoming = data?.messages || [];
+        setMessages((current) => {
           const map = new Map();
-
-          anciensMessages.forEach((message) => {
-            if (message?._id) {
-              map.set(
-                String(message._id),
-                message,
-              );
-            }
+          current.forEach((m) => {
+            if (m?._id) map.set(String(m._id), m);
           });
-
-          nouveaux.forEach((message) => {
-            if (message?._id) {
-              map.set(
-                String(message._id),
-                message,
-              );
-            }
+          incoming.forEach((m) => {
+            if (m?._id) map.set(String(m._id), m);
           });
-
           return Array.from(map.values()).sort(
-            (a, b) =>
-              new Date(a.date).getTime() -
-              new Date(b.date).getTime(),
+            (a, b) => new Date(a.date) - new Date(b.date),
           );
         });
-
-        return nouveaux;
+        return incoming;
       } catch (error) {
-        console.error(
-          "ERREUR CHARGEMENT MESSAGES :",
-          error,
-        );
-
-        if (afficherErreur) {
-          setErreur(
-            error.message ||
-              "Impossible de récupérer les messages.",
-          );
-        }
-
+        console.error("ERREUR CHARGEMENT MESSAGES :", error);
+        if (afficherErreur)
+          setErreur(error.message || "Impossible de récupérer les messages.");
         return null;
       }
     },
     [API_URL, fetchAPI],
   );
 
-  // =====================================================
-  // MARQUER COMME LU
-  // =====================================================
-
-  const marquerMessagesCommeLus =
-    useCallback(
-      async (conversationId) => {
-        if (!conversationId) {
-          return;
-        }
-
-        try {
-          await fetchAPI(
-            `${API_URL}/api/conversations/${conversationId}/messages/read`,
-            {
-              method: "PATCH",
-            },
-          );
-
-          setMessages(
-            (anciensMessages) =>
-              anciensMessages.map(
-                (message) => {
-                  if (
-                    !estMonMessage(message)
-                  ) {
-                    return {
-                      ...message,
-                      lu: true,
-                    };
-                  }
-
-                  return message;
-                },
-              ),
-          );
-        } catch (error) {
-          console.error(
-            "ERREUR MARQUAGE MESSAGES LUS :",
-            error,
-          );
-        }
-      },
-      [
-        API_URL,
-        fetchAPI,
-        estMonMessage,
-      ],
-    );
-
-  // =====================================================
-  // INITIALISATION RAPIDE
-  // =====================================================
+  const marquerMessagesCommeLus = useCallback(
+    async (id) => {
+      if (!id) return;
+      try {
+        await fetchAPI(`${API_URL}/api/conversations/${id}/messages/read`, {
+          method: "PATCH",
+        });
+        setMessages((current) =>
+          current.map((m) => (!estMonMessage(m) ? { ...m, lu: true } : m)),
+        );
+      } catch (error) {
+        console.error("ERREUR MARQUAGE MESSAGES LUS :", error);
+      }
+    },
+    [API_URL, fetchAPI, estMonMessage],
+  );
 
   useEffect(() => {
     let actif = true;
-
-    const initialiser = async () => {
+    const init = async () => {
       setErreur("");
       setLoading(true);
-
-      /*
-       * 1. On récupère uniquement la conversation.
-       *
-       * Dès qu'elle existe, l'interface est affichée.
-       * Le chargement des messages ne bloque plus
-       * l'ouverture de la page.
-       */
-      const conversationChargee =
-        await chargerConversation();
-
-      if (!actif) {
-        return;
-      }
-
-      if (!conversationChargee?._id) {
+      const conv = await chargerConversation();
+      if (!actif) return;
+      if (!conv?._id) {
         setLoading(false);
         return;
       }
-
-      /*
-       * IMPORTANT :
-       * l'interface devient disponible immédiatement.
-       */
       setLoading(false);
-
-      /*
-       * 2. Les messages sont chargés ensuite,
-       * sans bloquer l'affichage.
-       */
-      const messagesCharges =
-        await chargerMessages(
-          conversationChargee._id,
-          true,
-        );
-
-      if (!actif) {
-        return;
-      }
-
-      /*
-       * 3. On marque les messages comme lus
-       * en arrière-plan.
-       */
-      marquerMessagesCommeLus(
-        conversationChargee._id,
-      );
-
-      /*
-       * 4. Positionnement en bas après
-       * réception des messages.
-       */
-      if (
-        messagesCharges &&
-        messagesCharges.length > 0
-      ) {
-        requestAnimationFrame(() => {
+      const loaded = await chargerMessages(conv._id, true);
+      if (!actif) return;
+      marquerMessagesCommeLus(conv._id);
+      if (loaded?.length) {
+        requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             scrollVersBas(false);
             verifierSiEnBas();
-          });
-        });
+          }),
+        );
       }
-
-      premierChargementRef.current =
-        false;
     };
-
-    initialiser();
-
+    init();
     return () => {
       actif = false;
     };
@@ -582,345 +252,103 @@ export default function Conversation({ role = "client" }) {
     verifierSiEnBas,
   ]);
 
-  // =====================================================
-  // SOCKET.IO PARTAGÉ
-  // =====================================================
-
   useEffect(() => {
-    if (
-      !utilisateurConnecte?.id ||
-      !commandeId
-    ) {
-      return;
-    }
-
-    /*
-     * IMPORTANT :
-     *
-     * On utilise le socket singleton de
-     * services/socket.js.
-     *
-     * On ne fait surtout PAS socket.disconnect()
-     * ici car ce socket est utilisé par toute
-     * l'application.
-     */
+    if (!utilisateurConnecte?.id || !commandeId) return;
 
     const rejoindreRooms = () => {
-      socket.emit(
-        "join_room",
-        utilisateurConnecte.id,
-      );
-
-      socket.emit(
-        "join_commande",
-        commandeId,
-      );
+      socket.emit("join_room", utilisateurConnecte.id);
+      socket.emit("join_commande", commandeId);
     };
 
-    // ===================================================
-    // NOUVEAU MESSAGE
-    // ===================================================
-
-    const handleNouveauMessage = (
-      data,
-    ) => {
-      if (!data?.nouveauMessage) {
-        return;
-      }
-
+    const handleNouveauMessage = (data) => {
       if (
-        String(data.commandeId) !==
-        String(commandeId)
-      ) {
+        !data?.nouveauMessage ||
+        String(data.commandeId) !== String(commandeId)
+      )
         return;
-      }
-
-      const currentConversationId =
-        conversationIdRef.current;
-
+      const currentId = conversationIdRef.current;
       if (
-        currentConversationId &&
+        currentId &&
         data.conversationId &&
-        String(
-          data.conversationId,
-        ) !==
-          String(currentConversationId)
-      ) {
+        String(data.conversationId) !== String(currentId)
+      )
         return;
-      }
+      const message = data.nouveauMessage;
+      if (!message?._id) return;
 
-      const message =
-        data.nouveauMessage;
-
-      if (!message?._id) {
-        return;
-      }
-
-      /*
-       * Anti-doublon.
-       */
-      const existeDeja =
-        messagesRef.current.some(
-          (ancienMessage) =>
-            String(
-              ancienMessage._id,
-            ) ===
-            String(message._id),
+      setMessages((current) => {
+        if (current.some((m) => String(m._id) === String(message._id)))
+          return current;
+        return [...current, message].sort(
+          (a, b) => new Date(a.date) - new Date(b.date),
         );
+      });
 
-      if (!existeDeja) {
-        setMessages(
-          (anciensMessages) => {
-            const dejaPresent =
-              anciensMessages.some(
-                (ancienMessage) =>
-                  String(
-                    ancienMessage._id,
-                  ) ===
-                  String(message._id),
-              );
-
-            if (dejaPresent) {
-              return anciensMessages;
-            }
-
-            return [
-              ...anciensMessages,
-              message,
-            ].sort(
-              (a, b) =>
-                new Date(a.date).getTime() -
-                new Date(b.date).getTime(),
-            );
-          },
-        );
-      }
-
-      /*
-       * Si c'est notre propre message,
-       * le serveur nous l'a déjà renvoyé
-       * via la requête POST.
-       */
-      if (estMonMessage(message)) {
-        return;
-      }
-
-      const container =
-        messagesContainerRef.current;
-
-      const distance = container
-        ? container.scrollHeight -
-          container.scrollTop -
-          container.clientHeight
-        : 0;
-
-      const procheDuBas =
-        distance < 100;
-
-      if (procheDuBas) {
-        requestAnimationFrame(() => {
-          scrollVersBas(true);
-        });
-
-        const currentConversationId =
-          conversationIdRef.current;
-
-        if (currentConversationId) {
-          marquerMessagesCommeLus(
-            currentConversationId,
-          );
-        }
+      if (estMonMessage(message)) return;
+      const el = messagesContainerRef.current;
+      const nearBottom =
+        !el || el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+      if (nearBottom) {
+        requestAnimationFrame(() => scrollVersBas(true));
+        if (currentId) marquerMessagesCommeLus(currentId);
       } else {
-        setNouveauxMessages(
-          (nombre) =>
-            nombre + 1,
-        );
-
-        setMessageInfo(
-          "Nouveau message reçu.",
-        );
-
-        setTimeout(() => {
-          setMessageInfo("");
-        }, 3000);
+        setNouveauxMessages((n) => n + 1);
+        setMessageInfo("Nouveau message reçu.");
+        window.setTimeout(() => setMessageInfo(""), 3000);
       }
     };
 
-    // ===================================================
-    // MESSAGES LUS
-    // ===================================================
-
-    const handleMessagesLus = (
-      data,
-    ) => {
-      if (!data) {
+    const handleMessagesLus = (data) => {
+      if (!data) return;
+      if (data.commandeId && String(data.commandeId) !== String(commandeId))
         return;
-      }
-
+      const currentId = conversationIdRef.current;
       if (
-        data.commandeId &&
-        String(data.commandeId) !==
-          String(commandeId)
-      ) {
-        return;
-      }
-
-      const currentConversationId =
-        conversationIdRef.current;
-
-      if (
-        currentConversationId &&
+        currentId &&
         data.conversationId &&
-        String(
-          data.conversationId,
-        ) !==
-          String(currentConversationId)
-      ) {
+        String(data.conversationId) !== String(currentId)
+      )
         return;
-      }
-
-      setMessages(
-        (anciensMessages) =>
-          anciensMessages.map(
-            (message) => {
-              if (
-                estMonMessage(message)
-              ) {
-                return {
-                  ...message,
-                  lu: true,
-                };
-              }
-
-              return message;
-            },
-          ),
+      setMessages((current) =>
+        current.map((m) => (estMonMessage(m) ? { ...m, lu: true } : m)),
       );
     };
 
-    // ===================================================
-    // MESSAGE SUPPRIMÉ
-    // ===================================================
-
-    const handleMessageSupprime = (
-      data,
-    ) => {
-      if (!data?.messageId) {
+    const handleMessageSupprime = (data) => {
+      if (!data?.messageId) return;
+      if (data.commandeId && String(data.commandeId) !== String(commandeId))
         return;
-      }
-
+      const currentId = conversationIdRef.current;
       if (
-        data.commandeId &&
-        String(data.commandeId) !==
-          String(commandeId)
-      ) {
-        return;
-      }
-
-      const currentConversationId =
-        conversationIdRef.current;
-
-      if (
-        currentConversationId &&
+        currentId &&
         data.conversationId &&
-        String(
-          data.conversationId,
-        ) !==
-          String(currentConversationId)
-      ) {
+        String(data.conversationId) !== String(currentId)
+      )
         return;
-      }
-
-      setMessages(
-        (anciensMessages) =>
-          anciensMessages.filter(
-            (message) =>
-              String(message._id) !==
-              String(data.messageId),
-          ),
+      setMessages((current) =>
+        current.filter((m) => String(m._id) !== String(data.messageId)),
       );
-
-      if (
-        data.derniermessage !==
-        undefined
-      ) {
-        setConversation(
-          (ancienneConversation) => {
-            if (!ancienneConversation) {
-              return ancienneConversation;
-            }
-
-            return {
-              ...ancienneConversation,
-              derniermessage:
-                data.derniermessage,
-            };
-          },
+      if (data.derniermessage !== undefined) {
+        setConversation((current) =>
+          current
+            ? { ...current, derniermessage: data.derniermessage }
+            : current,
         );
       }
     };
 
-    // ===================================================
-    // CONNEXION
-    // ===================================================
-
-    socket.on(
-      "connect",
-      rejoindreRooms,
-    );
-
-    socket.on(
-      "nouveau_message",
-      handleNouveauMessage,
-    );
-
-    socket.on(
-      "messages_lus",
-      handleMessagesLus,
-    );
-
-    socket.on(
-      "message_supprime",
-      handleMessageSupprime,
-    );
-
-    /*
-     * Si le singleton est déjà connecté,
-     * on rejoint immédiatement les rooms.
-     */
-    if (socket.connected) {
-      rejoindreRooms();
-    }
-
-    // ===================================================
-    // CLEANUP
-    // ===================================================
+    socket.on("connect", rejoindreRooms);
+    socket.on("nouveau_message", handleNouveauMessage);
+    socket.on("messages_lus", handleMessagesLus);
+    socket.on("message_supprime", handleMessageSupprime);
+    if (socket.connected) rejoindreRooms();
 
     return () => {
-      socket.off(
-        "connect",
-        rejoindreRooms,
-      );
-
-      socket.off(
-        "nouveau_message",
-        handleNouveauMessage,
-      );
-
-      socket.off(
-        "messages_lus",
-        handleMessagesLus,
-      );
-
-      socket.off(
-        "message_supprime",
-        handleMessageSupprime,
-      );
-
-      socket.emit(
-        "leave_commande",
-        commandeId,
-      );
+      socket.off("connect", rejoindreRooms);
+      socket.off("nouveau_message", handleNouveauMessage);
+      socket.off("messages_lus", handleMessagesLus);
+      socket.off("message_supprime", handleMessageSupprime);
+      socket.emit("leave_commande", commandeId);
     };
   }, [
     commandeId,
@@ -930,92 +358,32 @@ export default function Conversation({ role = "client" }) {
     scrollVersBas,
   ]);
 
-  // =====================================================
-  // POLLING DE SÉCURITÉ
-  // =====================================================
-
   useEffect(() => {
-    if (!conversation?._id) {
-      return;
-    }
-
-    const conversationId =
-      conversation._id;
-
-    const interval =
-      setInterval(async () => {
-        const container =
-          messagesContainerRef.current;
-
-        const etaitEnBas = container
-          ? container.scrollHeight -
-              container.scrollTop -
-              container.clientHeight <
-            100
-          : true;
-
-        const anciensMessages =
-          messagesRef.current;
-
-        const messagesActualises =
-          await chargerMessages(
-            conversationId,
-            false,
-          );
-
-        if (!messagesActualises) {
-          return;
-        }
-
-        const anciensIds =
-          new Set(
-            anciensMessages.map(
-              (msg) =>
-                String(msg._id),
-            ),
-          );
-
-        const messagesNouveaux =
-          messagesActualises.filter(
-            (msg) =>
-              !anciensIds.has(
-                String(msg._id),
-              ) &&
-              !estMonMessage(msg),
-          );
-
-        if (
-          messagesNouveaux.length > 0
-        ) {
-          if (etaitEnBas) {
-            requestAnimationFrame(() => {
-              scrollVersBas(true);
-            });
-
-            setNouveauxMessages(0);
-
-            marquerMessagesCommeLus(
-              conversationId,
-            );
-          } else {
-            setNouveauxMessages(
-              (nombre) =>
-                nombre +
-                messagesNouveaux.length,
-            );
-          }
-        } else if (etaitEnBas) {
-          setNouveauxMessages(0);
-
-          marquerMessagesCommeLus(
-            conversationId,
-          );
-        }
-      }, 5000);
-
-    return () => {
-      clearInterval(interval);
-    };
+    if (!conversation?._id) return;
+    const id = conversation._id;
+    const interval = window.setInterval(async () => {
+      const el = messagesContainerRef.current;
+      const wasAtBottom =
+        !el || el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+      const oldMessages = messagesRef.current;
+      const refreshed = await chargerMessages(id, false);
+      if (!refreshed) return;
+      const oldIds = new Set(oldMessages.map((m) => String(m._id)));
+      const incoming = refreshed.filter(
+        (m) => !oldIds.has(String(m._id)) && !estMonMessage(m),
+      );
+      if (incoming.length && wasAtBottom) {
+        requestAnimationFrame(() => scrollVersBas(true));
+        setNouveauxMessages(0);
+        marquerMessagesCommeLus(id);
+      } else if (incoming.length) {
+        setNouveauxMessages((n) => n + incoming.length);
+      } else if (wasAtBottom) {
+        setNouveauxMessages(0);
+        marquerMessagesCommeLus(id);
+      }
+    }, 5000);
+    return () => window.clearInterval(interval);
   }, [
     conversation?._id,
     chargerMessages,
@@ -1024,1654 +392,627 @@ export default function Conversation({ role = "client" }) {
     scrollVersBas,
   ]);
 
-  // =====================================================
-  // ENVOYER
-  // =====================================================
-
-  const envoyerMessage = async (
-    event,
-  ) => {
+  const envoyerMessage = async (event) => {
     event?.preventDefault();
-
-    const texte =
-      nouveauMessage.trim();
-
-    if (!texte) {
-      return;
-    }
-
+    const texte = nouveauMessage.trim();
+    if (!texte) return;
     if (!conversation?._id) {
-      setErreur(
-        "Conversation introuvable.",
-      );
-
+      setErreur("Conversation introuvable.");
       return;
     }
-
     if (texte.length > 1000) {
-      setErreur(
-        "Le message ne peut pas dépasser 1000 caractères.",
-      );
-
+      setErreur("Le message ne peut pas dépasser 1000 caractères.");
       return;
     }
 
     try {
       setEnvoiEnCours(true);
-
       setErreur("");
       setMessageInfo("");
-
-      const data =
-        await fetchAPI(
-          `${API_URL}/api/conversations/${conversation._id}/messages`,
-          {
-            method: "POST",
-            body: JSON.stringify({
-              message: texte,
-            }),
-          },
-        );
-
-      if (
-        data?.nouveauMessage
-      ) {
-        setMessages(
-          (anciensMessages) => {
-            const existeDeja =
-              anciensMessages.some(
-                (message) =>
-                  String(
-                    message._id,
-                  ) ===
-                  String(
-                    data.nouveauMessage
-                      ._id,
-                  ),
-              );
-
-            if (existeDeja) {
-              return anciensMessages;
-            }
-
-            return [
-              ...anciensMessages,
-              data.nouveauMessage,
-            ].sort(
-              (a, b) =>
-                new Date(a.date).getTime() -
-                new Date(b.date).getTime(),
-            );
-          },
-        );
-      } else {
-        await chargerMessages(
-          conversation._id,
-          false,
-        );
-      }
-
-      setConversation(
-        (ancienneConversation) => {
-          if (!ancienneConversation) {
-            return ancienneConversation;
-          }
-
-          return {
-            ...ancienneConversation,
-            derniermessage: texte,
-          };
+      const data = await fetchAPI(
+        `${API_URL}/api/conversations/${conversation._id}/messages`,
+        {
+          method: "POST",
+          body: JSON.stringify({ message: texte }),
         },
       );
-
-      setNouveauMessage("");
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          scrollVersBas(true);
+      if (data?.nouveauMessage) {
+        setMessages((current) => {
+          if (
+            current.some(
+              (m) => String(m._id) === String(data.nouveauMessage._id),
+            )
+          )
+            return current;
+          return [...current, data.nouveauMessage].sort(
+            (a, b) => new Date(a.date) - new Date(b.date),
+          );
         });
-      });
-
+      } else {
+        await chargerMessages(conversation._id, false);
+      }
+      setConversation((current) =>
+        current ? { ...current, derniermessage: texte } : current,
+      );
+      setNouveauMessage("");
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => scrollVersBas(true)),
+      );
       setNouveauxMessages(0);
     } catch (error) {
-      console.error(
-        "ERREUR ENVOI MESSAGE :",
-        error,
-      );
-
-      setErreur(
-        error.message ||
-          "Impossible d'envoyer le message.",
-      );
+      console.error("ERREUR ENVOI MESSAGE :", error);
+      setErreur(error.message || "Impossible d'envoyer le message.");
     } finally {
       setEnvoiEnCours(false);
     }
   };
 
-  // =====================================================
-  // SUPPRESSION
-  // =====================================================
-
-  const demanderSuppression = (
-    messageId,
-  ) => {
-    setConfirmationSuppression(
-      messageId,
-    );
-  };
-
-  const supprimerMessage = async (
-    messageId,
-  ) => {
-    if (
-      !conversation?._id ||
-      !messageId
-    ) {
-      return;
-    }
-
+  const supprimerMessage = async (messageId) => {
+    if (!conversation?._id || !messageId) return;
     try {
-      setSuppressionEnCours(
-        messageId,
-      );
-
+      setSuppressionEnCours(messageId);
       setErreur("");
-
-      const data =
-        await fetchAPI(
-          `${API_URL}/api/conversations/${conversation._id}/messages/${messageId}`,
-          {
-            method: "DELETE",
-          },
-        );
-
+      const data = await fetchAPI(
+        `${API_URL}/api/conversations/${conversation._id}/messages/${messageId}`,
+        { method: "DELETE" },
+      );
       if (data?.conversation) {
-        setConversation(
-          data.conversation,
-        );
-
-        if (
-          Array.isArray(
-            data.conversation
-              .messages,
-          )
-        ) {
-          setMessages(
-            data.conversation
-              .messages,
+        setConversation(data.conversation);
+        if (Array.isArray(data.conversation.messages))
+          setMessages(data.conversation.messages);
+        else
+          setMessages((current) =>
+            current.filter((m) => String(m._id) !== String(messageId)),
           );
-        } else {
-          setMessages(
-            (anciensMessages) =>
-              anciensMessages.filter(
-                (message) =>
-                  String(
-                    message._id,
-                  ) !==
-                  String(messageId),
-              ),
-          );
-        }
       } else {
-        setMessages(
-          (anciensMessages) =>
-            anciensMessages.filter(
-              (message) =>
-                String(message._id) !==
-                String(messageId),
-            ),
+        setMessages((current) =>
+          current.filter((m) => String(m._id) !== String(messageId)),
         );
       }
-
-      setConfirmationSuppression(
-        null,
-      );
-
-      setMessageInfo(
-        "Message supprimé.",
-      );
-
-      setTimeout(() => {
-        setMessageInfo("");
-      }, 2500);
+      setConfirmationSuppression(null);
+      setMessageInfo("Message supprimé.");
+      window.setTimeout(() => setMessageInfo(""), 2500);
     } catch (error) {
-      console.error(
-        "ERREUR SUPPRESSION MESSAGE :",
-        error,
-      );
-
-      setErreur(
-        error.message ||
-          "Impossible de supprimer le message.",
-      );
+      console.error("ERREUR SUPPRESSION MESSAGE :", error);
+      setErreur(error.message || "Impossible de supprimer le message.");
     } finally {
-      setSuppressionEnCours(
-        null,
-      );
+      setSuppressionEnCours(null);
     }
   };
 
-  // =====================================================
-  // DATES
-  // =====================================================
-
-  const formaterHeure = (
-    date,
-  ) => {
-    if (!date) {
-      return "";
-    }
-
-    const dateObj =
-      new Date(date);
-
-    if (
-      Number.isNaN(
-        dateObj.getTime(),
-      )
-    ) {
-      return "";
-    }
-
-    return dateObj.toLocaleTimeString(
-      "fr-FR",
-      {
-        hour: "2-digit",
-        minute: "2-digit",
-      },
-    );
+  const formaterHeure = (date) => {
+    if (!date || Number.isNaN(new Date(date).getTime())) return "";
+    return new Date(date).toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+  const formaterJour = (date) => {
+    if (!date || Number.isNaN(new Date(date).getTime())) return "";
+    return new Date(date).toLocaleDateString("fr-FR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
   };
 
-  const formaterJour = (
-    date,
-  ) => {
-    if (!date) {
-      return "";
-    }
-
-    const dateObj =
-      new Date(date);
-
-    if (
-      Number.isNaN(
-        dateObj.getTime(),
-      )
-    ) {
-      return "";
-    }
-
-    return dateObj.toLocaleDateString(
-      "fr-FR",
-      {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      },
-    );
-  };
-
-  // =====================================================
-  // GROUPEMENT PAR JOUR
-  // =====================================================
-
-  const messagesAvecSeparateurs =
-    [];
-
+  const messagesAvecSeparateurs = [];
   let dernierJour = null;
+  messages.forEach((message) => {
+    const jour = new Date(message.date).toLocaleDateString("fr-FR");
+    if (jour !== dernierJour) {
+      messagesAvecSeparateurs.push({
+        type: "date",
+        id: `date-${jour}`,
+        date: message.date,
+      });
+      dernierJour = jour;
+    }
+    messagesAvecSeparateurs.push({ type: "message", ...message });
+  });
 
-  messages.forEach(
-    (message) => {
-      const jour =
-        new Date(
-          message.date,
-        ).toLocaleDateString(
-          "fr-FR",
-        );
-
-      if (jour !== dernierJour) {
-        messagesAvecSeparateurs.push(
-          {
-            type: "date",
-            id: `date-${jour}`,
-            date: message.date,
-          },
-        );
-
-        dernierJour = jour;
-      }
-
-      messagesAvecSeparateurs.push(
-        {
-          type: "message",
-          ...message,
-        },
-      );
-    },
-  );
-
-  // =====================================================
-  // LOADING INITIAL
-  // =====================================================
+  const interlocuteurEstLivreur = typeUtilisateur === "client";
 
   if (loading) {
     return (
-      <div style={styles.page}>
-        <div style={styles.loadingCard}>
-          <div
-            style={
-              styles.loadingSpinner
-            }
-          />
-
-          <strong>
-            Ouverture de la
-            conversation
-          </strong>
-
-          <span>
-            Connexion en cours...
-          </span>
+      <div className="conversation-page">
+        <style>{styles}</style>
+        <div className="conversation-loading">
+          <span className="loading-spinner" />
+          <strong>Ouverture de la conversation</strong>
+          <span>Connexion en cours…</span>
         </div>
       </div>
     );
   }
 
-  // =====================================================
-  // RENDU
-  // =====================================================
-
-  const interlocuteurEstLivreur =
-    typeUtilisateur === "client";
-
   return (
-    <div style={styles.page}>
-      <div style={styles.appShell}>
-        {/* ================================================= */}
-        {/* HEADER */}
-        {/* ================================================= */}
-
-        <header style={styles.header}>
+    <div className="conversation-page">
+      <style>{styles}</style>
+      <section className="conversation-app">
+        <header className="conversation-header">
           <button
+            className="icon-button back-button"
             type="button"
-            onClick={() =>
-              navigate(-1)
-            }
-            style={styles.backButton}
+            onClick={() => navigate(-1)}
             aria-label="Retour"
-            title="Retour"
           >
-            <FiArrowLeft size={21} />
+            <FiArrowLeft />
           </button>
-
-          <div
-            style={styles.avatar}
-          >
-            {interlocuteurEstLivreur ? (
-              <FiTruck size={21} />
-            ) : (
-              <FiUser size={21} />
-            )}
+          <div className="person-avatar">
+            {interlocuteurEstLivreur ? <FiTruck /> : <FiUser />}
           </div>
-
-          <div
-            style={
-              styles.headerIdentity
-            }
-          >
-            <div
-              style={
-                styles.headerName
-              }
-            >
-              {interlocuteurEstLivreur
-                ? "Livreur"
-                : "Client"}
-            </div>
-
-            <div
-              style={
-                styles.onlineStatus
-              }
-            >
-              <span
-                style={
-                  styles.onlineDot
-                }
-              />
-
-              Conversation active
-            </div>
-          </div>
-
-          <div
-            style={
-              styles.headerRight
-            }
-          >
-            <span
-              style={
-                styles.orderLabel
-              }
-            >
-              <FiClock size={11} />
-              Commande
+          <div className="header-identity">
+            <strong>
+              {interlocuteurEstLivreur ? "Votre livreur" : "Votre client"}
+            </strong>
+            <span>
+              <i className="status-dot" /> Conversation active
             </span>
-
-            <span
-              style={styles.orderId}
-            >
-              #
-              {String(
-                commandeId,
-              ).slice(-6)}
+          </div>
+          <div className="order-chip">
+            <FiClock />
+            <span>
+              Commande <b>#{String(commandeId || "").slice(-6)}</b>
             </span>
           </div>
         </header>
 
-        {/* ================================================= */}
-        {/* ALERTES */}
-        {/* ================================================= */}
-
-        {erreur && (
+        {(erreur || messageInfo) && (
           <div
-            style={
-              styles.errorBox
-            }
+            className={`conversation-alert ${erreur ? "alert-error" : "alert-success"}`}
+            role="status"
           >
-            <FiAlertCircle
-              size={18}
-            />
-
-            <span
-              style={
-                styles.alertText
-              }
-            >
-              {erreur}
-            </span>
-
-            <button
-              type="button"
-              onClick={() =>
-                setErreur("")
-              }
-              style={
-                styles.closeAlertButton
-              }
-              aria-label="Fermer"
-            >
-              <FiX size={18} />
-            </button>
-          </div>
-        )}
-
-        {messageInfo && (
-          <div
-            style={
-              styles.successBox
-            }
-          >
-            <FiCheckCircle
-              size={18}
-            />
-
-            <span>
-              {messageInfo}
-            </span>
-          </div>
-        )}
-
-        {/* ================================================= */}
-        {/* CHAT */}
-        {/* ================================================= */}
-
-        <main
-          style={styles.chatCard}
-        >
-          <div
-            ref={
-              messagesContainerRef
-            }
-            style={
-              styles.messagesContainer
-            }
-          >
-            {messages.length ===
-            0 ? (
-              <div
-                style={
-                  styles.emptyState
-                }
+            {erreur ? <FiAlertCircle /> : <FiCheckCircle />}
+            <span>{erreur || messageInfo}</span>
+            {erreur && (
+              <button
+                type="button"
+                onClick={() => setErreur("")}
+                aria-label="Fermer"
               >
-                <div
-                  style={
-                    styles.emptyAvatar
-                  }
-                >
-                  <FiMessageCircle
-                    size={34}
-                  />
+                <FiX />
+              </button>
+            )}
+          </div>
+        )}
+
+        <main className="chat-panel">
+          <div className="chat-topline">
+            <div>
+              <span className="eyebrow">MESSAGERIE</span>
+              <h1>Votre conversation</h1>
+            </div>
+            <span className="secure-label">
+              <span /> Échange privé
+            </span>
+          </div>
+
+          <div className="messages-viewport" ref={messagesContainerRef}>
+            {messages.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-icon">
+                  <FiMessageCircle />
                 </div>
-
-                <h2
-                  style={
-                    styles.emptyTitle
-                  }
-                >
-                  Aucun message
-                </h2>
-
-                <p
-                  style={
-                    styles.emptyText
-                  }
-                >
-                  Envoyez un message
-                  pour commencer la
-                  conversation.
+                <h2>La conversation commence ici</h2>
+                <p>
+                  Envoyez un premier message pour échanger avec{" "}
+                  {interlocuteurEstLivreur ? "votre livreur" : "votre client"}.
                 </p>
               </div>
             ) : (
-              <div
-                style={
-                  styles.messagesList
-                }
-              >
-                {messagesAvecSeparateurs.map(
-                  (item) => {
-                    if (
-                      item.type ===
-                      "date"
-                    ) {
-                      return (
-                        <div
-                          key={item.id}
-                          style={
-                            styles.dateSeparator
-                          }
-                        >
-                          <span
-                            style={
-                              styles.dateLine
-                            }
-                          />
-
-                          <span
-                            style={
-                              styles.dateBadge
-                            }
-                          >
-                            {formaterJour(
-                              item.date,
-                            )}
-                          </span>
-
-                          <span
-                            style={
-                              styles.dateLine
-                            }
-                          />
-                        </div>
-                      );
-                    }
-
-                    const monMessage =
-                      estMonMessage(
-                        item,
-                      );
-
-                    const messageLu =
-                      item.lu ===
-                      true;
-
+              <div className="messages-list">
+                {messagesAvecSeparateurs.map((item) => {
+                  if (item.type === "date") {
                     return (
-                      <div
-                        key={
-                          item._id
-                        }
-                        style={{
-                          ...styles.messageRow,
-                          justifyContent:
-                            monMessage
-                              ? "flex-end"
-                              : "flex-start",
-                        }}
-                      >
-                        <div
-                          style={{
-                            ...styles.messageGroup,
-                            alignItems:
-                              monMessage
-                                ? "flex-end"
-                                : "flex-start",
-                          }}
-                        >
-                          <div
-                            style={{
-                              ...styles.bubble,
-
-                              ...(monMessage
-                                ? styles.myBubble
-                                : styles.otherBubble),
-
-                              ...(monMessage &&
-                              messageLu
-                                ? styles.myBubbleRead
-                                : {}),
-
-                              ...(monMessage &&
-                              !messageLu
-                                ? styles.myBubbleSent
-                                : {}),
-                            }}
-                          >
-                            <div
-                              style={
-                                styles.messageText
-                              }
-                            >
-                              {
-                                item.message
-                              }
-                            </div>
-
-                            <div
-                              style={{
-                                ...styles.messageMeta,
-
-                                ...(monMessage
-                                  ? styles.myMessageMeta
-                                  : styles.otherMessageMeta),
-                              }}
-                            >
-                              <span>
-                                {formaterHeure(
-                                  item.date,
-                                )}
-                              </span>
-
-                              {monMessage && (
-                                <span
-                                  style={{
-                                    ...styles.checks,
-
-                                    ...(messageLu
-                                      ? styles.checksRead
-                                      : styles.checksSent),
-                                  }}
-                                  title={
-                                    messageLu
-                                      ? "Lu"
-                                      : "Envoyé"
-                                  }
-                                >
-                                  {messageLu ? (
-                                    <span
-                                      style={
-                                        styles.doubleChecks
-                                      }
-                                    >
-                                      <FiCheck
-                                        size={
-                                          12
-                                        }
-                                        strokeWidth={
-                                          3
-                                        }
-                                      />
-
-                                      <FiCheck
-                                        size={
-                                          12
-                                        }
-                                        strokeWidth={
-                                          3
-                                        }
-                                        style={{
-                                          position:
-                                            "absolute",
-                                          left: "5px",
-                                          top: "0",
-                                        }}
-                                      />
-                                    </span>
-                                  ) : (
-                                    <FiCheck
-                                      size={
-                                        12
-                                      }
-                                      strokeWidth={
-                                        3
-                                      }
-                                    />
-                                  )}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          {monMessage && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                demanderSuppression(
-                                  item._id,
-                                )
-                              }
-                              disabled={
-                                suppressionEnCours ===
-                                item._id
-                              }
-                              style={
-                                styles.deleteButton
-                              }
-                              title="Supprimer le message"
-                            >
-                              <FiTrash2
-                                size={12}
-                              />
-
-                              <span>
-                                {suppressionEnCours ===
-                                item._id
-                                  ? "Suppression..."
-                                  : "Supprimer"}
-                              </span>
-                            </button>
-                          )}
-                        </div>
+                      <div className="date-separator" key={item.id}>
+                        <span>{formaterJour(item.date)}</span>
                       </div>
                     );
-                  },
-                )}
+                  }
+                  const monMessage = estMonMessage(item);
+                  return (
+                    <div
+                      className={`message-row ${monMessage ? "message-own" : "message-theirs"}`}
+                      key={item._id}
+                    >
+                      <div className="message-content">
+                        {!monMessage && (
+                          <span className="message-sender">
+                            {interlocuteurEstLivreur ? "Livreur" : "Client"}
+                          </span>
+                        )}
+                        <div
+                          className={`message-bubble ${monMessage ? "bubble-own" : "bubble-theirs"}`}
+                        >
+                          <p>{item.message}</p>
+                          <div className="message-meta">
+                            <time>{formaterHeure(item.date)}</time>
+                            {monMessage && (
+                              <span
+                                className={`read-state ${item.lu === true ? "is-read" : ""}`}
+                                title={item.lu === true ? "Lu" : "Envoyé"}
+                              >
+                                {item.lu === true ? (
+                                  <>
+                                    <FiCheck />
+                                    <FiCheck />
+                                  </>
+                                ) : (
+                                  <FiCheck />
+                                )}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        {monMessage && (
+                          <button
+                            className="delete-message"
+                            type="button"
+                            onClick={() => setConfirmationSuppression(item._id)}
+                            disabled={suppressionEnCours === item._id}
+                            aria-label="Supprimer le message"
+                          >
+                            <FiTrash2 /> Supprimer
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
-            {/* ================================================= */}
-            {/* NOUVEAUX MESSAGES */}
-            {/* ================================================= */}
-
-            {!estEnBas &&
-              nouveauxMessages >
-                0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    scrollVersBas(
-                      true,
-                    );
-
-                    setNouveauxMessages(
-                      0,
-                    );
-
-                    if (
-                      conversation?._id
-                    ) {
-                      marquerMessagesCommeLus(
-                        conversation._id,
-                      );
-                    }
-                  }}
-                  style={
-                    styles.newMessagesButton
-                  }
-                >
-                  <FiChevronDown
-                    size={16}
-                  />
-
-                  <span>
-                    {
-                      nouveauxMessages
-                    }{" "}
-                    nouveau
-                    {nouveauxMessages >
-                    1
-                      ? "x"
-                      : ""}{" "}
-                    message
-                    {nouveauxMessages >
-                    1
-                      ? "s"
-                      : ""}
-                  </span>
-                </button>
-              )}
+            {!estEnBas && nouveauxMessages > 0 && (
+              <button
+                className="new-messages-button"
+                type="button"
+                onClick={() => {
+                  scrollVersBas(true);
+                  setNouveauxMessages(0);
+                  if (conversation?._id)
+                    marquerMessagesCommeLus(conversation._id);
+                }}
+              >
+                <FiChevronDown />
+                {nouveauxMessages} nouveau{nouveauxMessages > 1 ? "x" : ""}{" "}
+                message{nouveauxMessages > 1 ? "s" : ""}
+              </button>
+            )}
           </div>
 
-          {/* ================================================= */}
-          {/* COMPOSER */}
-          {/* ================================================= */}
-
-          <form
-            onSubmit={
-              envoyerMessage
-            }
-            style={
-              styles.composer
-            }
-          >
-            <div
-              style={
-                styles.composerInner
-              }
-            >
+          <form className="composer" onSubmit={envoyerMessage}>
+            <div className="composer-field">
               <textarea
-                value={
-                  nouveauMessage
-                }
-                onChange={(
-                  event,
-                ) => {
-                  setNouveauMessage(
-                    event.target
-                      .value,
-                  );
-
+                value={nouveauMessage}
+                onChange={(event) => {
+                  setNouveauMessage(event.target.value);
                   setErreur("");
                 }}
-                onInput={(
-                  event,
-                ) => {
-                  event.target.style.height =
-                    "auto";
-
-                  event.target.style.height = `${Math.min(
-                    event.target
-                      .scrollHeight,
-                    130,
-                  )}px`;
+                onInput={(event) => {
+                  event.currentTarget.style.height = "auto";
+                  event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 132)}px`;
                 }}
-                onKeyDown={(
-                  event,
-                ) => {
-                  if (
-                    event.key ===
-                      "Enter" &&
-                    !event.shiftKey
-                  ) {
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
-
-                    envoyerMessage(
-                      event,
-                    );
+                    envoyerMessage(event);
                   }
                 }}
-                placeholder="Écrivez votre message..."
+                placeholder="Écrivez votre message…"
                 maxLength={1000}
                 rows={1}
-                disabled={
-                  envoiEnCours
-                }
-                style={
-                  styles.textarea
-                }
+                disabled={envoiEnCours || !conversation}
+                aria-label="Votre message"
               />
-
-              <div
-                style={
-                  styles.characterCount
-                }
-              >
-                {
-                  nouveauMessage.length
-                }
-                /1000
-              </div>
+              <span className="character-count">
+                {nouveauMessage.length}/1000
+              </span>
             </div>
-
             <button
+              className="send-button"
               type="submit"
-              disabled={
-                envoiEnCours ||
-                !nouveauMessage.trim() ||
-                !conversation
-              }
-              style={{
-                ...styles.sendButton,
-
-                ...(envoiEnCours ||
-                !nouveauMessage.trim() ||
-                !conversation
-                  ? styles.sendButtonDisabled
-                  : {}),
-              }}
+              disabled={envoiEnCours || !nouveauMessage.trim() || !conversation}
               aria-label="Envoyer le message"
-              title="Envoyer"
             >
               {envoiEnCours ? (
-                <span
-                  style={
-                    styles.buttonSpinner
-                  }
-                />
+                <span className="button-spinner" />
               ) : (
                 <>
-                  <span>
-                    Envoyer
-                  </span>
-
-                  <FiSend size={16} />
+                  <span>Envoyer</span>
+                  <FiSend />
                 </>
               )}
             </button>
           </form>
-
-          <div
-            style={
-              styles.composerHint
-            }
-          >
-            <span>
-              Entrée
-            </span>{" "}
-            pour envoyer
-            <span
-              style={
-                styles.hintSeparator
-              }
-            >
-              ·
-            </span>
-            <span>
-              Maj + Entrée
-            </span>{" "}
-            pour aller à la ligne
+          <div className="composer-footer">
+            <span>Entrée pour envoyer</span>
+            <i>·</i>
+            <span>Maj + Entrée pour un retour à la ligne</span>
           </div>
         </main>
-      </div>
-
-      {/* =================================================== */}
-      {/* MODAL SUPPRESSION */}
-      {/* =================================================== */}
+      </section>
 
       {confirmationSuppression && (
         <div
-          style={
-            styles.modalOverlay
-          }
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !suppressionEnCours)
+              setConfirmationSuppression(null);
+          }}
         >
-          <div
-            style={styles.modal}
+          <section
+            className="confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-title"
           >
-            <div
-              style={
-                styles.modalIcon
-              }
-            >
-              <FiTrash2 size={24} />
+            <div className="modal-icon">
+              <FiTrash2 />
             </div>
-
-            <h3
-              style={
-                styles.modalTitle
-              }
-            >
-              Supprimer ce
-              message ?
-            </h3>
-
-            <p
-              style={
-                styles.modalText
-              }
-            >
-              Cette action
-              supprimera
-              définitivement le
-              message de la
+            <h2 id="delete-title">Supprimer ce message ?</h2>
+            <p>
+              Cette action supprimera définitivement le message de la
               conversation.
             </p>
-
-            <div
-              style={
-                styles.modalActions
-              }
-            >
+            <div className="modal-actions">
               <button
+                className="cancel-button"
                 type="button"
-                onClick={() =>
-                  setConfirmationSuppression(
-                    null,
-                  )
-                }
-                style={
-                  styles.cancelButton
-                }
+                onClick={() => setConfirmationSuppression(null)}
+                disabled={suppressionEnCours !== null}
               >
-                <FiX size={16} />
                 Annuler
               </button>
-
               <button
+                className="confirm-button"
                 type="button"
-                onClick={() =>
-                  supprimerMessage(
-                    confirmationSuppression,
-                  )
-                }
-                style={
-                  styles.confirmDeleteButton
-                }
-                disabled={
-                  suppressionEnCours !==
-                  null
-                }
+                onClick={() => supprimerMessage(confirmationSuppression)}
+                disabled={suppressionEnCours !== null}
               >
-                <FiTrash2 size={16} />
-                Supprimer
+                {suppressionEnCours ? (
+                  <span className="button-spinner" />
+                ) : (
+                  <>
+                    <FiTrash2 /> Supprimer
+                  </>
+                )}
               </button>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </div>
   );
 }
 
-// =====================================================
-// STYLES
-// =====================================================
-
-const styles = {
-  page: {
-    width: "100%",
-    height: "100vh",
-    minHeight: "100vh",
-    margin: 0,
-    padding: 0,
-    boxSizing: "border-box",
+const styles = `
+  * { box-sizing: border-box; }
+  .conversation-page {
+    --ink: #17221f;
+    --muted: #78847f;
+    --line: #e8eeeb;
+    --green: #16845b;
+    --green-dark: #106b49;
+    min-height: 100dvh;
+    width: 100%;
+    padding: clamp(12px, 3vw, 34px);
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    color: var(--ink);
     background:
-      "linear-gradient(135deg, #f5f7fb 0%, #eef2f7 100%)",
-    fontFamily:
-      "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    overflow: "hidden",
-  },
+      radial-gradient(ellipse at 8% 0%, rgba(35, 164, 111, .09), transparent 34%),
+      #f4f7f5;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .conversation-app {
+    width: min(100%, 1040px);
+    min-height: min(850px, calc(100dvh - 2 * clamp(12px, 3vw, 34px)));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(222, 232, 226, .9);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(27, 56, 42, .09);
+  }
+  .conversation-header {
+    min-height: 82px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,.96);
+  }
+  .icon-button {
+    width: 40px; height: 40px; flex: 0 0 40px;
+    display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 13px;
+    color: #53635b; background: #fff; cursor: pointer;
+    transition: .2s ease;
+  }
+  .icon-button:hover { color: var(--green); background: #f3faf6; border-color: #cce8d9; }
+  .icon-button svg { width: 19px; height: 19px; }
+  .person-avatar {
+    width: 46px; height: 46px; flex: 0 0 46px;
+    display: grid; place-items: center; border-radius: 16px;
+    color: var(--green); background: #e9f6ef;
+  }
+  .person-avatar svg { width: 22px; height: 22px; }
+  .header-identity { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .header-identity strong { font-size: 15px; font-weight: 750; letter-spacing: -.2px; }
+  .header-identity > span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+  .status-dot, .secure-label span { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #20ae72; box-shadow: 0 0 0 3px #e7f7ee; }
+  .order-chip {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px;
+    color: #718078; background: #fbfcfb; font-size: 11px; white-space: nowrap;
+  }
+  .order-chip svg { width: 14px; height: 14px; }
+  .order-chip b { color: #34463c; font-weight: 750; }
+  .conversation-alert {
+    margin: 14px 24px 0; padding: 11px 13px; border-radius: 12px;
+    display: flex; align-items: center; gap: 9px; font-size: 13px;
+  }
+  .conversation-alert > svg { flex: 0 0 auto; }
+  .conversation-alert span { flex: 1; }
+  .conversation-alert button { border: 0; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
+  .alert-error { color: #a53b36; background: #fff1f0; border: 1px solid #f8d9d6; }
+  .alert-success { color: #18744f; background: #edf9f2; border: 1px solid #d5efdf; }
+  .chat-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .chat-topline {
+    padding: 23px 30px 18px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #f0f3f1;
+  }
+  .eyebrow { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+  .chat-topline h1 { margin: 5px 0 0; font-size: clamp(18px, 2vw, 22px); letter-spacing: -.65px; font-weight: 760; }
+  .secure-label { display: inline-flex; align-items: center; gap: 8px; color: #849089; font-size: 11px; }
+  .secure-label span { width: 6px; height: 6px; box-shadow: none; }
+  .messages-viewport {
+    position: relative; flex: 1; min-height: 300px; overflow-y: auto;
+    padding: 24px clamp(16px, 5vw, 58px) 28px;
+    background-color: #fbfcfb;
+    background-image: radial-gradient(#e7eeea .7px, transparent .7px);
+    background-size: 18px 18px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: #d5e2da transparent;
+  }
+  .messages-list { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+  .date-separator { display: flex; align-items: center; justify-content: center; margin: 5px 0 8px; }
+  .date-separator span {
+    padding: 6px 12px; border: 1px solid #e8eeea; border-radius: 20px;
+    color: #839088; background: rgba(255,255,255,.92); font-size: 10px; font-weight: 650;
+  }
+  .message-row { display: flex; width: 100%; }
+  .message-own { justify-content: flex-end; }
+  .message-theirs { justify-content: flex-start; }
+  .message-content { max-width: min(76%, 520px); display: flex; flex-direction: column; gap: 5px; }
+  .message-own .message-content { align-items: flex-end; }
+  .message-theirs .message-content { align-items: flex-start; }
+  .message-sender { padding-left: 4px; color: #87938c; font-size: 10px; font-weight: 700; }
+  .message-bubble { min-width: 84px; padding: 11px 14px 8px; border-radius: 17px; box-shadow: 0 3px 10px rgba(25, 53, 38, .035); }
+  .bubble-own { color: #fff; background: linear-gradient(135deg, #16845b, #11744f); border-bottom-right-radius: 5px; }
+  .bubble-theirs { color: #26352d; background: #fff; border: 1px solid #e9efeb; border-bottom-left-radius: 5px; }
+  .message-bubble p { margin: 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .message-meta { margin-top: 5px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+  .message-meta time { font-size: 9px; opacity: .68; }
+  .read-state { position: relative; display: inline-flex; align-items: center; color: rgba(255,255,255,.7); }
+  .read-state svg { width: 12px; height: 12px; stroke-width: 2.5; }
+  .read-state.is-read { color: #b9f1d3; gap: 0; }
+  .read-state.is-read svg + svg { margin-left: -7px; }
+  .delete-message {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px;
+    border: 0; color: #9aa59e; background: transparent; cursor: pointer; font-size: 10px;
+    opacity: .65; transition: .2s ease;
+  }
+  .delete-message:hover { color: #c34d47; opacity: 1; }
+  .delete-message:disabled { opacity: .4; cursor: wait; }
+  .delete-message svg { width: 11px; height: 11px; }
+  .empty-state { min-height: 290px; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px 18px; }
+  .empty-icon { width: 66px; height: 66px; display: grid; place-items: center; border-radius: 22px; color: var(--green); background: #eaf6ef; }
+  .empty-icon svg { width: 29px; height: 29px; }
+  .empty-state h2 { margin: 18px 0 7px; font-size: 17px; letter-spacing: -.4px; }
+  .empty-state p { max-width: 310px; margin: 0; color: #8a968f; font-size: 12px; line-height: 1.65; }
+  .new-messages-button {
+    position: sticky; bottom: 12px; left: 50%; transform: translateX(-50%);
+    margin: 18px auto 0; padding: 10px 15px; display: flex; align-items: center; gap: 7px;
+    border: 0; border-radius: 30px; color: #fff; background: #172c22;
+    box-shadow: 0 8px 24px rgba(16, 45, 29, .2); cursor: pointer; font-size: 11px; font-weight: 700;
+  }
+  .new-messages-button svg { width: 14px; height: 14px; }
+  .composer {
+    display: flex; align-items: flex-end; gap: 12px;
+    padding: 17px clamp(15px, 4vw, 34px) 10px;
+    border-top: 1px solid var(--line); background: #fff;
+  }
+  .composer-field {
+    flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: flex-end; gap: 10px;
+    padding: 10px 13px; border: 1px solid #e5ece7; border-radius: 15px;
+    background: #f8faf8; transition: border-color .2s, box-shadow .2s;
+  }
+  .composer-field:focus-within { border-color: #9bd1b4; box-shadow: 0 0 0 3px rgba(22,132,91,.08); background: #fff; }
+  .composer-field textarea {
+    width: 100%; min-width: 0; max-height: 132px; min-height: 25px; resize: none;
+    padding: 2px 0; border: 0; outline: 0; color: #26372e; background: transparent;
+    font: inherit; font-size: 13px; line-height: 1.55;
+  }
+  .composer-field textarea::placeholder { color: #a0aaa4; }
+  .composer-field textarea:disabled { opacity: .6; }
+  .character-count { padding-bottom: 2px; color: #a0aaa4; font-size: 9px; white-space: nowrap; }
+  .send-button {
+    height: 48px; min-width: 112px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border: 0; border-radius: 14px; color: #fff; background: var(--green);
+    box-shadow: 0 5px 14px rgba(22,132,91,.18); cursor: pointer; font: inherit; font-size: 12px; font-weight: 750;
+    transition: .2s ease;
+  }
+  .send-button:hover:not(:disabled) { background: var(--green-dark); transform: translateY(-1px); }
+  .send-button:disabled { color: #a8b3ac; background: #e9eeeb; box-shadow: none; cursor: not-allowed; }
+  .send-button svg { width: 15px; height: 15px; }
+  .composer-footer { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px 13px; color: #a0aaa4; font-size: 9px; }
+  .composer-footer i { font-style: normal; color: #c5cec8; }
+  .conversation-loading { width: min(360px, 90vw); min-height: 210px; margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px solid #e5eee8; border-radius: 22px; background: #fff; box-shadow: 0 18px 50px rgba(27,56,42,.08); }
+  .conversation-loading strong { margin-top: 8px; font-size: 15px; }
+  .conversation-loading > span:last-child { color: #8b9790; font-size: 12px; }
+  .loading-spinner, .button-spinner { width: 23px; height: 23px; border: 2px solid #dceee3; border-top-color: var(--green); border-radius: 50%; animation: conversation-spin .7s linear infinite; }
+  .button-spinner { width: 17px; height: 17px; border-color: rgba(255,255,255,.35); border-top-color: #fff; }
+  @keyframes conversation-spin { to { transform: rotate(360deg); } }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 18px; background: rgba(15, 29, 22, .48); backdrop-filter: blur(5px); }
+  .confirm-modal { width: min(100%, 390px); padding: 27px; border: 1px solid rgba(255,255,255,.7); border-radius: 22px; background: #fff; box-shadow: 0 25px 80px rgba(0,0,0,.2); text-align: center; animation: modal-in .18s ease-out; }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .modal-icon { width: 52px; height: 52px; margin: 0 auto 15px; display: grid; place-items: center; border-radius: 17px; color: #c44e48; background: #fff0ef; }
+  .modal-icon svg { width: 22px; height: 22px; }
+  .confirm-modal h2 { margin: 0; font-size: 18px; letter-spacing: -.4px; }
+  .confirm-modal p { margin: 9px 0 23px; color: #829087; font-size: 12px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 9px; }
+  .modal-actions button { min-height: 43px; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 12px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+  .cancel-button { border: 1px solid #e5ebe7; color: #53635a; background: #fff; }
+  .confirm-button { border: 1px solid #c94d47; color: #fff; background: #c94d47; }
+  .modal-actions button:disabled { opacity: .6; cursor: wait; }
+  .confirm-button svg { width: 14px; height: 14px; }
 
-  appShell: {
-    width: "100%",
-    height: "100vh",
-    minHeight: 0,
-    margin: 0,
-    display: "flex",
-    flexDirection: "column",
-    boxSizing: "border-box",
-  },
-
-  loadingCard: {
-    width: "100%",
-    height: "100vh",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "12px",
-    color: "#1f2937",
-  },
-
-  loadingSpinner: {
-    width: "36px",
-    height: "36px",
-    borderRadius: "50%",
-    border: "3px solid #e5e7eb",
-    borderTopColor: "#111827",
-    animation:
-      "conversationSpin 0.8s linear infinite",
-  },
-
-  header: {
-    flexShrink: 0,
-    width: "100%",
-    minHeight: "72px",
-    boxSizing: "border-box",
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    background: "#ffffff",
-    borderBottom:
-      "1px solid #e6e9ef",
-    padding: "12px 24px",
-    boxShadow:
-      "0 3px 15px rgba(15, 23, 42, 0.06)",
-    zIndex: 5,
-  },
-
-  backButton: {
-    width: "42px",
-    height: "42px",
-    flexShrink: 0,
-    border:
-      "1px solid #e4e7ec",
-    borderRadius: "12px",
-    background: "#ffffff",
-    color: "#111827",
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  avatar: {
-    width: "44px",
-    height: "44px",
-    flexShrink: 0,
-    borderRadius: "50%",
-    background:
-      "linear-gradient(135deg, #111827, #374151)",
-    color: "#ffffff",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow:
-      "0 4px 12px rgba(17, 24, 39, 0.18)",
-  },
-
-  headerIdentity: {
-    minWidth: 0,
-    flex: 1,
-  },
-
-  headerName: {
-    fontSize: "15px",
-    fontWeight: 800,
-    color: "#111827",
-    marginBottom: "3px",
-  },
-
-  onlineStatus: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    fontSize: "12px",
-    color: "#6b7280",
-  },
-
-  onlineDot: {
-    width: "7px",
-    height: "7px",
-    borderRadius: "50%",
-    background: "#22c55e",
-    display: "inline-block",
-    boxShadow:
-      "0 0 0 3px rgba(34,197,94,0.12)",
-  },
-
-  headerRight: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    gap: "3px",
-    paddingLeft: "15px",
-  },
-
-  orderLabel: {
-    display: "flex",
-    alignItems: "center",
-    gap: "4px",
-    fontSize: "10px",
-    color: "#9ca3af",
-    textTransform: "uppercase",
-    letterSpacing: "0.07em",
-    fontWeight: 700,
-  },
-
-  orderId: {
-    fontSize: "13px",
-    color: "#374151",
-    fontWeight: 800,
-  },
-
-  errorBox: {
-    flexShrink: 0,
-    width: "100%",
-    boxSizing: "border-box",
-    background: "#fff5f5",
-    borderBottom:
-      "1px solid #fecaca",
-    color: "#b91c1c",
-    padding: "11px 24px",
-    display: "flex",
-    alignItems: "center",
-    gap: "9px",
-    fontSize: "13px",
-  },
-
-  alertText: {
-    flex: 1,
-  },
-
-  successBox: {
-    flexShrink: 0,
-    width: "100%",
-    boxSizing: "border-box",
-    background: "#f0fdf4",
-    borderBottom:
-      "1px solid #bbf7d0",
-    color: "#166534",
-    padding: "11px 24px",
-    display: "flex",
-    alignItems: "center",
-    gap: "9px",
-    fontSize: "13px",
-  },
-
-  closeAlertButton: {
-    marginLeft: "auto",
-    border: "none",
-    background: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-    width: "28px",
-    height: "28px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: "8px",
-  },
-
-  chatCard: {
-    flex: 1,
-    minHeight: 0,
-    width: "100%",
-    display: "flex",
-    flexDirection: "column",
-    background: "#ffffff",
-    overflow: "hidden",
-  },
-
-  messagesContainer: {
-    position: "relative",
-    flex: 1,
-    minHeight: 0,
-    overflowY: "auto",
-    WebkitOverflowScrolling:
-      "touch",
-    overscrollBehavior: "contain",
-    background:
-      "radial-gradient(circle at top left, rgba(17,24,39,0.025), transparent 35%), #fafbfc",
-    padding:
-      "24px clamp(14px, 4vw, 70px)",
-    boxSizing: "border-box",
-  },
-
-  messagesList: {
-    width: "100%",
-    maxWidth: "1100px",
-    margin: "0 auto",
-    display: "flex",
-    flexDirection: "column",
-  },
-
-  emptyState: {
-    width: "100%",
-    height: "100%",
-    minHeight: "350px",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    textAlign: "center",
-    color: "#6b7280",
-  },
-
-  emptyAvatar: {
-    width: "76px",
-    height: "76px",
-    borderRadius: "50%",
-    background: "#eef2f7",
-    color: "#6b7280",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: "16px",
-  },
-
-  emptyTitle: {
-    margin: "0 0 7px",
-    fontSize: "18px",
-    color: "#1f2937",
-  },
-
-  emptyText: {
-    margin: 0,
-    fontSize: "13px",
-    color: "#9ca3af",
-  },
-
-  dateSeparator: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: "10px",
-    margin: "12px 0 20px",
-  },
-
-  dateLine: {
-    height: "1px",
-    flex: 1,
-    maxWidth: "120px",
-    background: "#e5e7eb",
-  },
-
-  dateBadge: {
-    flexShrink: 0,
-    padding: "6px 11px",
-    borderRadius: "20px",
-    background: "#eef1f5",
-    color: "#6b7280",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-
-  messageRow: {
-    width: "100%",
-    display: "flex",
-    marginBottom: "8px",
-  },
-
-  messageGroup: {
-    maxWidth: "min(76%, 680px)",
-    display: "flex",
-    flexDirection: "column",
-  },
-
-  bubble: {
-    padding: "11px 14px 8px",
-    borderRadius: "17px",
-    wordBreak: "break-word",
-    boxShadow:
-      "0 1px 2px rgba(15, 23, 42, 0.06)",
-  },
-
-  myBubble: {
-    color: "#ffffff",
-    borderBottomRightRadius: "5px",
-  },
-
-  myBubbleSent: {
-    background:
-      "linear-gradient(135deg, #111827, #1f2937)",
-  },
-
-  myBubbleRead: {
-    background:
-      "linear-gradient(135deg, #075985, #0369a1)",
-  },
-
-  otherBubble: {
-    background: "#ffffff",
-    color: "#1f2937",
-    border:
-      "1px solid #e5e7eb",
-    borderBottomLeftRadius: "5px",
-  },
-
-  messageText: {
-    fontSize: "14px",
-    lineHeight: 1.55,
-    whiteSpace: "pre-wrap",
-  },
-
-  messageMeta: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: "5px",
-    marginTop: "5px",
-    fontSize: "10px",
-    lineHeight: 1,
-  },
-
-  myMessageMeta: {
-    color: "rgba(255,255,255,0.68)",
-  },
-
-  otherMessageMeta: {
-    color: "#9ca3af",
-  },
-
-  checks: {
-    display: "inline-flex",
-    alignItems: "center",
-    position: "relative",
-    width: "17px",
-    height: "14px",
-  },
-
-  doubleChecks: {
-    position: "relative",
-    width: "17px",
-    height: "14px",
-    display: "inline-block",
-  },
-
-  checksSent: {
-    color: "rgba(255,255,255,0.72)",
-  },
-
-  checksRead: {
-    color: "#38bdf8",
-  },
-
-  deleteButton: {
-    border: "none",
-    background: "transparent",
-    color: "#9ca3af",
-    cursor: "pointer",
-    fontSize: "10px",
-    padding: "4px 2px",
-    opacity: 0.8,
-    display: "flex",
-    alignItems: "center",
-    gap: "4px",
-  },
-
-  newMessagesButton: {
-    position: "sticky",
-    bottom: "12px",
-    alignSelf: "center",
-    margin: "-45px auto 0",
-    zIndex: 4,
-    border: "none",
-    borderRadius: "20px",
-    background: "#111827",
-    color: "#ffffff",
-    padding: "9px 15px",
-    fontSize: "12px",
-    fontWeight: 700,
-    cursor: "pointer",
-    boxShadow:
-      "0 5px 15px rgba(15, 23, 42, 0.22)",
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-  },
-
-  composer: {
-    flexShrink: 0,
-    width: "100%",
-    boxSizing: "border-box",
-    display: "flex",
-    alignItems: "flex-end",
-    gap: "10px",
-    padding:
-      "14px clamp(14px, 4vw, 70px) 8px",
-    background: "#ffffff",
-    borderTop:
-      "1px solid #edf0f4",
-  },
-
-  composerInner: {
-    position: "relative",
-    flex: 1,
-    minWidth: 0,
-  },
-
-  textarea: {
-    width: "100%",
-    minHeight: "48px",
-    maxHeight: "130px",
-    boxSizing: "border-box",
-    resize: "none",
-    overflowY: "auto",
-    border:
-      "1px solid #dfe3e8",
-    borderRadius: "15px",
-    outline: "none",
-    background: "#f8fafc",
-    color: "#111827",
-    padding:
-      "12px 65px 11px 14px",
-    fontSize: "16px",
-    lineHeight: 1.4,
-    fontFamily: "inherit",
-  },
-
-  characterCount: {
-    position: "absolute",
-    right: "11px",
-    bottom: "8px",
-    fontSize: "9px",
-    color: "#9ca3af",
-    pointerEvents: "none",
-  },
-
-  sendButton: {
-    flexShrink: 0,
-    minWidth: "108px",
-    height: "48px",
-    border: "none",
-    borderRadius: "14px",
-    background:
-      "linear-gradient(135deg, #111827, #374151)",
-    color: "#ffffff",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "8px",
-    padding: "0 16px",
-    fontSize: "13px",
-    fontWeight: 800,
-    cursor: "pointer",
-    boxShadow:
-      "0 4px 12px rgba(17, 24, 39, 0.18)",
-  },
-
-  sendButtonDisabled: {
-    opacity: 0.45,
-    cursor: "not-allowed",
-    boxShadow: "none",
-  },
-
-  buttonSpinner: {
-    width: "17px",
-    height: "17px",
-    borderRadius: "50%",
-    border:
-      "2px solid rgba(255,255,255,0.35)",
-    borderTopColor: "#ffffff",
-    animation:
-      "conversationSpin 0.7s linear infinite",
-  },
-
-  composerHint: {
-    flexShrink: 0,
-    textAlign: "right",
-    padding:
-      "0 clamp(14px, 4vw, 70px) 9px",
-    color: "#a1a1aa",
-    fontSize: "9px",
-    background: "#ffffff",
-  },
-
-  hintSeparator: {
-    margin: "0 5px",
-  },
-
-  modalOverlay: {
-    position: "fixed",
-    inset: 0,
-    zIndex: 1000,
-    background:
-      "rgba(15, 23, 42, 0.45)",
-    backdropFilter: "blur(4px)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "20px",
-  },
-
-  modal: {
-    width: "100%",
-    maxWidth: "380px",
-    background: "#ffffff",
-    borderRadius: "20px",
-    padding: "24px",
-    boxSizing: "border-box",
-    boxShadow:
-      "0 20px 50px rgba(15, 23, 42, 0.2)",
-    textAlign: "center",
-  },
-
-  modalIcon: {
-    width: "52px",
-    height: "52px",
-    margin: "0 auto 14px",
-    borderRadius: "50%",
-    background: "#fff1f2",
-    color: "#dc2626",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  modalTitle: {
-    margin: "0 0 8px",
-    fontSize: "18px",
-    color: "#111827",
-  },
-
-  modalText: {
-    margin: "0 0 22px",
-    color: "#6b7280",
-    fontSize: "13px",
-    lineHeight: 1.5,
-  },
-
-  modalActions: {
-    display: "flex",
-    gap: "10px",
-  },
-
-  cancelButton: {
-    flex: 1,
-    height: "44px",
-    border:
-      "1px solid #e5e7eb",
-    borderRadius: "12px",
-    background: "#ffffff",
-    color: "#374151",
-    fontWeight: 700,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "7px",
-  },
-
-  confirmDeleteButton: {
-    flex: 1,
-    height: "44px",
-    border: "none",
-    borderRadius: "12px",
-    background: "#dc2626",
-    color: "#ffffff",
-    fontWeight: 700,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "7px",
-  },
-};
+  @media (min-width: 1200px) {
+    .conversation-app { min-height: min(880px, calc(100dvh - 68px)); }
+  }
+  @media (max-width: 640px) {
+    .conversation-page { min-height: 100dvh; padding: 0; background: #fff; }
+    .conversation-app { width: 100%; min-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+    .conversation-header { min-height: 70px; padding: 11px 13px; gap: 10px; }
+    .back-button { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+    .person-avatar { width: 40px; height: 40px; flex-basis: 40px; border-radius: 14px; }
+    .header-identity strong { font-size: 13px; }
+    .header-identity > span { font-size: 10px; }
+    .order-chip { padding: 7px 8px; gap: 5px; border-radius: 10px; font-size: 9px; }
+    .order-chip svg { width: 12px; height: 12px; }
+    .chat-topline { padding: 17px 17px 14px; }
+    .chat-topline h1 { font-size: 18px; }
+    .secure-label { font-size: 9px; gap: 6px; }
+    .messages-viewport { min-height: 0; padding: 18px 13px 22px; }
+    .messages-list { gap: 13px; }
+    .message-content { max-width: 86%; }
+    .message-bubble { padding: 10px 12px 7px; border-radius: 15px; }
+    .message-bubble p { font-size: 13px; }
+    .composer { gap: 8px; padding: 11px 12px 8px; }
+    .composer-field { min-height: 46px; padding: 9px 10px; border-radius: 13px; }
+    .composer-field textarea { font-size: 13px; }
+    .character-count { font-size: 8px; }
+    .send-button { width: 47px; min-width: 47px; height: 46px; padding: 0; border-radius: 13px; }
+    .send-button > span:not(.button-spinner) { display: none; }
+    .send-button svg { width: 18px; height: 18px; }
+    .composer-footer { padding-bottom: max(10px, env(safe-area-inset-bottom)); font-size: 8px; }
+    .conversation-alert { margin: 10px 12px 0; font-size: 11px; }
+    .empty-state { min-height: 240px; }
+  }
+  @media (max-width: 370px) {
+    .order-chip { max-width: 105px; white-space: normal; line-height: 1.3; }
+    .order-chip svg { display: none; }
+    .secure-label { display: none; }
+    .composer-footer { gap: 5px; font-size: 7px; }
+    .message-content { max-width: 91%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+`;

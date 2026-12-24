@@ -357,7 +357,13 @@ function LivreurAdmin() {
     "Content-Type": "application/json",
     Authorization: `Bearer ${token}`,
   };
+  useEffect(() => {
+    if (!token) return;
 
+    if (!socket.connected) {
+      socket.connect();
+    }
+  }, [token]);
   // ======================================================
   // MESSAGES NON LUS
   // ======================================================
@@ -446,6 +452,8 @@ function LivreurAdmin() {
   // ======================================================
 
   const deconnexion = () => {
+    socket.disconnect();
+
     localStorage.removeItem("tokenLivreur");
 
     navigate("/connexion-livreur", {
@@ -624,7 +632,15 @@ function LivreurAdmin() {
 
     const commandeId = commandeActive._id.toString();
 
-    socket.emit("join_commande", commandeId);
+    const rejoindreCommande = () => {
+      socket.emit("join_commande", commandeId);
+    };
+
+    socket.on("connect", rejoindreCommande);
+
+    if (socket.connected) {
+      rejoindreCommande();
+    }
 
     // ==================================================
     // POSITION CLIENT
@@ -674,6 +690,7 @@ function LivreurAdmin() {
     socket.on("livreur_position", handleLivreurPosition);
 
     return () => {
+      socket.off("connect", rejoindreCommande);
       socket.off("client_position", handleClientPosition);
       socket.off("livreur_position", handleLivreurPosition);
 
@@ -695,7 +712,15 @@ function LivreurAdmin() {
     // Le livreur rejoint sa room personnelle.
     // Les messages lui sont envoyés par le backend dans :
     // user:${destinataireId}
-    socket.emit("join_room", livreurId);
+    const rejoindreRoomLivreur = () => {
+  socket.emit("join_room", livreurId);
+};
+
+socket.on("connect", rejoindreRoomLivreur);
+
+if (socket.connected) {
+  rejoindreRoomLivreur();
+}
 
     const handleNouveauMessage = (data) => {
       const commandeId = data?.commandeId?.toString();
@@ -729,6 +754,7 @@ function LivreurAdmin() {
     socket.on("nouveau_message", handleNouveauMessage);
 
     return () => {
+      socket.off("connect", rejoindreRoomLivreur);
       socket.off("nouveau_message", handleNouveauMessage);
     };
   }, [livreur?.id, livreur?._id, mesCommandes]);
