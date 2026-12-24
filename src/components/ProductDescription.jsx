@@ -558,35 +558,71 @@ export default function ProductDescription({
 
   /* BLOQUER LE SCROLL DE LA PAGE */
 
-  useEffect(() => {
-    if (!isOpen && !isSizeGuideOpen) return;
+  
+useEffect(() => {
+  if (!isOpen && !isSizeGuideOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
-    const previousPaddingRight = document.body.style.paddingRight;
+  // Mémoriser la position actuelle de la page
+  const scrollY = window.scrollY;
 
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
+  const body = document.body;
+  const html = document.documentElement;
 
-    document.body.style.overflow = "hidden";
+  // Sauvegarder les styles existants
+  const previousBodyStyles = {
+    position: body.style.position,
+    top: body.style.top,
+    left: body.style.left,
+    right: body.style.right,
+    width: body.style.width,
+    overflow: body.style.overflow,
+    paddingRight: body.style.paddingRight,
+    htmlOverflow: html.style.overflow,
+  };
 
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
+  // Compenser la largeur de la scrollbar
+  const scrollbarWidth =
+    window.innerWidth - html.clientWidth;
+
+  // Bloquer complètement le scroll de la page
+  html.style.overflow = "hidden";
+  body.style.position = "fixed";
+  body.style.top = `-${scrollY}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+  body.style.overflow = "hidden";
+
+  if (scrollbarWidth > 0) {
+    body.style.paddingRight = `${scrollbarWidth}px`;
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      closeModal();
     }
+  };
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        closeModal();
-      }
-    };
+  window.addEventListener("keydown", handleKeyDown);
 
-    window.addEventListener("keydown", handleKeyDown);
+  return () => {
+    // Restaurer les styles précédents
+    body.style.position = previousBodyStyles.position;
+    body.style.top = previousBodyStyles.top;
+    body.style.left = previousBodyStyles.left;
+    body.style.right = previousBodyStyles.right;
+    body.style.width = previousBodyStyles.width;
+    body.style.overflow = previousBodyStyles.overflow;
+    body.style.paddingRight = previousBodyStyles.paddingRight;
+    html.style.overflow = previousBodyStyles.htmlOverflow;
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.body.style.paddingRight = previousPaddingRight;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, isSizeGuideOpen]);
+    // Restaurer exactement la position de départ
+    window.scrollTo(0, scrollY);
+
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+}, [isOpen, isSizeGuideOpen]);
+
 
   const formattedPrice = Number(price || 0).toLocaleString("fr-FR");
 
