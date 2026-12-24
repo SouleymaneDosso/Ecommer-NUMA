@@ -937,7 +937,7 @@ const styles = `
   .composer-field textarea {
     width: 100%; min-width: 0; max-height: 132px; min-height: 25px; resize: none;
     padding: 2px 0; border: 0; outline: 0; color: #26372e; background: transparent;
-    font: inherit; font-size: 13px; line-height: 1.55;
+    font: inherit; font-size: 16px; line-height: 1.55;
   }
   .composer-field textarea::placeholder { color: #a0aaa4; }
   .composer-field textarea:disabled { opacity: .6; }
