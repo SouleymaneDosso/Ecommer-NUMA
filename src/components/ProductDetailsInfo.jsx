@@ -92,6 +92,7 @@ const Overlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 20px;
+  overscroll-behavior: none;
   background: rgba(0, 0, 0, 0.72);
   animation: ${fadeIn} 0.2s ease both;
 

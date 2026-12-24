@@ -180,6 +180,7 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 12px;
+  overscroll-behavior: none;
   background: rgba(0, 0, 0, 0.58);
   animation: ${fadeIn} 0.2s ease;
   overscroll-behavior: contain;
