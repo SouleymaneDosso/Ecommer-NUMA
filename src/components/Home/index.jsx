@@ -1,11 +1,4 @@
-import {
-  useState,
-  useEffect,
-  useMemo,
-  useContext,
-  useRef,
-  Suspense,
-} from "react";
+import { useState, useEffect, useMemo, useContext, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { Link } from "react-router-dom";
 import {
@@ -30,11 +23,6 @@ import {
   useReducedMotion,
 } from "motion/react";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
-
-import * as THREE from "three";
-
 /* =====================================================
    CONFIGURATION
 ===================================================== */
@@ -55,20 +43,6 @@ const genreOf = (g) =>
   String(g || "")
     .trim()
     .toLowerCase();
-
-/* =====================================================
-   ANIMATIONS CSS
-===================================================== */
-
-const imageZoom = keyframes`
-  from { transform: scale(1); }
-  to { transform: scale(1.04); }
-`;
-
-const lineReveal = keyframes`
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-`;
 
 /* =====================================================
    COMPOSANTS ANIMATION
@@ -145,125 +119,6 @@ function TiltCard({ children, className, style }) {
     >
       {children}
     </motion.div>
-  );
-}
-
-/* =====================================================
-   WEBGL — DISTORSION DU HERO
-===================================================== */
-
-function HeroShader({ src }) {
-  const texture = useTexture(src);
-
-  const materialRef = useRef();
-
-  useFrame((state) => {
-    if (!materialRef.current) return;
-
-    const material = materialRef.current;
-
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-
-    material.uniforms.uMouse.value.set(state.pointer.x, state.pointer.y);
-
-    material.uniforms.uViewportAspect.value =
-      state.viewport.width / state.viewport.height;
-
-    if (texture.image) {
-      material.uniforms.uImageAspect.value =
-        texture.image.width / texture.image.height;
-    }
-  });
-
-  return (
-    <mesh>
-      <planeGeometry args={[2, 2, 64, 64]} />
-
-      <shaderMaterial
-        ref={materialRef}
-        transparent
-        uniforms={{
-          uTexture: { value: texture },
-          uTime: { value: 0 },
-          uMouse: { value: new THREE.Vector2(0, 0) },
-          uImageAspect: { value: 1 },
-          uViewportAspect: { value: 1 },
-        }}
-        vertexShader={`
-          varying vec2 vUv;
-
-          void main() {
-            vUv = uv;
-
-            gl_Position = projectionMatrix *
-              modelViewMatrix *
-              vec4(position, 1.0);
-          }
-        `}
-        fragmentShader={`
-  uniform sampler2D uTexture;
-  uniform float uTime;
-  uniform float uImageAspect;
-  uniform float uViewportAspect;
-  uniform vec2 uMouse;
-
-  varying vec2 vUv;
-
-  void main() {
-    // Même logique que background-size: cover
-    vec2 uv = vUv;
-
-    if (uImageAspect > uViewportAspect) {
-      float scale = uViewportAspect / uImageAspect;
-      uv.x = (uv.x - 0.5) * scale + 0.5;
-    } else {
-      float scale = uImageAspect / uViewportAspect;
-      // Point focal à 20 % depuis le haut
-      uv.y = uv.y * scale + (1.0 - scale) * 0.80;
-    }
-
-    // Distorsion subtile à la souris
-    vec2 mouseUV = vec2(uMouse.x, uMouse.y);
-    float distanceToMouse = distance(vUv, mouseUV * 0.5 + 0.5);
-
-    float influence = 1.0 - smoothstep(0.0, 0.55, distanceToMouse);
-
-    float wave = sin(vUv.y * 8.0 + uTime * 0.55) * 0.0015;
-    float distortion = influence * 0.004;
-
-    uv.x += wave + distortion;
-    uv.y += cos(vUv.x * 7.0 + uTime * 0.4) * 0.001;
-
-    vec4 color = texture2D(uTexture, uv);
-
-    gl_FragColor = color;
-  }
-`}
-      />
-    </mesh>
-  );
-}
-
-function WebGLHero({ src }) {
-  if (!src) return null;
-
-  return (
-    <div className="webgl-layer">
-      <Canvas
-        camera={{ position: [0, 0, 1] }}
-        dpr={[1, 1.5]}
-        gl={{
-          antialias: true,
-          alpha: true,
-          powerPreference: "high-performance",
-        }}
-        fallback={null}
-      >
-        <Suspense fallback={null}>
-          <HeroShader src={src} />
-        </Suspense>
-      </Canvas>
-    </div>
   );
 }
 
@@ -401,40 +256,23 @@ const TextLink = styled(Link)`
 ===================================================== */
 
 const Hero = styled.section`
-  min-height: 850px;
-  height: min(1050px, 100svh);
   position: relative;
+  width: 100%;
+  height: 90svh;
+  min-height: 600px;
+  max-height: 950px;
   overflow: hidden;
   background: #25231f;
   isolation: isolate;
 
-  .hero-parallax {
-    position: absolute;
-    inset: 0;
-    will-change: transform;
-  }
-
   .hero-image {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center 20%;
-
-    background-repeat: no-repeat;
-    animation: ${imageZoom} 15s ease-in-out infinite alternate;
-    will-change: transform;
-  }
-
-  .webgl-layer {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    opacity: 0.96;
-  }
-
-  .webgl-layer canvas {
-    width: 100% !important;
-    height: 100% !important;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
   }
 
   .hero-overlay {
@@ -443,8 +281,8 @@ const Hero = styled.section`
     z-index: 2;
     pointer-events: none;
     background:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.63), rgba(0, 0, 0, 0.08) 80%),
-      linear-gradient(0deg, rgba(0, 0, 0, 0.45), transparent 45%);
+      linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 75%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.35), transparent 50%);
   }
 
   .hero-content {
@@ -512,8 +350,13 @@ const Hero = styled.section`
   }
 
   @media (max-width: 700px) {
-    height: 90svh;
-    min-height: 680px;
+    height: 85svh;
+    min-height: 520px;
+
+    .hero-image {
+      object-fit: cover;
+      object-position: center center;
+    }
 
     .hero-content {
       left: 7%;
@@ -1436,49 +1279,28 @@ export default function HomePremium() {
       {/* HERO CINÉMATIQUE */}
 
       <Hero>
-        <motion.div
-          className="hero-parallax"
-          style={{
-            y: reduceMotion ? 0 : heroY,
-            scale: reduceMotion ? 1 : heroScale,
-          }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={heroImage || "hero-default"}
+        <AnimatePresence mode="wait">
+          {heroImage && (
+            <motion.img
+              key={heroImage}
               className="hero-image"
-              style={{
-                backgroundImage: heroImage
-                  ? `url("${heroImage}")`
-                  : "linear-gradient(120deg,#50483e,#171715)",
-              }}
-              initial={reduceMotion ? false : { opacity: 0, scale: 1.02 }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-              }}
-              exit={reduceMotion ? undefined : { opacity: 0, scale: 1 }}
-              transition={{
-                duration: 1.5,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              src={heroImage}
+              alt="Collection NUMA"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
             />
-          </AnimatePresence>
-
-          {heroImage && !reduceMotion && <WebGLHero src={heroImage} />}
-        </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="hero-overlay" />
 
         <motion.div
           className="hero-content"
-          initial={reduceMotion ? false : { opacity: 0, y: 55 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 1.2,
-            delay: 0.3,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          transition={{ duration: 1 }}
         ></motion.div>
 
         {heroProducts.length > 1 && (
@@ -1494,10 +1316,7 @@ export default function HomePremium() {
           key={slide}
           initial={{ width: "0%" }}
           animate={{ width: "100%" }}
-          transition={{
-            duration: 6.5,
-            ease: "linear",
-          }}
+          transition={{ duration: 6.5, ease: "linear" }}
         />
       </Hero>
 
