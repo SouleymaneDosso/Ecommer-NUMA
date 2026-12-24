@@ -162,7 +162,7 @@ function HeroShader({ src }) {
 
     const material = materialRef.current;
 
-    material.uniforms.uTime.value = state.ccdlock.elapsedTime;
+    material.uniforms.uTime.value = state.clock.elapsedTime;
 
     material.uniforms.uMouse.value.set(state.pointer.x, state.pointer.y);
 

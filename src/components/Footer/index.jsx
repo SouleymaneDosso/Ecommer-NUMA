@@ -824,7 +824,6 @@ export default function Footer() {
 
         <FooterIntro>
           <div>
-            <IntroLabel>NUMA — NOTRE UNIVERS</IntroLabel>
             <IntroTitle>BEYOND ORDINARY.</IntroTitle>
           </div>
 
