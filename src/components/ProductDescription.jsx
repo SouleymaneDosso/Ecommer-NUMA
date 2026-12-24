@@ -25,7 +25,7 @@ const fadeIn = keyframes`
 const modalIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(15px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -39,7 +39,7 @@ const modalIn = keyframes`
 
 const Wrapper = styled.section`
   width: 100%;
-  margin-top: 45px;
+  margin-top: 0;
   color: #191919;
   font-family: inherit;
 `;
@@ -52,91 +52,80 @@ const SectionHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #eceae5;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8e8e8;
 
   span {
-    color: #a08b6b;
+    color: #777;
     font-size: 9px;
     font-weight: 600;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
   }
 
   h3 {
-    margin: 7px 0 0;
-    font-size: 20px;
+    margin: 6px 0 0;
+    font-size: 17px;
     font-weight: 500;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.4px;
+    color: #111;
   }
 `;
 
 const SectionNumber = styled.span`
-  font-size: 30px !important;
+  font-size: 25px !important;
   font-weight: 300 !important;
-  color: #dedbd5 !important;
+  color: #ccc !important;
   letter-spacing: -2px !important;
 `;
 
 /* ============================
-   OPEN BUTTON
+   BUTTONS
 ============================ */
 
 const DescriptionButton = styled.button`
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 22px;
-  padding: 13px 17px;
-  border: 1px solid #e8e5df;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 0;
+  padding: 0 3px;
+  border: 0;
+  border-bottom: 1px solid #e8e8e8;
   background: #fff;
-  color: #191919;
+  color: #111;
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  text-align: left;
   cursor: pointer;
-  transition: 0.25s;
+  transition: opacity 0.2s;
 
   svg {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   &:hover {
-    border-color: #a08b6b;
-    color: #a08b6b;
+    opacity: 0.6;
   }
 `;
 
-const SizeGuideButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 13px 17px;
-  border: 1px solid #e8e5df;
-  background: #f8f7f4;
-  color: #191919;
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: 0.25s;
-
-  &:hover {
-    border-color: #a08b6b;
-    color: #a08b6b;
-  }
+const SizeGuideButton = styled(DescriptionButton)`
+  margin-top: 0;
 `;
+
+/* ============================
+   SIZE GUIDE TABLE
+   DONNÉES ORIGINALES CONSERVÉES
+============================ */
 
 const SizeGuideTable = styled.div`
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 
   table {
     width: 100%;
@@ -147,18 +136,18 @@ const SizeGuideTable = styled.div`
 
   th,
   td {
-    padding: 14px 12px;
-    border-bottom: 1px solid #eeeae4;
+    padding: 15px 12px;
+    border-bottom: 1px solid #e8e8e8;
     font-size: 11px;
     white-space: nowrap;
   }
 
   th {
-    background: #f8f7f4;
-    color: #a08b6b;
+    background: #111;
+    color: #fff;
     font-size: 9px;
     font-weight: 600;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
   }
 
@@ -167,14 +156,14 @@ const SizeGuideTable = styled.div`
   }
 
   td:first-child {
-    color: #191919;
+    color: #111;
     font-weight: 600;
   }
 `;
 
 const SizeGuideNote = styled.p`
   margin-top: 17px;
-  color: #888;
+  color: #777;
   font-size: 10px;
   line-height: 1.8;
 `;
@@ -190,15 +179,13 @@ const ModalOverlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  background: rgba(18, 18, 18, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.58);
   animation: ${fadeIn} 0.2s ease;
+  overscroll-behavior: contain;
 
   @media (max-width: 600px) {
     padding: 0;
-    align-items: flex-end;
   }
 `;
 
@@ -208,20 +195,22 @@ const ModalOverlay = styled.div`
 
 const Modal = styled.div`
   width: 100%;
-  max-width: 540px;
-  max-height: 85vh;
-  max-height: 85dvh;
+  max-width: 900px;
+  height: min(92dvh, 900px);
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.15);
-  animation: ${modalIn} 0.3s ease;
+  box-shadow: 0 15px 60px rgba(0, 0, 0, 0.2);
+  animation: ${modalIn} 0.25s ease;
+  overscroll-behavior: contain;
 
   @media (max-width: 600px) {
+    width: 100%;
     max-width: 100%;
-    max-height: 88vh;
-    max-height: 88dvh;
+    height: 100dvh;
+    max-height: 100dvh;
   }
 `;
 
@@ -234,52 +223,54 @@ const ModalHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 26px;
-  border-bottom: 1px solid #eeeae4;
+  gap: 15px;
+  padding: 17px 23px;
+  border-bottom: 1px solid #e8e8e8;
+  background: #fff;
 
   @media (max-width: 480px) {
-    padding: 19px 20px;
+    padding: 15px;
   }
 `;
 
 const ModalEyebrow = styled.span`
   display: block;
-  margin-bottom: 6px;
-  color: #a08b6b;
+  margin-bottom: 5px;
+  color: #777;
   font-size: 8px;
   font-weight: 600;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 `;
 
 const ModalTitle = styled.h2`
   margin: 0;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 500;
-  letter-spacing: -0.5px;
-  color: #191919;
+  letter-spacing: -0.3px;
+  color: #111;
 `;
 
 const CloseButton = styled.button`
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid #eeeae4;
+  border: 1px solid #e5e5e5;
   background: #fff;
-  color: #555;
+  color: #111;
   cursor: pointer;
   transition: 0.2s;
 
   svg {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   &:hover {
-    background: #191919;
+    background: #111;
     color: #fff;
-    border-color: #191919;
+    border-color: #111;
   }
 `;
 
@@ -288,27 +279,27 @@ const CloseButton = styled.button`
 ============================ */
 
 const ModalContent = styled.div`
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 25px 26px 28px;
-
+  padding: 23px;
   scrollbar-width: thin;
-  scrollbar-color: #d8d2c8 transparent;
+  scrollbar-color: #aaa transparent;
 
   &::-webkit-scrollbar {
     width: 4px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #d8d2c8;
+    background: #aaa;
     border-radius: 10px;
   }
 
   @media (max-width: 480px) {
-    padding: 22px 20px 25px;
+    padding: 19px 15px 25px;
   }
 `;
 
@@ -318,9 +309,9 @@ const ModalContent = styled.div`
 
 const ContentSection = styled.section`
   & + & {
-    margin-top: 32px;
-    padding-top: 27px;
-    border-top: 1px solid #eeeae4;
+    margin-top: 27px;
+    padding-top: 23px;
+    border-top: 1px solid #e8e8e8;
   }
 `;
 
@@ -328,29 +319,28 @@ const ContentHeading = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 15px;
+  margin-bottom: 14px;
 
   span {
-    color: #a08b6b;
-    font-size: 8px;
+    color: #888;
+    font-size: 9px;
     font-weight: 600;
-    letter-spacing: 1.7px;
-    text-transform: uppercase;
+    letter-spacing: 1px;
   }
 
   h3 {
     margin: 0;
     font-size: 13px;
     font-weight: 600;
-    color: #222;
+    color: #111;
   }
 `;
 
 const DescriptionText = styled.p`
   margin: 0;
-  color: #737373;
+  color: #555;
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.9;
   font-weight: 400;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -361,12 +351,10 @@ const DescriptionText = styled.p`
 ============================ */
 
 const DeliveryCard = styled.div`
-  padding: 20px;
-  background: #f8f7f4;
-
-  @media (max-width: 480px) {
-    padding: 17px;
-  }
+  padding: 17px 0;
+  background: #fff;
+  border-top: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e8e8e8;
 `;
 
 const DeliveryTop = styled.div`
@@ -381,8 +369,9 @@ const DeliveryIcon = styled.div`
   flex-shrink: 0;
   display: grid;
   place-items: center;
+  border: 1px solid #e8e8e8;
   background: #fff;
-  color: #9c8056;
+  color: #111;
 
   svg {
     font-size: 17px;
@@ -394,6 +383,7 @@ const DeliveryTitle = styled.div`
     margin: 2px 0 6px;
     font-size: 12px;
     font-weight: 600;
+    color: #111;
   }
 
   p {
@@ -404,7 +394,7 @@ const DeliveryTitle = styled.div`
   }
 
   strong {
-    color: #222;
+    color: #111;
     font-weight: 600;
   }
 `;
@@ -413,10 +403,11 @@ const FreeDelivery = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 11px;
   padding: 7px 9px;
-  background: #e9efe7;
-  color: #416d48;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #111;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -431,9 +422,9 @@ const DeliveryFeatures = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-top: 21px;
-  padding-top: 17px;
-  border-top: 1px solid #e8e5df;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e8e8;
 
   @media (max-width: 420px) {
     grid-template-columns: 1fr;
@@ -447,7 +438,7 @@ const Feature = styled.div`
   gap: 8px;
 
   svg {
-    color: #a08b6b;
+    color: #111;
     font-size: 14px;
     flex-shrink: 0;
   }
@@ -464,16 +455,16 @@ const Feature = styled.div`
 ============================ */
 
 const WhatsAppSection = styled.section`
-  margin-top: 30px;
-  padding-top: 25px;
-  border-top: 1px solid #eeeae4;
+  margin-top: 27px;
+  padding-top: 22px;
+  border-top: 1px solid #e8e8e8;
 `;
 
 const WhatsAppInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 11px;
-  margin-bottom: 17px;
+  margin-bottom: 15px;
 
   .icon {
     width: 37px;
@@ -481,42 +472,42 @@ const WhatsAppInfo = styled.div`
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: #eaf5ec;
-    color: #25864c;
-    font-size: 19px;
+    border: 1px solid #e5e5e5;
+    background: #fff;
+    color: #111;
+    font-size: 18px;
   }
 
   h4 {
     margin: 0 0 4px;
-    color: #222;
+    color: #111;
     font-size: 11px;
     font-weight: 600;
   }
 
   p {
     margin: 0;
-    color: #888;
+    color: #777;
     font-size: 10px;
   }
 `;
 
 const WhatsAppButton = styled.a`
   width: 100%;
-  min-height: 45px;
+  min-height: 47px;
   padding: 0 17px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: ${({ $disabled }) => ($disabled ? "#aaa" : "#191919")};
+  background: ${({ $disabled }) => ($disabled ? "#888" : "#111")};
   color: #fff;
   text-decoration: none;
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  transition: 0.25s;
+  transition: 0.2s;
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
   pointer-events: ${({ $disabled }) => ($disabled ? "none" : "auto")};
 
@@ -525,17 +516,17 @@ const WhatsAppButton = styled.a`
   }
 
   &:hover {
-    background: ${({ $disabled }) => ($disabled ? "#aaa" : "#a08b6b")};
+    background: ${({ $disabled }) => ($disabled ? "#888" : "#333")};
   }
 `;
 
 const ModalFooter = styled.div`
-  padding-top: 18px;
-  margin-top: 22px;
-  border-top: 1px solid #eeeae4;
-  color: #aaa;
+  padding-top: 17px;
+  margin-top: 20px;
+  border-top: 1px solid #e8e8e8;
+  color: #999;
   font-size: 8px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.3px;
   text-align: center;
   text-transform: uppercase;
 `;
@@ -571,7 +562,16 @@ export default function ProductDescription({
     if (!isOpen && !isSizeGuideOpen) return;
 
     const previousOverflow = document.body.style.overflow;
-    const previousTouchAction = document.body.style.touchAction;
+    const previousPaddingRight = document.body.style.paddingRight;
+
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -579,14 +579,11 @@ export default function ProductDescription({
       }
     };
 
-    document.body.style.overflow = "hidden";
-    document.body.style.touchAction = "none";
-
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.body.style.touchAction = previousTouchAction;
+      document.body.style.paddingRight = previousPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, isSizeGuideOpen]);
@@ -613,50 +610,48 @@ Merci !
 
   return (
     <Wrapper>
-      <SectionHeader>
-        <div>
-          <span>En savoir plus</span>
-          <h3>Description du produit</h3>
-        </div>
-
-        <SectionNumber>01</SectionNumber>
-      </SectionHeader>
-
       <DescriptionButton
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setIsSizeGuideOpen(false);
+          setIsOpen(true);
+        }}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <FiEye />
-        Voir la description
+        <span>Voir la description</span>
+        <FiArrowUpRight />
       </DescriptionButton>
 
       {sizeGuide.length > 0 && (
         <SizeGuideButton
           type="button"
-          onClick={() => setIsSizeGuideOpen(true)}
+          onClick={() => {
+            setIsOpen(false);
+            setIsSizeGuideOpen(true);
+          }}
           aria-haspopup="dialog"
           aria-expanded={isSizeGuideOpen}
         >
-          <FiEye />
-          Consulter le guide des tailles
+          <span>Consulter le guide des tailles</span>
+          <FiArrowUpRight />
         </SizeGuideButton>
       )}
 
-      {/* MODAL COMPLET */}
+      {/* MODAL DESCRIPTION */}
 
       {isOpen &&
         createPortal(
-          <ModalOverlay onMouseDown={closeModal}>
+          <ModalOverlay
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) closeModal();
+            }}
+          >
             <Modal
               role="dialog"
               aria-modal="true"
               aria-labelledby="description-modal-title"
-              onMouseDown={(e) => e.stopPropagation()}
             >
-              {/* HEADER FIXE */}
-
               <ModalHeader>
                 <div>
                   <ModalEyebrow>NUMA · Informations</ModalEyebrow>
@@ -674,11 +669,7 @@ Merci !
                 </CloseButton>
               </ModalHeader>
 
-              {/* CONTENU SCROLLABLE */}
-
               <ModalContent>
-                {/* DESCRIPTION */}
-
                 <ContentSection>
                   <ContentHeading>
                     <span>01</span>
@@ -690,8 +681,6 @@ Merci !
                       "Aucune description disponible pour cet article."}
                   </DescriptionText>
                 </ContentSection>
-
-                {/* LIVRAISON */}
 
                 <ContentSection>
                   <ContentHeading>
@@ -748,8 +737,6 @@ Merci !
                   </DeliveryCard>
                 </ContentSection>
 
-                {/* WHATSAPP */}
-
                 <WhatsAppSection>
                   <WhatsAppInfo>
                     <div className="icon">
@@ -787,14 +774,19 @@ Merci !
           document.body,
         )}
 
+      {/* MODAL GUIDE DES TAILLES */}
+
       {isSizeGuideOpen &&
         createPortal(
-          <ModalOverlay onMouseDown={() => setIsSizeGuideOpen(false)}>
+          <ModalOverlay
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) closeModal();
+            }}
+          >
             <Modal
               role="dialog"
               aria-modal="true"
               aria-labelledby="size-guide-title"
-              onMouseDown={(e) => e.stopPropagation()}
             >
               <ModalHeader>
                 <div>
@@ -806,7 +798,7 @@ Merci !
 
                 <CloseButton
                   type="button"
-                  onClick={() => setIsSizeGuideOpen(false)}
+                  onClick={closeModal}
                   aria-label="Fermer"
                 >
                   <FiX />

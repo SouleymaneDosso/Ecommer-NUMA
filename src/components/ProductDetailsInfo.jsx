@@ -1,16 +1,17 @@
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
-import {
-  FiInfo,
-  FiChevronDown,
-  FiChevronUp,
-} from "react-icons/fi";
+import { FiPlus, FiX } from "react-icons/fi";
+
+/* =============================
+   ANIMATIONS
+============================= */
 
 const reveal = keyframes`
   from {
     opacity: 0;
-    transform: translateY(15px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -18,130 +19,254 @@ const reveal = keyframes`
   }
 `;
 
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+
+/* =============================
+   CONTAINER
+============================= */
+
 const Container = styled.div`
   width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #fff;
 `;
 
-const ToggleWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin-top: 24px;
-`;
+/* =============================
+   OPEN BUTTON
+============================= */
 
 const ToggleButton = styled.button`
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 14px 23px;
-  border: 1px solid #e5ded3;
-  border-radius: 3px;
-  background: #faf9f6;
-  color: #25231f;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 2px;
+  border: none;
+  border-top: 1px solid #171717;
+  border-bottom: 1px solid #171717;
+  border-radius: 0;
+  background: #fff;
+  color: #171717;
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.25s ease;
-
-  svg {
-    width: 17px;
-    height: 17px;
-    stroke-width: 1.8;
-    transition: transform 0.25s ease;
-  }
+  transition: background 0.2s ease, color 0.2s ease;
 
   &:hover {
-    background: #171714;
-    color: white;
-    border-color: #171714;
+    background: #171717;
+    color: #fff;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
-  &:active {
-    transform: scale(0.97);
+  svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.7;
+    flex-shrink: 0;
   }
+
+  &:focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 3px;
+  }
+`;
+
+/* =============================
+   MODAL OVERLAY
+============================= */
+
+const Overlay = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  animation: ${fadeIn} 0.2s ease both;
+
+  @media (max-width: 600px) {
+    padding: 0;
+    align-items: stretch;
+  }
+`;
+
+/* =============================
+   MODAL
+============================= */
+
+const Modal = styled.section`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  max-height: min(85vh, 850px);
+  background: #fff;
+  color: #171717;
+  overflow: hidden;
+  animation: ${reveal} 0.3s ease both;
 
   @media (max-width: 600px) {
     width: 100%;
-    padding: 16px;
-    font-size: 10px;
+    max-width: none;
+    max-height: 100%;
+    height: 100%;
   }
 `;
 
-const DetailsWrapper = styled.section`
-  margin-top: 25px;
-  padding: 1.8rem;
-  background: #faf9f6;
-  border: 1px solid #eae6df;
-  border-radius: 4px;
-  animation: ${reveal} 0.4s ease both;
+/* =============================
+   MODAL HEADER
+============================= */
+
+const ModalHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 20px 24px;
+  border-bottom: 1px solid #171717;
 
   @media (max-width: 600px) {
-    padding: 1.3rem;
-    margin-top: 18px;
+    padding: 18px 16px;
   }
-`;
-
-const DetailsHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding-bottom: 1.3rem;
-  margin-bottom: 1.2rem;
-  border-bottom: 1px solid #e7e2d9;
 `;
 
 const HeaderContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 5px;
 `;
 
 const Eyebrow = styled.span`
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
+  color: #777;
+  font-size: 0.6rem;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
-  color: #9b805e;
-  font-weight: 600;
+  font-weight: 500;
 `;
 
-const DetailsTitle = styled.h3`
+const ModalTitle = styled.h2`
+  margin: 0;
+  color: #171717;
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+`;
+
+const CloseButton = styled.button`
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin: 0;
-  color: #171714;
-  font-family: Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid #171717;
+  border-radius: 0;
+  background: #fff;
+  color: #171717;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #171717;
+    color: #fff;
+  }
 
   svg {
-    color: #a48763;
-    stroke-width: 1.4;
+    width: 19px;
+    height: 19px;
   }
 `;
 
-const HeaderNumber = styled.span`
-  font-family: Georgia, serif;
-  font-size: 2rem;
-  color: #d8cbb9;
-  line-height: 1;
+/* =============================
+   MODAL CONTENT
+============================= */
+
+const ModalBody = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #999 transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #999;
+  }
+
+  @media (max-width: 600px) {
+    padding: 18px 16px 30px;
+  }
 `;
+
+const SectionLabel = styled.div`
+  margin-bottom: 8px;
+  color: #777;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+`;
+
+const DetailsHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  margin-bottom: 0;
+  border-bottom: 1px solid #171717;
+`;
+
+const DetailsTitle = styled.h3`
+  margin: 0;
+  color: #171717;
+  font-family: Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+`;
+
+const HeaderNumber = styled.span`
+  color: #171717;
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+`;
+
+/* =============================
+   DETAILS LIST
+============================= */
 
 const DetailsList = styled.ul`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 2rem;
+  column-gap: 36px;
   list-style: none;
   padding: 0;
   margin: 0;
 
-  @media (max-width: 480px) {
+  @media (max-width: 600px) {
     grid-template-columns: 1fr;
+    column-gap: 0;
   }
 `;
 
@@ -149,45 +274,55 @@ const DetailItem = styled.li`
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid #ebe7e0;
-  transition: padding 0.2s ease;
-
-  &:hover {
-    padding-left: 0.25rem;
-  }
+  gap: 16px;
+  min-width: 0;
+  padding: 17px 0;
+  border-bottom: 1px solid #e7e7e7;
 
   span:first-child {
-    color: #858078;
-    font-size: 0.83rem;
-    font-weight: 400;
+    color: #777;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    flex-shrink: 0;
   }
 
   span:last-child {
-    color: #24231f;
+    color: #171717;
     font-size: 0.85rem;
     font-weight: 600;
     text-align: right;
-    max-width: 60%;
     overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  @media (max-width: 600px) {
+    padding: 15px 0;
+    gap: 12px;
   }
 `;
 
-const DetailsFooter = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.3rem;
-  color: #999187;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
+/* =============================
+   FOOTER
+============================= */
 
-  svg {
-    color: #a48763;
-    flex-shrink: 0;
+const ModalFooter = styled.div`
+  flex-shrink: 0;
+  padding: 14px 24px;
+  border-top: 1px solid #e7e7e7;
+  color: #777;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+
+  @media (max-width: 600px) {
+    padding: 13px 16px;
   }
 `;
+
+/* =============================
+   LABELS
+============================= */
 
 const labels = {
   matiere: "Matière",
@@ -198,78 +333,151 @@ const labels = {
   paysFabrication: "Pays de fabrication",
 };
 
+/* =============================
+   COMPONENT
+============================= */
+
 export default function ProductDetailsInfo({ details }) {
   const [isOpen, setIsOpen] = useState(false);
+  const closeButtonRef = useRef(null);
+  const triggerRef = useRef(null);
 
-  if (!details || typeof details !== "object") return null;
+  const previousOverflowRef = useRef("");
+  const previousPaddingRightRef = useRef("");
 
-  const entries = Object.entries(details).filter(
-    ([, value]) =>
-      value !== null &&
-      value !== undefined &&
-      String(value).trim() !== ""
-  );
+  const entries =
+    details && typeof details === "object"
+      ? Object.entries(details).filter(
+          ([, value]) =>
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== ""
+        )
+      : [];
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const scrollBarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    previousOverflowRef.current = document.body.style.overflow;
+    previousPaddingRightRef.current = document.body.style.paddingRight;
+
+    document.body.style.overflow = "hidden";
+
+    if (scrollBarWidth > 0) {
+      document.body.style.paddingRight = `${scrollBarWidth}px`;
+    }
+
+    const previousActiveElement = document.activeElement;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    return () => {
+      document.body.style.overflow = previousOverflowRef.current;
+      document.body.style.paddingRight =
+        previousPaddingRightRef.current;
+
+      document.removeEventListener("keydown", handleKeyDown);
+
+      if (triggerRef.current) {
+        triggerRef.current.focus();
+      } else if (previousActiveElement?.focus) {
+        previousActiveElement.focus();
+      }
+    };
+  }, [isOpen]);
 
   if (entries.length === 0) return null;
 
+  const closeModal = () => setIsOpen(false);
+
   return (
     <Container>
-      {/* BOUTON POUR AFFICHER LES DÉTAILS */}
+      <ToggleButton
+        ref={triggerRef}
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+      >
+        <span>Détails du produit</span>
+        <FiPlus />
+      </ToggleButton>
 
-      <ToggleWrapper>
-        <ToggleButton
-          type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-expanded={isOpen}
-        >
-          <FiInfo size={17} />
+      {isOpen &&
+        createPortal(
+          <Overlay
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                closeModal();
+              }
+            }}
+          >
+            <Modal
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="product-details-title"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <ModalHeader>
+                <HeaderContent>
+                  <Eyebrow>NUMA — Informations</Eyebrow>
+                  <ModalTitle id="product-details-title">
+                    Détails du produit
+                  </ModalTitle>
+                </HeaderContent>
 
-          {isOpen ? "Masquer les détails" : "Voir les détails"}
+                <CloseButton
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Fermer les détails"
+                >
+                  <FiX />
+                </CloseButton>
+              </ModalHeader>
 
-          {isOpen ? (
-            <FiChevronUp />
-          ) : (
-            <FiChevronDown />
-          )}
-        </ToggleButton>
-      </ToggleWrapper>
+              <ModalBody>
+                <DetailsHeader>
+                  <div>
+                    <SectionLabel>Informations du produit</SectionLabel>
+                    <DetailsTitle>Caractéristiques</DetailsTitle>
+                  </div>
 
-      {/* INFORMATIONS CACHÉES PAR DÉFAUT */}
+                  <HeaderNumber>
+                    {String(entries.length).padStart(2, "0")}
+                  </HeaderNumber>
+                </DetailsHeader>
 
-      {isOpen && (
-        <DetailsWrapper>
-          <DetailsHeader>
-            <HeaderContent>
-              <Eyebrow>
-                Informations & caractéristiques
-              </Eyebrow>
+                <DetailsList>
+                  {entries.map(([key, value]) => (
+                    <DetailItem key={key}>
+                      <span>{labels[key] || key}</span>
+                      <span>{String(value)}</span>
+                    </DetailItem>
+                  ))}
+                </DetailsList>
+              </ModalBody>
 
-              <DetailsTitle>
-                <FiInfo size={19} />
-                Détails du produit
-              </DetailsTitle>
-            </HeaderContent>
-
-            <HeaderNumber>
-              {String(entries.length).padStart(2, "0")}
-            </HeaderNumber>
-          </DetailsHeader>
-
-          <DetailsList>
-            {entries.map(([key, value]) => (
-              <DetailItem key={key}>
-                <span>{labels[key] || key}</span>
-                <span>{String(value)}</span>
-              </DetailItem>
-            ))}
-          </DetailsList>
-
-          <DetailsFooter>
-            <FiInfo size={14} />
-            Les caractéristiques de cet article
-          </DetailsFooter>
-        </DetailsWrapper>
-      )}
+              <ModalFooter>
+                Les caractéristiques de cet article
+              </ModalFooter>
+            </Modal>
+          </Overlay>,
+          document.body
+        )}
     </Container>
   );
 }

@@ -9,13 +9,13 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 
 const Section = styled.section`
   width: 100%;
-  padding: 5rem 0;
-  background: #111111;
-  color: #f5f1e9;
+  padding: 2.5rem 0 1.5rem;
+  background: #fff;
+  color: #171717;
   overflow: hidden;
 
   @media (max-width: 768px) {
-    padding: 3.5rem 0;
+    padding: 1.8rem 0 1rem;
   }
 `;
 
@@ -30,41 +30,19 @@ const Container = styled.div`
 const Header = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  padding: 0 5%;
-  margin-bottom: 2.5rem;
+  align-items: center;
+  padding: 0 12px;
+  margin-bottom: 1.2rem;
 
   @media (max-width: 600px) {
-    padding: 0 1rem;
-    margin-bottom: 1.8rem;
+    padding: 0 8px;
+    margin-bottom: 0.9rem;
   }
-`;
-
-const HeaderLeft = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-`;
-
-const Eyebrow = styled.span`
-  color: #b99a72;
-  font-size: 0.65rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-`;
-
-const Heading = styled.h2`
-  margin: 0;
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(1.7rem, 3vw, 2.7rem);
-  letter-spacing: -0.04em;
-  color: #f5f1e9;
 `;
 
 const Controls = styled.div`
   display: flex;
-  gap: 0.7rem;
+  gap: 5px;
 
   @media (max-width: 600px) {
     display: none;
@@ -72,21 +50,21 @@ const Controls = styled.div`
 `;
 
 const ArrowButton = styled.button`
-  width: 43px;
-  height: 43px;
-  border: 1px solid #514b43;
-  background: transparent;
-  color: #f5f1e9;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #dedbd5;
+  background: #fff;
+  color: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 
   &:hover {
-    background: #b99a72;
-    border-color: #b99a72;
-    color: #111;
+    background: #171717;
+    border-color: #171717;
+    color: #fff;
   }
 `;
 
@@ -107,14 +85,14 @@ const CarouselViewport = styled.div`
 
 const Track = styled.div`
   display: flex;
-  gap: 22px;
+  gap: 10px;
   width: max-content;
-  padding: 0 5% 10px;
+  padding: 0 8px 5px;
   will-change: transform;
 
   @media (max-width: 600px) {
-    gap: 14px;
-    padding: 0 1rem 10px;
+    gap: 7px;
+    padding: 0 5px 5px;
   }
 `;
 
@@ -123,11 +101,11 @@ const Track = styled.div`
 ============================= */
 
 const Card = styled.article`
-  flex: 0 0 clamp(210px, 22vw, 300px);
+  flex: 0 0 clamp(190px, 23vw, 290px);
   cursor: pointer;
 
   @media (max-width: 600px) {
-    flex-basis: 68vw;
+    flex-basis: 64vw;
   }
 `;
 
@@ -136,7 +114,7 @@ const ImageWrapper = styled.div`
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: #242321;
+  background: #f3f2ef;
 `;
 
 const Image = styled.img`
@@ -144,22 +122,22 @@ const Image = styled.img`
   height: 100%;
   display: block;
   object-fit: cover;
-  transition: transform 0.8s cubic-bezier(0.2, 0.65, 0.3, 1);
+  transition: transform 0.65s cubic-bezier(0.2, 0.65, 0.3, 1);
 
   ${Card}:hover & {
-    transform: scale(1.06);
+    transform: scale(1.045);
   }
 `;
 
 const Badge = styled.span`
   position: absolute;
-  top: 13px;
-  left: 13px;
-  padding: 7px 10px;
-  background: #f5f1e9;
-  color: #171714;
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
+  top: 9px;
+  left: 9px;
+  padding: 6px 8px;
+  background: #fff;
+  color: #171717;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 600;
 `;
@@ -169,32 +147,26 @@ const Badge = styled.span`
 ============================= */
 
 const ProductInfo = styled.div`
-  padding-top: 1rem;
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 3px;
 `;
 
 const ProductTitle = styled.h3`
   margin: 0;
-  color: #f5f1e9;
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  color: #171717;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.045em;
   text-transform: uppercase;
-  line-height: 1.5;
+  line-height: 1.4;
 `;
 
 const Price = styled.span`
-  color: #b99a72;
-  font-size: 0.85rem;
-  font-weight: 500;
-`;
-
-const BottomLine = styled.div`
-  height: 1px;
-  margin: 3rem 5% 0;
-  background: #37332e;
+  color: #927653;
+  font-size: 0.82rem;
+  font-weight: 600;
 `;
 
 /* =============================
@@ -207,14 +179,12 @@ export default function Recommendations({ currentId }) {
 
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
-  const animationRef = useRef(null);
   const positionRef = useRef(0);
-  const lastTimeRef = useRef(null);
 
   const navigate = useNavigate();
 
-  // VITESSE DU DÉFILEMENT EN PIXELS PAR SECONDE
   const SPEED = 35;
+  const GAP = 10;
 
   /* =============================
      FETCH
@@ -274,7 +244,6 @@ export default function Recommendations({ currentId }) {
     let previousTime = null;
     let isRunning = true;
 
-    // Largeur d'un ensemble complet de produits
     const getLoopWidth = () => {
       const firstCard = track.children[0];
       const lastCard = track.children[produits.length - 1];
@@ -286,8 +255,8 @@ export default function Recommendations({ currentId }) {
 
     let loopWidth = getLoopWidth();
 
-    // Repositionnement initial
     positionRef.current = 0;
+    track.style.transform = "translate3d(0, 0, 0)";
 
     const animate = (time) => {
       if (!isRunning) return;
@@ -302,7 +271,6 @@ export default function Recommendations({ currentId }) {
       if (!paused && loopWidth > 0) {
         positionRef.current += (SPEED * deltaTime) / 1000;
 
-        // Boucle sans retour visible
         if (positionRef.current >= loopWidth) {
           positionRef.current -= loopWidth;
         }
@@ -315,7 +283,6 @@ export default function Recommendations({ currentId }) {
 
     frameId = requestAnimationFrame(animate);
 
-    // Recalcul si la taille de l'écran change
     const resizeObserver = new ResizeObserver(() => {
       loopWidth = getLoopWidth();
 
@@ -326,14 +293,6 @@ export default function Recommendations({ currentId }) {
 
     resizeObserver.observe(viewport);
     resizeObserver.observe(track);
-
-    animationRef.current = {
-      stop: () => {
-        isRunning = false;
-        cancelAnimationFrame(frameId);
-        resizeObserver.disconnect();
-      },
-    };
 
     return () => {
       isRunning = false;
@@ -355,12 +314,12 @@ export default function Recommendations({ currentId }) {
 
     if (!card) return;
 
-    const distance = card.offsetWidth + 22;
+    const distance = card.offsetWidth + GAP;
 
     const loopWidth = Array.from(track.children)
       .slice(0, produits.length)
       .reduce((total, item, index) => {
-        return total + item.offsetWidth + (index === 0 ? 0 : 22);
+        return total + item.offsetWidth + (index === 0 ? 0 : GAP);
       }, 0);
 
     if (!loopWidth) return;
@@ -382,31 +341,25 @@ export default function Recommendations({ currentId }) {
 
   if (!produits.length) return null;
 
-  // Duplication pour assurer une continuité visuelle
   const duplicatedProducts = [...produits, ...produits, ...produits];
 
   return (
     <Section>
       <Container>
         <Header>
-          <HeaderLeft>
-            <Eyebrow>La sélection NUMA</Eyebrow>
-            <Heading>Vous aimerez aussi</Heading>
-          </HeaderLeft>
-
           <Controls>
             <ArrowButton
               aria-label="Défiler vers la gauche"
               onClick={() => scrollCarousel(-1)}
             >
-              <FiArrowLeft size={19} />
+              <FiArrowLeft size={17} />
             </ArrowButton>
 
             <ArrowButton
               aria-label="Défiler vers la droite"
               onClick={() => scrollCarousel(1)}
             >
-              <FiArrowRight size={19} />
+              <FiArrowRight size={17} />
             </ArrowButton>
           </Controls>
         </Header>
@@ -448,8 +401,6 @@ export default function Recommendations({ currentId }) {
             ))}
           </Track>
         </CarouselViewport>
-
-        <BottomLine />
       </Container>
     </Section>
   );
