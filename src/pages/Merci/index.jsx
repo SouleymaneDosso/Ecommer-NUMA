@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
@@ -7,7 +8,6 @@ import {
   FaRegCircle,
   FaArrowRight,
   FaShieldAlt,
-  FaStar,
   FaLocationArrow,
   FaClock,
 } from "react-icons/fa";
@@ -18,33 +18,17 @@ import { ThemeContext } from "../../Utils/Context";
 ========================================================= */
 
 const spin = keyframes`
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 `;
 
 const reveal = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity:0; transform:translateY(18px); }
+  to { opacity:1; transform:translateY(0); }
 `;
 
 const scaleIn = keyframes`
-  from {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity:0; transform:scale(.85); }
+  to { opacity:1; transform:scale(1); }
 `;
 
 /* =========================================================
@@ -52,42 +36,33 @@ const scaleIn = keyframes`
 ========================================================= */
 
 const Page = styled.main`
-  min-height: 100vh;
-  padding: 40px 22px 80px;
-  box-sizing: border-box;
+  --paper: ${({ $isdark }) => $isdark ? "#080808" : "#FFFFFF"};
+  --surface: ${({ $isdark }) => $isdark ? "#111111" : "#FFFFFF"};
+  --soft: ${({ $isdark }) => $isdark ? "#171717" : "#F7F7F7"};
+  --ink: ${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  --muted: ${({ $isdark }) => $isdark ? "#929292" : "#777777"};
+  --line: ${({ $isdark }) => $isdark ? "#292929" : "#E7E7E7"};
+  --strong-line: ${({ $isdark }) => $isdark ? "#3A3A3A" : "#D5D5D5"};
 
-  background: ${({ $isdark }) =>
-    $isdark
-      ? `
-        radial-gradient(
-          circle at 50% -20%,
-          #29251d 0%,
-          #11100e 35%,
-          #080808 75%
-        )
-      `
-      : `
-        radial-gradient(
-          circle at 50% -20%,
-          #fffdf7 0%,
-          #f7f3ea 38%,
-          #eee9df 100%
-        )
-      `};
+  min-height:100vh;
+  padding:55px 24px 90px;
+  box-sizing:border-box;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Inter",system-ui,sans-serif;
+  transition:background .3s ease,color .3s ease;
 
-  color: ${({ $isdark }) => ($isdark ? "#f7f4ed" : "#171512")};
+  * { box-sizing:border-box; }
 
-  transition: 0.3s ease;
-
-  @media (max-width: 700px) {
-    padding: 20px 12px 50px;
+  @media(max-width:700px) {
+    padding:25px 14px 55px;
   }
 `;
 
 const Container = styled.div`
-  width: 100%;
-  max-width: 1180px;
-  margin: auto;
+  width:100%;
+  max-width:1120px;
+  margin:0 auto;
 `;
 
 /* =========================================================
@@ -95,26 +70,19 @@ const Container = styled.div`
 ========================================================= */
 
 const LoaderWrapper = styled.div`
-  min-height: 100vh;
-
-  display: grid;
-  place-items: center;
-
-  background: ${({ $isdark }) => ($isdark ? "#080808" : "#f7f3ea")};
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  background:${({ $isdark }) => $isdark ? "#080808" : "#FFFFFF"};
 `;
 
 const Loader = styled.div`
-  width: 44px;
-  height: 44px;
-
-  border-radius: 50%;
-
-  border: 3px solid
-    ${({ $isdark }) => ($isdark ? "#2d2a25" : "#e1dcd1")};
-
-  border-top-color: #b89b5e;
-
-  animation: ${spin} 0.8s linear infinite;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:2px solid ${({ $isdark }) => $isdark ? "#333333" : "#E5E5E5"};
+  border-top-color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  animation:${spin} .8s linear infinite;
 `;
 
 /* =========================================================
@@ -122,346 +90,210 @@ const Loader = styled.div`
 ========================================================= */
 
 const Hero = styled.section`
-  position: relative;
-  overflow: hidden;
+  position:relative;
+  overflow:hidden;
+  min-height:330px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:65px 25px;
+  background:${({ $isdark }) => $isdark ? "#111111" : "#F8F8F8"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#292929" : "#EAEAEA"};
+  animation:${reveal} .7s ease both;
 
-  min-height: 330px;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-
-  text-align: center;
-
-  padding: 55px 25px;
-
-  border-radius: 34px;
-
-  background: ${({ $isdark }) =>
-    $isdark
-      ? "linear-gradient(145deg, #181713, #0d0d0c)"
-      : "linear-gradient(145deg, #fffdf8, #f3eee3)"};
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "#302d26" : "#e2dbcc")};
-
-  box-shadow: ${({ $isdark }) =>
-    $isdark
-      ? "0 30px 80px rgba(0,0,0,.45)"
-      : "0 30px 80px rgba(77,61,31,.10)"};
-
-  animation: ${reveal} 0.7s ease both;
-
-  &::before {
-    content: "";
-
-    position: absolute;
-
-    width: 420px;
-    height: 420px;
-
-    border-radius: 50%;
-
-    background: ${({ $isdark }) =>
-      $isdark ? "rgba(184,155,94,.06)" : "rgba(184,155,94,.09)"};
-
-    top: -260px;
-    left: 50%;
-
-    transform: translateX(-50%);
-  }
-
-  @media (max-width: 600px) {
-    min-height: 280px;
-
-    border-radius: 24px;
-
-    padding: 40px 18px;
+  @media(max-width:600px) {
+    min-height:285px;
+    padding:45px 18px;
   }
 `;
 
 const LuxuryLine = styled.div`
-  width: 70px;
-  height: 1px;
-
-  margin-bottom: 22px;
-
-  background: #b89b5e;
+  width:38px;
+  height:1px;
+  margin-bottom:25px;
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
 `;
 
 const SuccessIcon = styled.div`
-  position: relative;
-  z-index: 1;
+  width:58px;
+  height:58px;
+  display:grid;
+  place-items:center;
+  margin-bottom:24px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#555555" : "#CCCCCC"};
+  border-radius:50%;
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  animation:${scaleIn} .6s .1s ease both;
 
-  width: 82px;
-  height: 82px;
-
-  display: grid;
-  place-items: center;
-
-  margin-bottom: 22px;
-
-  border-radius: 50%;
-
-  background: ${({ $isdark }) => ($isdark ? "#b89b5e" : "#171512")};
-
-  color: ${({ $isdark }) => ($isdark ? "#171512" : "#fffdf8")};
-
-  box-shadow:
-    0 0 0 8px
-      ${({ $isdark }) =>
-        $isdark ? "rgba(184,155,94,.10)" : "rgba(23,21,18,.06)"},
-    0 18px 45px rgba(0, 0, 0, 0.18);
-
-  animation: ${scaleIn} 0.7s 0.15s ease both;
-
-  svg {
-    font-size: 34px;
-  }
-
-  @media (max-width: 600px) {
-    width: 70px;
-    height: 70px;
-
-    svg {
-      font-size: 28px;
-    }
-  }
+  svg { font-size:22px; }
 `;
 
 const Eyebrow = styled.div`
-  position: relative;
-  z-index: 1;
-
-  color: #b89b5e;
-
-  font-size: 0.68rem;
-  font-weight: 800;
-
-  letter-spacing: 3px;
-  text-transform: uppercase;
-
-  margin-bottom: 13px;
+  color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#777777"};
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:17px;
 `;
 
 const Title = styled.h1`
-  position: relative;
-  z-index: 1;
+  max-width:760px;
+  margin:0;
+  font-family:"Times New Roman",serif;
+  font-size:clamp(2.3rem,5.5vw,4.5rem);
+  line-height:1.04;
+  font-weight:400;
+  letter-spacing:-1.5px;
 
-  margin: 0;
-
-  font-family: Georgia, "Times New Roman", serif;
-
-  font-size: clamp(2.3rem, 6vw, 4.7rem);
-
-  line-height: 0.95;
-
-  font-weight: 500;
-
-  letter-spacing: -2px;
-
-  @media (max-width: 600px) {
-    letter-spacing: -1px;
+  @media(max-width:600px) {
+    letter-spacing:-.5px;
   }
 `;
 
 const Subtitle = styled.p`
-  position: relative;
-  z-index: 1;
-
-  max-width: 620px;
-
-  margin: 20px auto 0;
-
-  font-size: 0.9rem;
-  line-height: 1.8;
-
-  color: ${({ $isdark }) => ($isdark ? "#aaa59a" : "#777168")};
+  max-width:570px;
+  margin:20px auto 0;
+  font-size:12px;
+  line-height:1.9;
+  color:${({ $isdark }) => $isdark ? "#999999" : "#777777"};
 `;
 
 const OrderReference = styled.div`
-  position: relative;
-  z-index: 1;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin-top:25px;
+  padding:10px 15px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#DDDDDD"};
+  color:${({ $isdark }) => $isdark ? "#CCCCCC" : "#444444"};
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:1.4px;
 
-  margin-top: 22px;
-
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-
-  padding: 9px 16px;
-
-  border-radius: 100px;
-
-  background: ${({ $isdark }) => ($isdark ? "#211f1a" : "#fff")};
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "#39342a" : "#ded7c9")};
-
-  color: ${({ $isdark }) => ($isdark ? "#d8d1c4" : "#514b42")};
-
-  font-size: 0.7rem;
-  font-weight: 800;
-
-  letter-spacing: 1px;
+  svg { font-size:10px; }
 `;
 
 /* =========================================================
-   FIND DRIVER BUTTON
+   FIND DRIVER
 ========================================================= */
 
 const FindDriverButton = styled.button`
-  width: 100%;
-  max-width: 1180px;
+  width:100%;
+  min-height:62px;
+  margin:18px auto 0;
+  padding:16px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  color:${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .25s ease,color .25s ease,border .25s ease;
 
-  margin: 22px auto 0;
-
-  min-height: 72px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 14px;
-
-  border: none;
-  border-radius: 20px;
-
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-
-  color: white;
-
-  font-size: 15px;
-  font-weight: 900;
-
-  cursor: pointer;
-
-  box-shadow: 0 15px 40px rgba(34, 197, 94, 0.22);
-
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    opacity 0.25s ease;
-
-  svg {
-    font-size: 20px;
-  }
+  svg { font-size:14px; }
 
   &:hover:not(:disabled) {
-    transform: translateY(-3px);
-
-    box-shadow: 0 20px 50px rgba(34, 197, 94, 0.32);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(0);
+    background:transparent;
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
   }
 
   &:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
+    opacity:.55;
+    cursor:not-allowed;
   }
 `;
 
 /* =========================================================
-   CONTENT
+   CONTENT GRID
 ========================================================= */
 
 const MainGrid = styled.div`
-  display: grid;
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);
+  align-items:start;
+  gap:20px;
+  margin-top:20px;
+  animation:${reveal} .7s .12s ease both;
 
-  grid-template-columns: 1.35fr 0.85fr;
-
-  gap: 22px;
-
-  margin-top: 22px;
-
-  animation: ${reveal} 0.8s 0.15s ease both;
-
-  @media (max-width: 850px) {
-    grid-template-columns: 1fr;
+  @media(max-width:850px) {
+    grid-template-columns:1fr;
   }
 `;
 
+const LeftColumn = styled.div`
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+`;
+
+const RightColumn = styled.div`
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+`;
+
 /* =========================================================
-   CARD
+   CARDS
 ========================================================= */
 
 const Card = styled.section`
-  position: relative;
-  overflow: hidden;
+  padding:28px;
+  background:${({ $isdark }) => $isdark ? "#111111" : "#FFFFFF"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#292929" : "#E7E7E7"};
 
-  padding: 28px;
-
-  border-radius: 28px;
-
-  background: ${({ $isdark }) =>
-    $isdark ? "rgba(20,19,17,.94)" : "rgba(255,255,255,.88)"};
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "#302d26" : "#e2dbcf")};
-
-  box-shadow: ${({ $isdark }) =>
-    $isdark
-      ? "0 25px 70px rgba(0,0,0,.28)"
-      : "0 25px 70px rgba(55,42,20,.08)"};
-
-  backdrop-filter: blur(15px);
-
-  @media (max-width: 600px) {
-    padding: 20px 17px;
-    border-radius: 22px;
+  @media(max-width:600px) {
+    padding:21px 17px;
   }
 `;
 
 const CardTop = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 13px;
-
-  margin-bottom: 25px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding-bottom:20px;
+  margin-bottom:8px;
+  border-bottom:1px solid ${({ $isdark }) => $isdark ? "#292929" : "#EEEEEE"};
 `;
 
 const CardIcon = styled.div`
-  width: 42px;
-  height: 42px;
+  width:38px;
+  height:38px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#E5E5E5"};
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
 
-  display: grid;
-  place-items: center;
-
-  border-radius: 13px;
-
-  background: ${({ $isdark }) => ($isdark ? "#25221c" : "#f3eee3")};
-
-  color: #b89b5e;
-
-  svg {
-    font-size: 17px;
-  }
+  svg { font-size:15px; }
 `;
 
 const CardTitleBox = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
 `;
 
 const CardTitle = styled.h2`
-  margin: 0;
-
-  font-size: 0.95rem;
-  font-weight: 800;
+  margin:0;
+  font-family:"Times New Roman",serif;
+  font-size:21px;
+  font-weight:400;
 `;
 
 const CardLabel = styled.span`
-  color: ${({ $isdark }) => ($isdark ? "#77736b" : "#999187")};
-
-  font-size: 0.58rem;
-
-  letter-spacing: 1.5px;
-
-  text-transform: uppercase;
+  color:${({ $isdark }) => $isdark ? "#888888" : "#888888"};
+  font-size:8px;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
 `;
 
 /* =========================================================
@@ -469,84 +301,63 @@ const CardLabel = styled.span`
 ========================================================= */
 
 const Line = styled.div`
-  display: flex;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  padding:17px 0;
+  border-bottom:1px solid ${({ $isdark }) => $isdark ? "#252525" : "#EEEEEE"};
 
-  justify-content: space-between;
-  align-items: center;
-
-  gap: 20px;
-
-  padding: 17px 0;
-
-  border-bottom: 1px solid
-    ${({ $isdark }) => ($isdark ? "#292720" : "#eee9df")};
-
-  &:last-child {
-    border-bottom: none;
-  }
+  &:last-child { border-bottom:none; }
 `;
 
 const ItemInfo = styled.div`
-  min-width: 0;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 5px;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
 `;
 
 const ItemName = styled.span`
-  font-size: 0.87rem;
-  font-weight: 700;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size:12px;
+  font-weight:600;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 `;
 
 const ItemQuantity = styled.span`
-  color: ${({ $isdark }) => ($isdark ? "#77736b" : "#9b958b")};
-
-  font-size: 0.68rem;
+  color:${({ $isdark }) => $isdark ? "#888888" : "#888888"};
+  font-size:10px;
 `;
 
 const ItemPrice = styled.span`
-  white-space: nowrap;
-
-  font-size: 0.83rem;
-  font-weight: 800;
+  white-space:nowrap;
+  font-size:11px;
+  font-weight:600;
 `;
 
 const TotalBox = styled.div`
-  display: flex;
-
-  justify-content: space-between;
-  align-items: center;
-
-  margin-top: 20px;
-
-  padding-top: 22px;
-
-  border-top: 1px solid
-    ${({ $isdark }) => ($isdark ? "#3a362d" : "#ddd6c8")};
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-top:16px;
+  padding-top:22px;
+  border-top:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#CCCCCC"};
 `;
 
 const TotalLabel = styled.span`
-  font-size: 0.82rem;
-
-  text-transform: uppercase;
-
-  letter-spacing: 1.5px;
-
-  font-weight: 800;
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:1.7px;
+  font-weight:600;
 `;
 
 const TotalPrice = styled.span`
-  font-family: Georgia, serif;
-
-  color: #b89b5e;
-
-  font-size: 1.55rem;
+  font-family:"Times New Roman",serif;
+  font-size:25px;
+  font-weight:400;
 `;
 
 /* =========================================================
@@ -554,285 +365,181 @@ const TotalPrice = styled.span`
 ========================================================= */
 
 const PaymentSummary = styled.div`
-  margin-top: 20px;
-
-  padding: 18px;
-
-  border-radius: 18px;
-
-  background: ${({ $isdark }) => ($isdark ? "#11100e" : "#f7f3ea")};
+  margin-top:20px;
+  padding:17px 18px;
+  background:${({ $isdark }) => $isdark ? "#181818" : "#F7F7F7"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#292929" : "#EEEEEE"};
 `;
 
 const PaymentRow = styled.div`
-  display: flex;
-
-  justify-content: space-between;
-
-  gap: 15px;
-
-  padding: 8px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:8px 0;
 
   span {
-    color: ${({ $isdark }) => ($isdark ? "#858078" : "#817a70")};
-
-    font-size: 0.72rem;
+    color:${({ $isdark }) => $isdark ? "#999999" : "#777777"};
+    font-size:10px;
   }
 
   strong {
-    font-size: 0.76rem;
+    font-size:11px;
+    font-weight:600;
+    text-align:right;
   }
 `;
 
 const Remaining = styled(PaymentRow)`
-  margin-top: 8px;
+  margin-top:8px;
+  padding-top:15px;
+  border-top:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#DDDDDD"};
 
-  padding-top: 15px;
-
-  border-top: 1px solid
-    ${({ $isdark }) => ($isdark ? "#302d26" : "#e5dfd3")};
-
-  strong {
-    color: #b88a38;
-  }
+  strong { color:inherit; }
 `;
 
 /* =========================================================
-   COFFRE
+   COFFRE / PAYMENT PROGRESS
 ========================================================= */
 
 const Coffre = styled.div`
-  position: relative;
-
-  overflow: hidden;
-
-  margin-top: 22px;
-
-  padding: 24px;
-
-  border-radius: 25px;
-
-  background: linear-gradient(135deg, #191713, #0c0c0b);
-
-  color: #fff;
-
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.22);
-
-  &::after {
-    content: "";
-
-    position: absolute;
-
-    width: 180px;
-    height: 180px;
-
-    border-radius: 50%;
-
-    border: 1px solid rgba(184, 155, 94, 0.18);
-
-    right: -70px;
-    top: -80px;
-  }
+  padding:24px;
+  background:${({ $isdark }) => $isdark ? "#111111" : "#F7F7F7"};
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#292929" : "#E7E7E7"};
 `;
 
 const CoffreTop = styled.div`
-  display: flex;
-
-  align-items: center;
-
-  gap: 15px;
-
-  position: relative;
-
-  z-index: 1;
+  display:flex;
+  align-items:center;
+  gap:14px;
 `;
 
 const CoffreIcon = styled.div`
-  width: 50px;
-  height: 50px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#D8D8D8"};
+  color:inherit;
 
-  display: grid;
-  place-items: center;
-
-  border-radius: 15px;
-
-  background: rgba(184, 155, 94, 0.14);
-
-  color: #c5a867;
-
-  svg {
-    font-size: 20px;
-  }
+  svg { font-size:16px; }
 `;
 
 const CoffreText = styled.div`
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 5px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
 
   span {
-    color: #8c877d;
-
-    font-size: 0.58rem;
-
-    text-transform: uppercase;
-
-    letter-spacing: 2px;
+    color:${({ $isdark }) => $isdark ? "#888888" : "#777777"};
+    font-size:8px;
+    text-transform:uppercase;
+    letter-spacing:1.8px;
   }
 
   strong {
-    font-family: Georgia, serif;
-
-    font-size: 1.1rem;
-
-    font-weight: 500;
+    font-family:"Times New Roman",serif;
+    font-size:17px;
+    font-weight:400;
   }
 `;
 
 const ProgressBar = styled.div`
-  position: relative;
-
-  z-index: 1;
-
-  width: 100%;
-
-  height: 4px;
-
-  margin-top: 22px;
-
-  border-radius: 10px;
-
-  background: #2a2823;
-
-  overflow: hidden;
+  width:100%;
+  height:3px;
+  margin-top:22px;
+  background:${({ $isdark }) => $isdark ? "#333333" : "#DDDDDD"};
+  overflow:hidden;
 `;
 
-const Progress = styled.div`
-  height: 100%;
-
-  width: ${({ $percent }) => `${$percent}%`};
-
-  background: linear-gradient(90deg, #8d733d, #d0b56f);
-
-  border-radius: inherit;
-
-  transition: width 0.6s ease;
+const CoffreProgress = styled.div`
+  height:100%;
+  width:${({ $percent }) => `${$percent}%`};
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  transition:width .6s ease;
 `;
 
 /* =========================================================
-   STEPS
+   PAYMENT STEPS
 ========================================================= */
 
 const Steps = styled.div`
-  display: flex;
-
-  flex-direction: column;
+  display:flex;
+  flex-direction:column;
 `;
 
 const Step = styled.div`
-  position: relative;
-
-  display: flex;
-
-  align-items: center;
-
-  gap: 14px;
-
-  padding: 15px 0;
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px 0;
 
   &:not(:last-child)::after {
-    content: "";
-
-    position: absolute;
-
-    left: 11px;
-
-    top: 39px;
-
-    width: 1px;
-
-    height: calc(100% - 10px);
-
-    background: ${({ $isdark }) =>
-      $isdark ? "#302d26" : "#e2ddd4"};
+    content:"";
+    position:absolute;
+    left:11px;
+    top:39px;
+    width:1px;
+    height:calc(100% - 10px);
+    background:${({ $isdark }) => $isdark ? "#333333" : "#E5E5E5"};
   }
 `;
 
 const StepIcon = styled.div`
-  position: relative;
+  position:relative;
+  z-index:2;
+  flex-shrink:0;
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+  border:1px solid ${({ $paid,$isdark }) =>
+    $paid ? ($isdark ? "#FFFFFF" : "#111111") :
+    ($isdark ? "#444444" : "#DDDDDD")};
+  border-radius:50%;
+  background:${({ $paid,$isdark }) =>
+    $paid ? ($isdark ? "#FFFFFF" : "#111111") : "transparent"};
+  color:${({ $paid,$isdark }) =>
+    $paid ? ($isdark ? "#000000" : "#FFFFFF") :
+    ($isdark ? "#888888" : "#888888")};
 
-  z-index: 2;
-
-  flex-shrink: 0;
-
-  width: 24px;
-  height: 24px;
-
-  display: grid;
-
-  place-items: center;
-
-  border-radius: 50%;
-
-  background: ${({ $paid, $isdark }) =>
-    $paid
-      ? "#b89b5e"
-      : $isdark
-        ? "#211f1a"
-        : "#f1eee7"};
-
-  color: ${({ $paid }) => ($paid ? "#fff" : "#a39a8b")};
-
-  svg {
-    font-size: ${({ $paid }) => ($paid ? "12px" : "15px")};
-  }
+  svg { font-size:11px; }
 `;
 
 const StepInfo = styled.div`
-  flex: 1;
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 4px;
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
 `;
 
 const StepTitle = styled.span`
-  font-size: 0.78rem;
-
-  font-weight: 800;
+  font-size:11px;
+  font-weight:600;
 `;
 
 const StepAmount = styled.span`
-  color: ${({ $isdark }) => ($isdark ? "#77736c" : "#999288")};
-
-  font-size: 0.65rem;
+  color:${({ $isdark }) => $isdark ? "#888888" : "#888888"};
+  font-size:10px;
 `;
 
 const Badge = styled.span`
-  padding: 6px 9px;
-
-  border-radius: 100px;
-
-  font-size: 0.53rem;
-
-  font-weight: 900;
-
-  letter-spacing: 0.8px;
-
-  color: ${({ $status }) => {
-    if ($status === "PAID") return "#27613a";
-    if ($status === "PENDING") return "#876523";
-    return "#77736b";
+  flex-shrink:0;
+  padding:6px 8px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#383838" : "#DDDDDD"};
+  background:${({ $status,$isdark }) => {
+    if ($status === "PAID") return $isdark ? "#252525" : "#F0F0F0";
+    if ($status === "PENDING") return $isdark ? "#1D1D1D" : "#F7F7F7";
+    return "transparent";
   }};
-
-  background: ${({ $status }) => {
-    if ($status === "PAID") return "#e5f3e8";
-    if ($status === "PENDING") return "#f6edda";
-    return "#eceae5";
-  }};
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#333333"};
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
 `;
 
 /* =========================================================
@@ -840,30 +547,22 @@ const Badge = styled.span`
 ========================================================= */
 
 const Security = styled.div`
-  display: flex;
-
-  gap: 10px;
-
-  margin-top: 22px;
-
-  padding: 15px;
-
-  border-radius: 15px;
-
-  background: ${({ $isdark }) => ($isdark ? "#171613" : "#f8f5ef")};
-
-  color: ${({ $isdark }) => ($isdark ? "#77736b" : "#858076")};
-
-  font-size: 0.65rem;
-
-  line-height: 1.6;
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin-top:20px;
+  padding:15px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#292929" : "#EAEAEA"};
+  background:${({ $isdark }) => $isdark ? "#171717" : "#F8F8F8"};
+  color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#666666"};
+  font-size:10px;
+  line-height:1.7;
 
   svg {
-    flex-shrink: 0;
-
-    color: #b89b5e;
-
-    margin-top: 2px;
+    flex-shrink:0;
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+    margin-top:2px;
+    font-size:13px;
   }
 `;
 
@@ -872,53 +571,30 @@ const Security = styled.div`
 ========================================================= */
 
 const Button = styled.button`
-  width: 100%;
+  width:100%;
+  min-height:56px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  padding:15px 18px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  color:${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all .25s ease;
 
-  margin-top: 22px;
-
-  min-height: 58px;
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  gap: 12px;
-
-  border: 1px solid #b89b5e;
-
-  border-radius: 16px;
-
-  background: ${({ $isdark }) =>
-    $isdark ? "#b89b5e" : "#171512"};
-
-  color: ${({ $isdark }) => ($isdark ? "#171512" : "#fff")};
-
-  font-size: 0.76rem;
-
-  font-weight: 900;
-
-  letter-spacing: 1px;
-
-  text-transform: uppercase;
-
-  cursor: pointer;
-
-  transition: 0.25s ease;
-
-  svg {
-    transition: transform 0.25s ease;
-  }
+  svg { transition:transform .25s ease; }
 
   &:hover {
-    transform: translateY(-3px);
+    background:transparent;
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
 
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
-
-    svg {
-      transform: translateX(4px);
-    }
+    svg { transform:translateX(4px); }
   }
 `;
 
@@ -927,169 +603,100 @@ const Button = styled.button`
 ========================================================= */
 
 const Modal = styled.div`
-  position: fixed;
-
-  inset: 0;
-
-  z-index: 9999;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  padding: 20px;
-
-  background: rgba(7, 7, 6, 0.78);
-
-  backdrop-filter: blur(14px);
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(8px);
 `;
 
 const ModalContent = styled.div`
-  position: relative;
+  position:relative;
+  width:100%;
+  max-width:440px;
+  padding:38px;
+  text-align:center;
+  background:${({ $isdark }) => $isdark ? "#111111" : "#FFFFFF"};
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#E5E5E5"};
+  animation:${reveal} .35s ease both;
 
-  width: 100%;
-
-  max-width: 460px;
-
-  padding: 38px;
-
-  border-radius: 28px;
-
-  text-align: center;
-
-  background: ${({ $isdark }) =>
-    $isdark
-      ? "linear-gradient(145deg,#1d1b17,#11100e)"
-      : "linear-gradient(145deg,#fffefa,#f5f0e7)"};
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "#39342a" : "#e2dacb")};
-
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
-
-  animation: ${reveal} 0.4s ease both;
-
-  @media (max-width: 500px) {
-    padding: 28px 20px;
-
-    border-radius: 22px;
+  @media(max-width:500px) {
+    padding:28px 20px;
   }
 `;
 
 const ModalIcon = styled.div`
-  width: 64px;
+  width:54px;
+  height:54px;
+  display:grid;
+  place-items:center;
+  margin:0 auto 22px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
+  border-radius:50%;
+  color:inherit;
 
-  height: 64px;
-
-  display: grid;
-
-  place-items: center;
-
-  margin: 0 auto 20px;
-
-  border-radius: 50%;
-
-  background: #b89b5e;
-
-  color: #171512;
-
-  box-shadow: 0 10px 30px rgba(184, 155, 94, 0.25);
-
-  svg {
-    font-size: 23px;
-  }
+  svg { font-size:19px; }
 `;
 
 const ModalTitle = styled.h2`
-  margin: 0 0 10px;
-
-  font-family: Georgia, serif;
-
-  font-size: 1.5rem;
-
-  font-weight: 500;
+  margin:0 0 13px;
+  font-family:"Times New Roman",serif;
+  font-size:25px;
+  font-weight:400;
 `;
 
 const ModalText = styled.p`
-  margin: 0;
-
-  color: ${({ $isdark }) => ($isdark ? "#969188" : "#716b61")};
-
-  font-size: 0.78rem;
-
-  line-height: 1.7;
+  margin:0;
+  color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#777777"};
+  font-size:11px;
+  line-height:1.9;
 `;
 
 const CloseModal = styled.button`
-  width: 100%;
+  width:100%;
+  min-height:48px;
+  margin-top:25px;
+  padding:13px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+  color:${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:.2s ease;
 
-  margin-top: 25px;
-
-  padding: 14px;
-
-  border: none;
-
-  border-radius: 13px;
-
-  background: ${({ $isdark }) =>
-    $isdark ? "#fff" : "#171512"};
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#171512" : "#fff"};
-
-  font-size: 0.7rem;
-
-  font-weight: 900;
-
-  letter-spacing: 1px;
-
-  text-transform: uppercase;
-
-  cursor: pointer;
-
-  transition: 0.2s;
-
-  &:hover {
-    opacity: 0.88;
-
-    transform: translateY(-1px);
+  &:hover:not(:disabled) {
+    background:transparent;
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
   }
+
+  &:disabled { opacity:.5; cursor:not-allowed; }
 `;
 
 const SecondaryModalButton = styled.button`
-  width: 100%;
-
-  margin-top: 10px;
-
-  padding: 13px;
-
-  border: 1px solid
-    ${({ $isdark }) => ($isdark ? "#3a352c" : "#ddd5c7")};
-
-  border-radius: 13px;
-
-  background: transparent;
-
-  color: ${({ $isdark }) =>
-    $isdark ? "#bdb7ad" : "#696258"};
-
-  font-size: 0.68rem;
-
-  font-weight: 800;
-
-  letter-spacing: 0.7px;
-
-  text-transform: uppercase;
-
-  cursor: pointer;
-
-  transition: 0.2s;
+  width:100%;
+  margin-top:10px;
+  padding:13px;
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#E0E0E0"};
+  background:transparent;
+  color:${({ $isdark }) => $isdark ? "#BBBBBB" : "#555555"};
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:.2s ease;
 
   &:hover {
-    background: ${({ $isdark }) =>
-      $isdark ? "#211f1a" : "#f4efe6"};
+    border-color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#111111"};
   }
 `;
 
@@ -1102,7 +709,7 @@ export default function Merci() {
   const { id } = useParams();
   const { theme } = useContext(ThemeContext);
 
-  const $isdark = theme !== "light";
+  const $isdark = theme !== "dark";
 
   const [commande, setCommande] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1113,9 +720,7 @@ export default function Merci() {
 
   const API_URL = import.meta.env.VITE_API_URL;
 
-  /* =========================================================
-     AUTH
-  ========================================================= */
+  /* AUTH */
 
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
@@ -1128,9 +733,7 @@ export default function Merci() {
     setToken(savedToken);
   }, [navigate]);
 
-  /* =========================================================
-     RECUPERER LA COMMANDE
-  ========================================================= */
+  /* RECUPERER LA COMMANDE */
 
   const recupererCommande = async ({
     afficherLoader = false,
@@ -1138,67 +741,39 @@ export default function Merci() {
   } = {}) => {
     if (!id || !token) return null;
 
-    if (afficherLoader) {
-      setActualisation(true);
-    }
+    if (afficherLoader) setActualisation(true);
 
     try {
-      const res = await fetch(
-        `${API_URL}/api/commandes/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await fetch(`${API_URL}/api/commandes/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(
-          data.message || "Erreur serveur"
-        );
+        throw new Error(data.message || "Erreur serveur");
       }
 
-      /*
-       * Compatible avec :
-       *
-       * res.json(commande)
-       *
-       * ou :
-       *
-       * res.json({ commande })
-       */
-      const commandeActualisee =
-        data.commande || data;
-
+      const commandeActualisee = data.commande || data;
       setCommande(commandeActualisee);
 
       return commandeActualisee;
     } catch (err) {
-      console.error(
-        "RECUPERATION COMMANDE ERROR:",
-        err
-      );
+      console.error("RECUPERATION COMMANDE ERROR:", err);
 
       if (ouvrirErreur) {
-        alert(
-          err.message ||
-            "Impossible de récupérer la commande"
-        );
+        alert(err.message || "Impossible de récupérer la commande");
       }
 
       return null;
     } finally {
-      if (afficherLoader) {
-        setActualisation(false);
-      }
+      if (afficherLoader) setActualisation(false);
     }
   };
 
-  /* =========================================================
-     PREMIER CHARGEMENT
-  ========================================================= */
+  /* PREMIER CHARGEMENT */
 
   useEffect(() => {
     if (!id || !token) return;
@@ -1209,9 +784,7 @@ export default function Merci() {
         ouvrirErreur: true,
       });
 
-      if (!resultat) {
-        navigate("/");
-      }
+      if (!resultat) navigate("/");
 
       setLoading(false);
     };
@@ -1219,160 +792,77 @@ export default function Merci() {
     charger();
   }, [id, token]);
 
-  /* =========================================================
-     ACTUALISATION AUTOMATIQUE
-     
-     IMPORTANT :
-     L'admin peut confirmer la commande pendant que
-     le client reste sur cette page.
-
-     Toutes les 5 secondes, on récupère donc l'état
-     réel depuis le serveur.
-  ========================================================= */
+  /* ACTUALISATION AUTOMATIQUE */
 
   useEffect(() => {
     if (!id || !token) return;
 
     const interval = setInterval(async () => {
-      const commandeActualisee =
-        await recupererCommande({
-          afficherLoader: false,
-          ouvrirErreur: false,
-        });
+      const commandeActualisee = await recupererCommande({
+        afficherLoader: false,
+        ouvrirErreur: false,
+      });
 
-      /*
-       * Si l'administration vient de confirmer
-       * la commande, on ferme automatiquement
-       * le modal de validation.
-       */
       if (commandeActualisee) {
-        const status =
-          commandeActualisee.statusCommande;
+        const status = commandeActualisee.statusCommande;
+        const confirmee = status === "PAID" || status === "CONFIRMED";
 
-        const confirmee =
-          status === "PAID" ||
-          status === "CONFIRMED";
-
-        if (confirmee) {
-          setShowModal(false);
-        }
+        if (confirmee) setShowModal(false);
       }
     }, 5000);
 
     return () => clearInterval(interval);
   }, [id, token]);
 
-  /* =========================================================
-     STATUT DE CONFIRMATION
-  ========================================================= */
+  /* STATUT DE CONFIRMATION */
 
   const estCommandeConfirmee = (commandeData) => {
     if (!commandeData) return false;
 
-    /*
-     * Paiement total :
-     * PAID
-     *
-     * 3 tranches :
-     * PAID uniquement lorsque toutes les
-     * étapes ont été validées.
-     *
-     * Cash :
-     * CONFIRMED après confirmation admin.
-     */
     return (
       commandeData.statusCommande === "PAID" ||
       commandeData.statusCommande === "CONFIRMED"
     );
   };
 
-  /* =========================================================
-     ACTUALISER MANUELLEMENT
-  ========================================================= */
+  /* ACTUALISER MANUELLEMENT */
 
   const actualiserCommande = async () => {
-    const commandeActualisee =
-      await recupererCommande({
-        afficherLoader: true,
-        ouvrirErreur: true,
-      });
+    const commandeActualisee = await recupererCommande({
+      afficherLoader: true,
+      ouvrirErreur: true,
+    });
 
-    if (!commandeActualisee) {
-      return;
-    }
+    if (!commandeActualisee) return;
 
-    const confirmee =
-      estCommandeConfirmee(
-        commandeActualisee
-      );
-
-    if (confirmee) {
-      /*
-       * La commande vient d'être confirmée.
-       */
+    if (estCommandeConfirmee(commandeActualisee)) {
       setShowModal(false);
-
       return;
     }
 
-    /*
-     * Elle n'est toujours pas confirmée.
-     * On garde le modal ouvert.
-     */
     setShowModal(true);
   };
 
-  /* =========================================================
-     RECHERCHER UN LIVREUR
-  ========================================================= */
+  /* RECHERCHER UN LIVREUR */
 
   const chercherLivreur = async () => {
     if (!id || !token) {
-      alert(
-        "Commande introuvable ou utilisateur non authentifié."
-      );
+      alert("Commande introuvable ou utilisateur non authentifié.");
       return;
     }
 
-    /*
-     * IMPORTANT :
-     *
-     * On ne fait PAS confiance uniquement à l'état
-     * actuellement présent dans React.
-     *
-     * On demande d'abord au serveur le statut
-     * le plus récent.
-     */
-    const commandeActualisee =
-      await recupererCommande({
-        afficherLoader: true,
-        ouvrirErreur: true,
-      });
+    const commandeActualisee = await recupererCommande({
+      afficherLoader: true,
+      ouvrirErreur: true,
+    });
 
-    if (!commandeActualisee) {
-      return;
-    }
+    if (!commandeActualisee) return;
 
-    /*
-     * On vérifie le statut fraîchement récupéré.
-     */
-    const commandeConfirmee =
-      estCommandeConfirmee(
-        commandeActualisee
-      );
-
-    /*
-     * L'admin n'a pas encore confirmé.
-     */
-    if (!commandeConfirmee) {
+    if (!estCommandeConfirmee(commandeActualisee)) {
       setShowModal(true);
       return;
     }
 
-    /*
-     * Ici la commande est réellement confirmée
-     * côté serveur.
-     */
     setRechercheLivreur(true);
 
     try {
@@ -1390,45 +880,21 @@ export default function Merci() {
       const data = await res.json();
 
       if (!res.ok) {
-        alert(
-          data.message ||
-            "Impossible de rechercher un livreur."
-        );
-
+        alert(data.message || "Impossible de rechercher un livreur.");
         return;
       }
 
-      /*
-       * Mise à jour locale si le backend retourne
-       * la commande.
-       */
-      setCommande(
-        data.commande || data
-      );
-
-      /*
-       * Redirection vers le suivi.
-       */
-      navigate(
-        `/suivi-commande/${id}`
-      );
+      setCommande(data.commande || data);
+      navigate(`/suivi-commande/${id}`);
     } catch (error) {
-      console.error(
-        "RECHERCHE LIVREUR ERROR:",
-        error
-      );
-
-      alert(
-        "Impossible de contacter le serveur."
-      );
+      console.error("RECHERCHE LIVREUR ERROR:", error);
+      alert("Impossible de contacter le serveur.");
     } finally {
       setRechercheLivreur(false);
     }
   };
 
-  /* =========================================================
-     LOADING
-  ========================================================= */
+  /* LOADING */
 
   if (loading) {
     return (
@@ -1438,113 +904,74 @@ export default function Merci() {
     );
   }
 
-  /* =========================================================
-     COMMANDE INTROUVABLE
-  ========================================================= */
+  /* COMMANDE INTROUVABLE */
 
   if (!commande) {
     return (
       <Page $isdark={$isdark}>
         <Container>
-          <Card $isdark={$isdark}>
-            Commande introuvable
-          </Card>
+          <Card $isdark={$isdark}>Commande introuvable</Card>
         </Container>
       </Page>
     );
   }
 
-  /* =========================================================
-     DATA
-  ========================================================= */
+  /* DATA */
 
-  const paiements = Array.isArray(
-    commande.paiements
-  )
+  const paiements = Array.isArray(commande.paiements)
     ? commande.paiements
     : [];
 
-  const panier = Array.isArray(
-    commande.panier
-  )
+  const panier = Array.isArray(commande.panier)
     ? commande.panier
     : [];
 
-  /*
-   * Étapes réellement confirmées par l'admin.
-   */
   const paidSteps = paiements.filter(
     (p) => p.status === "PAID"
   ).length;
 
   const totalSteps = paiements.length;
 
-  /*
-   * Montant réellement confirmé.
-   */
   const totalPaid = paiements
-    .filter(
-      (p) => p.status === "PAID"
-    )
+    .filter((p) => p.status === "PAID")
     .reduce(
-      (acc, p) =>
-        acc +
-        Number(
-          p.amountExpected || 0
-        ),
+      (acc, p) => acc + Number(p.amountExpected || 0),
       0
     );
 
   const remaining = Math.max(
     0,
-    Number(commande.total || 0) -
-      totalPaid
+    Number(commande.total || 0) - totalPaid
   );
 
-  const progress =
-    totalSteps > 0
-      ? Math.round(
-          (paidSteps / totalSteps) *
-            100
-        )
-      : commande.statusCommande ===
-        "CONFIRMED"
-        ? 100
-        : 0;
+  const progress = totalSteps > 0
+    ? Math.round((paidSteps / totalSteps) * 100)
+    : commande.statusCommande === "CONFIRMED"
+      ? 100
+      : 0;
 
-  /* =========================================================
-     STATUS
-  ========================================================= */
-
-  const statusCommande =
-    commande.statusCommande ||
-    "PENDING";
+  const statusCommande = commande.statusCommande || "PENDING";
 
   const commandeConfirmee =
     statusCommande === "PAID" ||
     statusCommande === "CONFIRMED";
 
-  /* =========================================================
-     UI
-  ========================================================= */
+  /* UI */
 
   return (
     <Page $isdark={$isdark}>
       <Container>
 
-        {/* =================================================
-            HERO
-        ================================================= */}
+        {/* HERO */}
 
         <Hero $isdark={$isdark}>
-
-          <LuxuryLine />
+          <LuxuryLine $isdark={$isdark} />
 
           <SuccessIcon $isdark={$isdark}>
             <FaCheckCircle />
           </SuccessIcon>
 
-          <Eyebrow>
+          <Eyebrow $isdark={$isdark}>
             Confirmation de commande
           </Eyebrow>
 
@@ -1553,45 +980,29 @@ export default function Merci() {
           </Title>
 
           <Subtitle $isdark={$isdark}>
-            Votre commande est officiellement
-            enregistrée. Retrouvez ci-dessous
-            son récapitulatif ainsi que
+            Votre commande est officiellement enregistrée.
+            Retrouvez ci-dessous son récapitulatif ainsi que
             l'avancement de votre commande.
           </Subtitle>
 
           {id && (
-            <OrderReference
-              $isdark={$isdark}
-            >
-              <FaStar />
-
-              COMMANDE #
-              {String(id)
-                .slice(-8)
-                .toUpperCase()}
+            <OrderReference $isdark={$isdark}>
+              <FaBox />
+              COMMANDE #{String(id).slice(-8).toUpperCase()}
             </OrderReference>
           )}
-
         </Hero>
 
-        {/* =================================================
-            FIND DRIVER
-        ================================================= */}
+        {/* FIND DRIVER */}
 
         <FindDriverButton
+          $isdark={$isdark}
           onClick={chercherLivreur}
-          disabled={
-            rechercheLivreur ||
-            actualisation
-          }
+          disabled={rechercheLivreur || actualisation}
         >
-
-          {rechercheLivreur ||
-          actualisation ? (
-            <FaClock />
-          ) : (
-            <FaLocationArrow />
-          )}
+          {rechercheLivreur || actualisation
+            ? <FaClock />
+            : <FaLocationArrow />}
 
           <span>
             {rechercheLivreur
@@ -1601,447 +1012,252 @@ export default function Merci() {
                 : "Chercher un livreur maintenant"}
           </span>
 
-          {!rechercheLivreur &&
-            !actualisation && (
-              <FaArrowRight />
-            )}
-
+          {!rechercheLivreur && !actualisation && <FaArrowRight />}
         </FindDriverButton>
 
-        {/* =================================================
-            CONTENT
-        ================================================= */}
+        {/* CONTENT */}
 
         <MainGrid>
 
-          {/* =================================================
-              LEFT
-          ================================================= */}
+          {/* LEFT COLUMN */}
 
-          <div>
+          <LeftColumn>
 
             <Card $isdark={$isdark}>
-
-              <CardTop>
-
-                <CardIcon
-                  $isdark={$isdark}
-                >
+              <CardTop $isdark={$isdark}>
+                <CardIcon $isdark={$isdark}>
                   <FaBox />
                 </CardIcon>
 
                 <CardTitleBox>
-
-                  <CardTitle>
-                    Votre commande
-                  </CardTitle>
-
-                  <CardLabel
-                    $isdark={$isdark}
-                  >
-                    Récapitulatif
-                  </CardLabel>
-
+                  <CardTitle>Votre commande</CardTitle>
+                  <CardLabel $isdark={$isdark}>Récapitulatif</CardLabel>
                 </CardTitleBox>
-
               </CardTop>
 
               {panier.length > 0 ? (
-                panier.map(
-                  (item, index) => (
-                    <Line
-                      key={
-                        item.produitId ||
-                        item._id ||
-                        index
-                      }
-                      $isdark={$isdark}
-                    >
+                panier.map((item, index) => (
+                  <Line
+                    key={item.produitId || item._id || index}
+                    $isdark={$isdark}
+                  >
+                    <ItemInfo>
+                      <ItemName>
+                        {item.nom || item.produitId?.nom || "Produit"}
+                      </ItemName>
 
-                      <ItemInfo>
+                      <ItemQuantity $isdark={$isdark}>
+                        Quantité : {item.quantite || 0}
+                      </ItemQuantity>
+                    </ItemInfo>
 
-                        <ItemName>
-                          {item.nom ||
-                            item
-                              .produitId
-                              ?.nom ||
-                            "Produit"}
-                        </ItemName>
-
-                        <ItemQuantity
-                          $isdark={$isdark}
-                        >
-                          Quantité :{" "}
-                          {item.quantite ||
-                            0}
-                        </ItemQuantity>
-
-                      </ItemInfo>
-
-                      <ItemPrice>
-                        {(
-                          Number(
-                            item.prix || 0
-                          ) *
-                          Number(
-                            item.quantite ||
-                              0
-                          )
-                        ).toLocaleString()}{" "}
-                        FCFA
-                      </ItemPrice>
-
-                    </Line>
-                  )
-                )
+                    <ItemPrice>
+                      {(
+                        Number(item.prix || 0) *
+                        Number(item.quantite || 0)
+                      ).toLocaleString()} FCFA
+                    </ItemPrice>
+                  </Line>
+                ))
               ) : (
-                <Line
-                  $isdark={$isdark}
-                >
+                <Line $isdark={$isdark}>
                   <ItemInfo>
-
-                    <ItemName>
-                      Commande enregistrée
-                    </ItemName>
-
-                    <ItemQuantity
-                      $isdark={$isdark}
-                    >
-                      Votre commande a
-                      bien été enregistrée.
+                    <ItemName>Commande enregistrée</ItemName>
+                    <ItemQuantity $isdark={$isdark}>
+                      Votre commande a bien été enregistrée.
                     </ItemQuantity>
-
                   </ItemInfo>
                 </Line>
               )}
 
-              <TotalBox
-                $isdark={$isdark}
-              >
-
-                <TotalLabel>
-                  Total commande
-                </TotalLabel>
-
+              <TotalBox $isdark={$isdark}>
+                <TotalLabel>Total commande</TotalLabel>
                 <TotalPrice>
-                  {Number(
-                    commande.total || 0
-                  ).toLocaleString()}{" "}
-                  FCFA
+                  {Number(commande.total || 0).toLocaleString()} FCFA
                 </TotalPrice>
-
               </TotalBox>
 
-              <PaymentSummary
-                $isdark={$isdark}
-              >
-
-                <PaymentRow
-                  $isdark={$isdark}
-                >
-                  <span>
-                    Montant déjà confirmé
-                  </span>
-
-                  <strong>
-                    {totalPaid.toLocaleString()}{" "}
-                    FCFA
-                  </strong>
+              <PaymentSummary $isdark={$isdark}>
+                <PaymentRow $isdark={$isdark}>
+                  <span>Montant déjà confirmé</span>
+                  <strong>{totalPaid.toLocaleString()} FCFA</strong>
                 </PaymentRow>
 
-                <Remaining
-                  $isdark={$isdark}
-                >
-                  <span>
-                    Solde restant
-                  </span>
-
-                  <strong>
-                    {remaining.toLocaleString()}{" "}
-                    FCFA
-                  </strong>
+                <Remaining $isdark={$isdark}>
+                  <span>Solde restant</span>
+                  <strong>{remaining.toLocaleString()} FCFA</strong>
                 </Remaining>
-
               </PaymentSummary>
-
             </Card>
 
-            {/* =================================================
-                COFFRE
-            ================================================= */}
+            {/* COFFRE */}
 
-            <Coffre>
-
+            <Coffre $isdark={$isdark}>
               <CoffreTop>
-
-                <CoffreIcon>
+                <CoffreIcon $isdark={$isdark}>
                   <FaBox />
                 </CoffreIcon>
 
-                <CoffreText>
-
-                  <span>
-                    Votre coffre
-                  </span>
+                <CoffreText $isdark={$isdark}>
+                  <span>Votre coffre</span>
 
                   <strong>
                     {totalSteps > 0
                       ? `${paidSteps} / ${totalSteps} étapes payées`
-                      : commande.modePaiement ===
-                        "cod"
+                      : commande.modePaiement === "cod"
                         ? "Paiement à la livraison"
                         : commandeConfirmee
                           ? "Paiement confirmé"
                           : "Paiement en vérification"}
                   </strong>
-
                 </CoffreText>
-
               </CoffreTop>
 
-              {totalSteps > 0 && (
-                <ProgressBar>
-                  <Progress
+              {(totalSteps > 0 ||
+                commande.modePaiement === "cod") && (
+                <ProgressBar $isdark={$isdark}>
+                  <CoffreProgress
                     $percent={
-                      progress
+                      totalSteps > 0
+                        ? progress
+                        : commandeConfirmee ? 100 : 0
                     }
+                    $isdark={$isdark}
                   />
                 </ProgressBar>
               )}
-
-              {totalSteps === 0 &&
-                commande.modePaiement ===
-                  "cod" && (
-                  <ProgressBar>
-                    <Progress
-                      $percent={
-                        commandeConfirmee
-                          ? 100
-                          : 0
-                      }
-                    />
-                  </ProgressBar>
-                )}
-
             </Coffre>
 
-          </div>
+          </LeftColumn>
 
-          {/* =================================================
-              RIGHT
-          ================================================= */}
+          {/* RIGHT COLUMN */}
 
-          <div>
+          <RightColumn>
 
             <Card $isdark={$isdark}>
-
-              <CardTop>
-
-                <CardIcon
-                  $isdark={$isdark}
-                >
+              <CardTop $isdark={$isdark}>
+                <CardIcon $isdark={$isdark}>
                   <FaCheckCircle />
                 </CardIcon>
 
                 <CardTitleBox>
-
-                  <CardTitle>
-                    Progression
-                  </CardTitle>
-
-                  <CardLabel
-                    $isdark={$isdark}
-                  >
+                  <CardTitle>Progression</CardTitle>
+                  <CardLabel $isdark={$isdark}>
                     Suivi du paiement
                   </CardLabel>
-
                 </CardTitleBox>
-
               </CardTop>
 
               {paiements.length > 0 ? (
                 <Steps>
+                  {paiements.map((p, index) => {
+                    const paid = p.status === "PAID";
+                    const pending = p.status === "PENDING";
 
-                  {paiements.map(
-                    (p, index) => {
-
-                      const paid =
-                        p.status ===
-                        "PAID";
-
-                      const pending =
-                        p.status ===
-                        "PENDING";
-
-                      return (
-                        <Step
-                          key={
-                            p._id ||
-                            `${p.step}-${index}`
-                          }
-                          $isdark={
-                            $isdark
-                          }
+                    return (
+                      <Step
+                        key={p._id || `${p.step}-${index}`}
+                        $isdark={$isdark}
+                      >
+                        <StepIcon
+                          $paid={paid}
+                          $isdark={$isdark}
                         >
+                          {paid
+                            ? <FaCheckCircle />
+                            : pending
+                              ? <FaClock />
+                              : <FaRegCircle />}
+                        </StepIcon>
 
-                          <StepIcon
-                            $paid={
-                              paid
-                            }
-                            $isdark={
-                              $isdark
-                            }
-                          >
-                            {paid ? (
-                              <FaCheckCircle />
-                            ) : pending ? (
-                              <FaClock />
-                            ) : (
-                              <FaRegCircle />
-                            )}
-                          </StepIcon>
+                        <StepInfo>
+                          <StepTitle>Étape {p.step}</StepTitle>
 
-                          <StepInfo>
+                          <StepAmount $isdark={$isdark}>
+                            {Number(
+                              p.amountExpected || 0
+                            ).toLocaleString()} FCFA
+                          </StepAmount>
+                        </StepInfo>
 
-                            <StepTitle>
-                              Étape{" "}
-                              {p.step}
-                            </StepTitle>
-
-                            <StepAmount
-                              $isdark={
-                                $isdark
-                              }
-                            >
-                              {Number(
-                                p.amountExpected ||
-                                  0
-                              ).toLocaleString()}{" "}
-                              FCFA
-                            </StepAmount>
-
-                          </StepInfo>
-
-                          <Badge
-                            $status={
-                              p.status
-                            }
-                          >
-                            {paid
-                              ? "PAYÉ"
-                              : pending
-                                ? "EN VÉRIFICATION"
-                                : "EN ATTENTE"}
-                          </Badge>
-
-                        </Step>
-                      );
-                    }
-                  )}
-
+                        <Badge
+                          $status={p.status}
+                          $isdark={$isdark}
+                        >
+                          {paid
+                            ? "PAYÉ"
+                            : pending
+                              ? "EN VÉRIFICATION"
+                              : "EN ATTENTE"}
+                        </Badge>
+                      </Step>
+                    );
+                  })}
                 </Steps>
               ) : (
                 <Security
                   $isdark={$isdark}
-                  style={{
-                    marginTop: 0,
-                  }}
+                  style={{ marginTop:0 }}
                 >
-
                   <FaClock />
-
                   <span>
-                    {commande.modePaiement ===
-                    "cod"
+                    {commande.modePaiement === "cod"
                       ? "Votre commande sera réglée à la livraison."
                       : "Les informations de paiement sont en cours de traitement."}
                   </span>
-
                 </Security>
               )}
 
-              <Security
-                $isdark={$isdark}
-              >
-
+              <Security $isdark={$isdark}>
                 <FaShieldAlt />
-
                 <span>
-                  Vos paiements sont suivis
-                  par notre équipe. Une étape
-                  affichée « EN VÉRIFICATION »
-                  doit encore être confirmée
-                  avant d'être considérée
+                  Vos paiements sont suivis par notre équipe.
+                  Une étape affichée « EN VÉRIFICATION » doit
+                  encore être confirmée avant d'être considérée
                   comme payée.
                 </span>
-
               </Security>
-
             </Card>
 
-            {/* =================================================
-                ACCOUNT
-            ================================================= */}
+            {/* ACCOUNT */}
 
             <Button
               $isdark={$isdark}
-              onClick={() =>
-                navigate("/compte")
-              }
+              onClick={() => navigate("/compte")}
             >
               Accéder à mon espace compte
-
               <FaArrowRight />
             </Button>
 
-          </div>
-
+          </RightColumn>
         </MainGrid>
 
-        {/* =================================================
-            MODAL VALIDATION
-        ================================================= */}
+        {/* MODAL */}
 
         {showModal && (
           <Modal>
-
-            <ModalContent
-              $isdark={$isdark}
-            >
-
-              <ModalIcon>
+            <ModalContent $isdark={$isdark}>
+              <ModalIcon $isdark={$isdark}>
                 <FaClock />
               </ModalIcon>
 
               <ModalTitle>
-                Commande en cours de
-                vérification
+                Commande en cours de vérification
               </ModalTitle>
 
-              <ModalText
-                $isdark={$isdark}
-              >
-                Votre commande est bien
-                enregistrée, mais elle n'est
-                pas encore confirmée par
-                notre équipe.
+              <ModalText $isdark={$isdark}>
+                Votre commande est bien enregistrée, mais elle
+                n'est pas encore confirmée par notre équipe.
                 <br />
                 <br />
-                La page vérifie
-                automatiquement votre
-                commande. Dès que
-                l'administration confirme
-                votre paiement, vous pourrez
-                rechercher un livreur.
+                La page vérifie automatiquement votre commande.
+                Dès que l'administration confirme votre paiement,
+                vous pourrez rechercher un livreur.
               </ModalText>
-
-              {/* ACTUALISATION MANUELLE */}
 
               <CloseModal
                 $isdark={$isdark}
-                onClick={
-                  actualiserCommande
-                }
+                onClick={actualiserCommande}
                 disabled={actualisation}
               >
                 {actualisation
@@ -2049,30 +1265,20 @@ export default function Merci() {
                   : "Actualiser la commande"}
               </CloseModal>
 
-              {/* COMPTE */}
-
               <SecondaryModalButton
                 $isdark={$isdark}
-                onClick={() =>
-                  navigate("/compte")
-                }
+                onClick={() => navigate("/compte")}
               >
                 Accéder à mon espace compte
               </SecondaryModalButton>
 
-              {/* RESTER */}
-
               <SecondaryModalButton
                 $isdark={$isdark}
-                onClick={() =>
-                  setShowModal(false)
-                }
+                onClick={() => setShowModal(false)}
               >
                 Rester sur cette page
               </SecondaryModalButton>
-
             </ModalContent>
-
           </Modal>
         )}
 

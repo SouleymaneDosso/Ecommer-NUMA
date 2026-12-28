@@ -1228,7 +1228,7 @@ export default function PaiementSemiManuel() {
                       <StepInfo $isdark={$isdark}>
                         <div className="title">
                           <strong>Étape {p.step}</strong>
-                          <Badge status={p.status} $isdark={isdark}>
+                          <Badge status={p.status} >
                             {paid
                               ? "Payé"
                               : p.status === "PENDING"
