@@ -354,16 +354,13 @@ export default function ProductDetailsInfo({ details }) {
       : [];
 
  
+
 useEffect(() => {
   if (!isOpen) return;
 
-  // Mémoriser la position actuelle
   const scrollY = window.scrollY;
-
   const body = document.body;
-  const html = document.documentElement;
 
-  // Sauvegarder les styles existants
   const previousStyles = {
     position: body.style.position,
     top: body.style.top,
@@ -371,16 +368,9 @@ useEffect(() => {
     right: body.style.right,
     width: body.style.width,
     overflow: body.style.overflow,
-    paddingRight: body.style.paddingRight,
-    htmlOverflow: html.style.overflow,
   };
 
-  const scrollbarWidth =
-    window.innerWidth - html.clientWidth;
-
-  // Bloquer le scroll de toute la page
-  html.style.overflow = "hidden";
-
+  // Bloquer le scroll
   body.style.position = "fixed";
   body.style.top = `-${scrollY}px`;
   body.style.left = "0";
@@ -388,12 +378,9 @@ useEffect(() => {
   body.style.width = "100%";
   body.style.overflow = "hidden";
 
-  if (scrollbarWidth > 0) {
-    body.style.paddingRight = `${scrollbarWidth}px`;
-  }
-
   const previousActiveElement = document.activeElement;
 
+  // Fermeture avec Échap
   const handleKeyDown = (event) => {
     if (event.key === "Escape") {
       setIsOpen(false);
@@ -402,36 +389,36 @@ useEffect(() => {
 
   document.addEventListener("keydown", handleKeyDown);
 
+  // Placer le focus sur le bouton de fermeture
   const focusFrame = requestAnimationFrame(() => {
     closeButtonRef.current?.focus();
   });
 
   return () => {
-    // Restaurer les styles précédents
-    body.style.position = previousStyles.position;
-    body.style.top = previousStyles.top;
-    body.style.left = previousStyles.left;
-    body.style.right = previousStyles.right;
-    body.style.width = previousStyles.width;
-    body.style.overflow = previousStyles.overflow;
-    body.style.paddingRight = previousStyles.paddingRight;
+    // Restaurer les styles
+    Object.assign(body.style, previousStyles);
 
-    html.style.overflow = previousStyles.htmlOverflow;
-
-    // Restaurer la position exacte de la page
-    window.scrollTo(0, scrollY);
+    // Restaurer la position exacte
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: scrollY,
+        left: 0,
+        behavior: "instant",
+      });
+    });
 
     document.removeEventListener("keydown", handleKeyDown);
     cancelAnimationFrame(focusFrame);
 
     // Restaurer le focus
     if (triggerRef.current) {
-      triggerRef.current.focus();
+      triggerRef.current.focus({ preventScroll: true });
     } else if (previousActiveElement?.focus) {
-      previousActiveElement.focus();
+      previousActiveElement.focus({ preventScroll: true });
     }
   };
 }, [isOpen]);
+
 
 
   if (entries.length === 0) return null;

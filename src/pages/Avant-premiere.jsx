@@ -612,6 +612,57 @@ function Avantpremiere() {
     );
   }, [products]);
 
+
+/* =======================================================
+   BLOQUER LE SCROLL PENDANT L'AVANT-PREMIÈRE
+======================================================= */
+
+const isOverlayVisible =
+  duree !== 0 &&
+  !ferme &&
+  !loading &&
+  slides.length > 0 &&
+  Boolean(slides[currentIndex]);
+
+useEffect(() => {
+  if (!isOverlayVisible) return;
+
+  const scrollY = window.scrollY;
+  const body = document.body;
+
+  const previousStyles = {
+    position: body.style.position,
+    top: body.style.top,
+    left: body.style.left,
+    right: body.style.right,
+    width: body.style.width,
+    overflow: body.style.overflow,
+  };
+
+  // Bloquer le scroll
+  body.style.position = "fixed";
+  body.style.top = `-${scrollY}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+  body.style.overflow = "hidden";
+
+  return () => {
+    // Restaurer les styles
+    Object.assign(body.style, previousStyles);
+
+    // Restaurer la position exacte
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: scrollY,
+        left: 0,
+        behavior: "instant",
+      });
+    });
+  };
+}, [isOverlayVisible]);
+
+
   /* SÉCURISER L'INDEX */
 
   useEffect(() => {

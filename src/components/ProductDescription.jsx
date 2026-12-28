@@ -560,33 +560,29 @@ export default function ProductDescription({
   /* BLOQUER LE SCROLL DE LA PAGE */
 
   
+
+/* =======================================================
+   BLOQUER LE SCROLL LORSQU'UNE MODAL EST OUVERTE
+======================================================= */
+
 useEffect(() => {
-  if (!isOpen && !isSizeGuideOpen) return;
+  const modalIsOpen = isOpen || isSizeGuideOpen;
 
-  // Mémoriser la position actuelle de la page
+  if (!modalIsOpen) return;
+
   const scrollY = window.scrollY;
-
   const body = document.body;
-  const html = document.documentElement;
 
-  // Sauvegarder les styles existants
-  const previousBodyStyles = {
+  const previousStyles = {
     position: body.style.position,
     top: body.style.top,
     left: body.style.left,
     right: body.style.right,
     width: body.style.width,
     overflow: body.style.overflow,
-    paddingRight: body.style.paddingRight,
-    htmlOverflow: html.style.overflow,
   };
 
-  // Compenser la largeur de la scrollbar
-  const scrollbarWidth =
-    window.innerWidth - html.clientWidth;
-
-  // Bloquer complètement le scroll de la page
-  html.style.overflow = "hidden";
+  // Bloquer le scroll
   body.style.position = "fixed";
   body.style.top = `-${scrollY}px`;
   body.style.left = "0";
@@ -594,10 +590,7 @@ useEffect(() => {
   body.style.width = "100%";
   body.style.overflow = "hidden";
 
-  if (scrollbarWidth > 0) {
-    body.style.paddingRight = `${scrollbarWidth}px`;
-  }
-
+  // Fermeture avec la touche Échap
   const handleKeyDown = (event) => {
     if (event.key === "Escape") {
       closeModal();
@@ -607,22 +600,22 @@ useEffect(() => {
   window.addEventListener("keydown", handleKeyDown);
 
   return () => {
-    // Restaurer les styles précédents
-    body.style.position = previousBodyStyles.position;
-    body.style.top = previousBodyStyles.top;
-    body.style.left = previousBodyStyles.left;
-    body.style.right = previousBodyStyles.right;
-    body.style.width = previousBodyStyles.width;
-    body.style.overflow = previousBodyStyles.overflow;
-    body.style.paddingRight = previousBodyStyles.paddingRight;
-    html.style.overflow = previousBodyStyles.htmlOverflow;
+    // Restaurer les styles
+    Object.assign(body.style, previousStyles);
 
-    // Restaurer exactement la position de départ
-    window.scrollTo(0, scrollY);
+    // Restaurer la position exacte
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: scrollY,
+        left: 0,
+        behavior: "instant",
+      });
+    });
 
     window.removeEventListener("keydown", handleKeyDown);
   };
 }, [isOpen, isSizeGuideOpen]);
+
 
 
   const formattedPrice = Number(price || 0).toLocaleString("fr-FR");

@@ -127,12 +127,12 @@ function TiltCard({ children, className, style }) {
 ===================================================== */
 
 const Page = styled.main`
-  --paper: ${({ $dark }) => ($dark ? "#191919" : "#F3F0E9")};
-  --surface: ${({ $dark }) => ($dark ? "#222220" : "#FFFFFF")};
-  --ink: ${({ $dark }) => ($dark ? "#F4F0E9" : "#201F1C")};
-  --muted: ${({ $dark }) => ($dark ? "#A8A39A" : "#77736B")};
-  --line: ${({ $dark }) => ($dark ? "#393834" : "#DEDAD1")};
-  --accent: #927657;
+  --paper: ${({ $dark }) => ($dark ? "#000000" : "#FFFFFF")};
+  --surface: ${({ $dark }) => ($dark ? "#111111" : "#FFFFFF")};
+  --ink: ${({ $dark }) => ($dark ? "#FFFFFF" : "#000000")};
+  --muted: ${({ $dark }) => ($dark ? "#AAAAAA" : "#666666")};
+  --line: ${({ $dark }) => ($dark ? "#333333" : "#DDDDDD")};
+  --accent: ${({ $dark }) => ($dark ? "#FFFFFF" : "#000000")};
 
   background: var(--paper);
   color: var(--ink);
@@ -151,7 +151,7 @@ const Page = styled.main`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
+    * ,
     *::before,
     *::after {
       scroll-behavior: auto !important;
@@ -797,9 +797,10 @@ const VideoSection = styled.section`
     transition: 0.3s;
   }
 
-  button:hover {
-    background: #927657;
-  }
+button:hover {
+  background: #FFFFFF;
+  color: #000000;
+}
 
   .video-title {
     color: var(--ink);
@@ -858,7 +859,7 @@ const VideoSection = styled.section`
 
 const BestsellerSection = styled.section`
   width: 100%;
-  background: ${({ $dark }) => ($dark ? "#222220" : "#E8E3D9")};
+  background: ${({ $dark }) => ($dark ? "black" : "#FFFFFF")};
 
   .best-grid {
     display: grid;
