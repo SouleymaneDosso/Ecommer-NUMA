@@ -56,9 +56,6 @@ const PageWrapper = styled.main`
   color: var(--ink);
   overflow: hidden;
 
-  position: relative;
-  top: -20px;
-
   * {
     box-sizing: border-box;
   }
@@ -82,12 +79,12 @@ const Intro = styled.header`
   gap: 30px;
 
   width: 100%;
-  padding: 95px 5% 55px;
+  padding: 35px 5% 55px;
 
   animation: ${fadeUp} 0.8s ease both;
 
   @media (max-width: 700px) {
-    padding: 65px 5% 32px;
+    padding: 20px 5% 32px;
     flex-direction: column;
     align-items: flex-start;
     gap: 15px;
