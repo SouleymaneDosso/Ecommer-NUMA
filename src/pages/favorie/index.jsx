@@ -147,7 +147,7 @@ const HeaderMeta = styled.div`
 ===================================================== */
 
 const Content = styled.section`
-  padding-top: 55px;
+  padding-top: 20px;
 `;
 
 const Grid = styled.div`
