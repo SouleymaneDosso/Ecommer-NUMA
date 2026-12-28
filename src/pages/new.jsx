@@ -56,6 +56,9 @@ const PageWrapper = styled.main`
   color: var(--ink);
   overflow: hidden;
 
+  position: relative;
+  top: -20px;
+
   * {
     box-sizing: border-box;
   }
