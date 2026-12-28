@@ -447,29 +447,14 @@ const Validation = styled.div`
 const EditorialImage = styled.section`
   position: relative;
   width: 100%;
-  margin: 0;
   overflow: hidden;
   background: ${({ $isdark }) => ($isdark ? "#171717" : "#eee")};
-  cursor: pointer;
 
   img {
     display: block;
     width: 100%;
-    height: min(78vh, 850px);
-    object-fit: cover;
-    object-position: center;
-    transition: transform 0.8s ease;
-  }
-
-  &:hover img {
-    transform: scale(1.015);
-  }
-
-  @media (max-width: 600px) {
-    img {
-      height: 68vh;
-      min-height: 420px;
-    }
+    height: auto;
+    object-fit: contain;
   }
 `;
 

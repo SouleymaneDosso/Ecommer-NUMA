@@ -1,4 +1,3 @@
-
 import {
   useState,
   useEffect,
@@ -9,7 +8,7 @@ import {
 } from "react";
 
 import styled, { keyframes } from "styled-components";
-import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
+import { FiArrowUpRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
 /* =====================================================
@@ -19,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 const fadeUp = keyframes`
   from {
     opacity: 0;
-    transform: translateY(25px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -30,7 +29,7 @@ const fadeUp = keyframes`
 const reveal = keyframes`
   from {
     opacity: 0;
-    transform: scale(1.04);
+    transform: scale(1.015);
   }
   to {
     opacity: 1;
@@ -39,12 +38,8 @@ const reveal = keyframes`
 `;
 
 const shimmer = keyframes`
-  from {
-    background-position: -500px 0;
-  }
-  to {
-    background-position: 500px 0;
-  }
+  from { background-position: -500px 0; }
+  to { background-position: 500px 0; }
 `;
 
 /* =====================================================
@@ -52,273 +47,161 @@ const shimmer = keyframes`
 ===================================================== */
 
 const Page = styled.main`
-  --bg: #FFFFFF;
-  --paper: #FFFFFF;
-  --ink: #000000;
-  --muted: #666666;
-  --line: #DDDDDD;
-  --accent: #000000;
+  --bg: #fff;
+  --ink: #080808;
+  --muted: #777;
+  --line: #dedede;
 
-  min-height: 100vh;
   width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
   background: var(--bg);
   color: var(--ink);
-  overflow: hidden;
 
   * {
     box-sizing: border-box;
   }
 
-  img {
+  img,
+  video {
     max-width: 100%;
   }
 `;
 
 const Container = styled.div`
   width: 100%;
-  margin: 0;
+  margin: 0 auto;
 `;
 
 /* =====================================================
-   INTRODUCTION
+   CAMPAIGN HERO
 ===================================================== */
 
-const Intro = styled.header`
-  padding: 35px 5% 65px;
+const Hero = styled.section`
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+`;
+
+const HeroTrack = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 30px;
-  animation: ${fadeUp} .8s ease both;
-
-  @media (max-width: 700px) {
-    padding: 20px 4% 38px;
-    display: block;
-  }
-`;
-
-const IntroContent = styled.div`
-  max-width: 850px;
-`;
-
-const Eyebrow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin-bottom: 25px;
-
-  span {
-    color: var(--accent);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-  }
-
-  &::before {
-    content: "";
-    width: 28px;
-    height: 1px;
-    background: var(--accent);
-  }
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(65px, 10vw, 135px);
-  line-height: .85;
-  letter-spacing: -7px;
-
-  span {
-    color: var(--accent);
-    font-style: italic;
-    font-weight: 400;
-  }
-
-  @media (max-width: 600px) {
-    font-size: 72px;
-    letter-spacing: -4px;
-  }
-`;
-
-const IntroText = styled.p`
-  max-width: 480px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 2;
-  margin: 30px 0 0;
-  letter-spacing: .2px;
-`;
-
-const IntroCount = styled.div`
-  text-align: right;
-  padding-bottom: 8px;
-
-  strong {
-    display: block;
-    font-family: Georgia, serif;
-    font-size: 52px;
-    font-weight: 400;
-    line-height: 1;
-  }
-
-  span {
-    display: block;
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 9px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 700px) {
-    display: none;
-  }
-`;
-
-/* =====================================================
-   TOOLBAR
-===================================================== */
-
-const Toolbar = styled.div`
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 17px 5%;
-  margin-bottom: 0;
-background: rgba(255, 255, 255, .94);
-  backdrop-filter: blur(15px);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-
-  @media (max-width: 700px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    padding: 15px 4%;
-  }
-`;
-
-const Filters = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 30px;
+  width: 100%;
   overflow-x: auto;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  min-width: 0;
+  scroll-behavior: smooth;
 
   &::-webkit-scrollbar {
     display: none;
   }
-
-  @media (max-width: 600px) {
-    gap: 24px;
-  }
 `;
 
-const FilterButton = styled.button`
-  flex-shrink: 0;
-  position: relative;
-  border: 0;
-  background: transparent;
-  color: ${({ $active }) =>
-    $active ? "var(--ink)" : "var(--muted)"};
-  padding: 8px 0;
-  cursor: pointer;
-  font-size: 10px;
-  font-weight: ${({ $active }) => $active ? "800" : "500"};
-  letter-spacing: 1.5px;
+const HeroSlide = styled.div`
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  overflow: hidden;
+`;
+
+const HeroImage = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  animation: ${reveal} 1s ease both;
+`;
+
+const HeroSignature = styled.div`
+  position: absolute;
+  left: 5%;
+  bottom: 35px;
+  z-index: 2;
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  transition: color .25s;
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: ${({ $active }) => $active ? "100%" : "0"};
-    height: 1px;
-    background: var(--accent);
-    transition: width .3s;
-  }
-
-  &:hover {
-    color: var(--ink);
-  }
-`;
-
-const ToolbarRight = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-shrink: 0;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
 
   @media (max-width: 700px) {
-    justify-content: space-between;
+    bottom: 25px;
+    font-size: 8px;
+    letter-spacing: 2px;
   }
 `;
 
-const Count = styled.span`
-  font-size: 9px;
-  color: var(--muted);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-`;
+/* Trait de progression du hero */
 
-const SortWrapper = styled.div`
+const HeroProgress = styled.div`
   position: relative;
+  width: 100%;
+  height: 2px;
+  background: #dedede;
 `;
 
-const SortSelect = styled.select`
-  appearance: none;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--ink);
-  padding: 8px 25px 8px 0;
-  font-size: 10px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  cursor: pointer;
+const HeroProgressThumb = styled.div`
+  position: absolute;
+  top: 0;
+  left: ${({ $progress }) => `${$progress}%`};
+  width: 22%;
+  height: 2px;
+  background: #080808;
+  transition: left 0.12s linear;
+`;
 
-  option {
-    background: var(--paper);
-    color: var(--ink);
+/* =====================================================
+   INTRO
+===================================================== */
+
+const GalleryTop = styled.div`
+  padding: 35px 3% 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: ${fadeUp} 0.8s ease both;
+
+  @media (max-width: 700px) {
+    padding: 25px 3% 18px;
   }
 `;
 
-const SortIcon = styled(FiChevronDown)`
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  font-size: 13px;
+const GalleryLabel = styled.span`
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+`;
+
+const GalleryLine = styled.span`
+  width: 55px;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.7;
 `;
 
 /* =====================================================
    PRODUCT GRID
+   Images are aligned and have no gaps.
 ===================================================== */
 
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
+  column-gap: 0;
+  row-gap: 0;
   align-items: start;
   width: 100%;
+  padding: 0 3% 70px;
 
-  @media (max-width: 1100px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 2% 55px;
   }
 
-  @media (max-width: 750px) {
+  @media (max-width: 600px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
   }
 `;
 
@@ -328,11 +211,12 @@ const Grid = styled.div`
 
 const ProductCard = styled.article`
   min-width: 0;
+  width: 100%;
   cursor: pointer;
-  animation: ${fadeUp} .7s ease both;
+  animation: ${fadeUp} 0.7s ease both;
 
   &:hover .product-image {
-    transform: scale(1.055);
+    opacity: 0.94;
   }
 
   &:hover .product-arrow {
@@ -345,7 +229,7 @@ const ImageArea = styled.div`
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: #ebe8e1;
+  background: #fff;
 `;
 
 const ProductCarousel = styled.div`
@@ -363,6 +247,7 @@ const ProductCarousel = styled.div`
 
 const ProductSlide = styled.div`
   flex: 0 0 100%;
+  width: 100%;
   min-width: 100%;
   scroll-snap-align: start;
 `;
@@ -370,100 +255,96 @@ const ProductSlide = styled.div`
 const ProductImage = styled.img`
   display: block;
   width: 100%;
-  aspect-ratio: .76;
-  object-fit: cover;
-  transition: transform .8s cubic-bezier(.2,.7,.2,1);
-  animation: ${reveal} .7s ease both;
-
-  @media (max-width: 600px) {
-    aspect-ratio: .70;
-  }
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  transition: opacity 0.4s ease;
+  animation: ${reveal} 0.7s ease both;
 `;
-
-/* BEST SELLER UNIQUEMENT */
 
 const Badge = styled.span`
   position: absolute;
   z-index: 3;
-  top: 15px;
-  left: 15px;
-  padding: 0;
-  background: transparent;
-  color: white;
+  top: 13px;
+  left: 13px;
+  color: #080808;
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  writing-mode: vertical-rl;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, .55);
 
   @media (max-width: 600px) {
     top: 9px;
-    left: 9px;
+    left: 8px;
     font-size: 6px;
-    letter-spacing: 1px;
   }
 `;
 
 const ProductArrow = styled.div`
   position: absolute;
   z-index: 4;
-  right: 15px;
-  bottom: 15px;
-  width: 40px;
-  height: 40px;
+  right: 12px;
+  top: 12px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
+  background: #fff;
+  color: #000;
   opacity: 0;
-  transform: translateY(8px);
-  transition: .3s;
+  transform: translateY(6px);
+  transition: 0.3s;
 
   @media (max-width: 700px) {
     display: none;
   }
 `;
 
-const ProductDots = styled.div`
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 5px;
-  z-index: 3;
+/* =====================================================
+   PRODUCT PROGRESS
+   The line is UNDER the image, not over it.
+===================================================== */
+
+const ProductProgress = styled.div`
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: #dedede;
 `;
 
-const ProductDot = styled.span`
-  width: ${({ $active }) => $active ? "19px" : "5px"};
-  height: 3px;
-  background: ${({ $active }) =>
-    $active ? "#fff" : "rgba(255,255,255,.55)"};
-  transition: .3s;
+const ProductProgressThumb = styled.div`
+  position: absolute;
+  top: 0;
+  left: ${({ $progress }) => `${$progress}%`};
+  width: 25%;
+  height: 2px;
+  background: #080808;
+  transition: left 0.12s linear;
 `;
+
+/* =====================================================
+   PRODUCT INFO
+===================================================== */
 
 const ProductInfo = styled.div`
-  padding: 16px 12px 18px;
+  padding: 13px 10px 22px;
 
   @media (max-width: 600px) {
-    padding: 12px 8px 15px;
+    padding: 10px 8px 18px;
   }
 `;
 
 const ProductTitle = styled.h3`
   color: var(--ink);
-  margin: 0 0 12px;
-  font-family: Georgia, serif;
-  font-size: 17px;
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(14px, 1.3vw, 19px);
   font-weight: 400;
-  line-height: 1.35;
-  min-height: 44px;
+  line-height: 1.3;
 
   @media (max-width: 600px) {
-    font-size: 14px;
-    min-height: 37px;
+    font-size: 13px;
     margin-bottom: 8px;
   }
 `;
@@ -473,25 +354,28 @@ const ProductBottom = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 10px;
+  padding-top: 9px;
   border-top: 1px solid var(--line);
 `;
 
 const ProductPrice = styled.span`
   color: var(--ink);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 
   @media (max-width: 600px) {
-    font-size: 10px;
+    font-size: 9px;
   }
 `;
 
 const Discover = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--muted);
   font-size: 8px;
-  letter-spacing: 1.3px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
 
   @media (max-width: 600px) {
@@ -500,96 +384,75 @@ const Discover = styled.span`
 `;
 
 /* =====================================================
-   EDITORIAL BANNER
+   EDITORIAL IMAGE
 ===================================================== */
 
-const Banner = styled.section`
+const EditorialImage = styled.section`
+  grid-column: 1 / -1;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  margin: 0;
+`;
+
+const EditorialImageContent = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+`;
+
+/* =====================================================
+   VIDEO EDITORIAL
+   No progress line on the video.
+===================================================== */
+
+const VideoSection = styled.section`
   grid-column: 1 / -1;
   position: relative;
   width: 100%;
-  height: 570px;
   overflow: hidden;
+  background: #111;
   margin: 0;
-  padding: 0;
-  background: #F5F5F5;
-
-  @media (max-width: 800px) {
-    height: 430px;
-  }
-
-  @media (max-width: 600px) {
-    height: 400px;
-  }
 `;
 
-const BannerTrack = styled.div`
-  display: flex;
-  width: 100%;
-  height: 100%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  scroll-behavior: smooth;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-`;
-
-const BannerSlide = styled.div`
-  position: relative;
-  flex: 0 0 100%;
-  min-width: 100%;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  margin: 0;
-  scroll-snap-align: start;
-`;
-
-const BannerImage = styled.img`
+const CampaignVideo = styled.video`
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   object-position: center;
-  margin: 0;
-  padding: 0;
 `;
 
-/* =====================================================
-   BANNER DOTS
-===================================================== */
-
-const BannerDots = styled.div`
+const VideoOverlay = styled.div`
   position: absolute;
-  right: 35px;
-  bottom: 30px;
-  z-index: 4;
-  display: flex;
-  gap: 7px;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.05),
+    transparent 45%,
+    rgba(0, 0, 0, 0.12)
+  );
+`;
+
+const VideoSignature = styled.div`
+  position: absolute;
+  left: 4%;
+  bottom: 22px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 8px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
 
   @media (max-width: 600px) {
-    right: 18px;
-    bottom: 18px;
+    bottom: 14px;
+    font-size: 7px;
   }
 `;
 
-const BannerDot = styled.button`
-  width: ${({ $active }) => $active ? "30px" : "7px"};
-  height: 3px;
-  padding: 0;
-  border: none;
-
-  background: ${({ $active }) =>
-    $active ? "#FFFFFF" : "rgba(255,255,255,.55)"};
-
-  cursor: pointer;
-  transition: .3s;
-`;
-
 /* =====================================================
-   EMPTY STATE
+   EMPTY / LOADING
 ===================================================== */
 
 const EmptyState = styled.div`
@@ -600,7 +463,7 @@ const EmptyState = styled.div`
 
   h2 {
     font-family: Georgia, serif;
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 400;
   }
 
@@ -610,29 +473,20 @@ const EmptyState = styled.div`
   }
 `;
 
-/* =====================================================
-   LOADING
-===================================================== */
-
 const SkeletonGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0 3%;
 
-  @media(max-width: 750px) {
-    grid-template-columns: repeat(2, 1fr);
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
 const Skeleton = styled.div`
-  aspect-ratio: .76;
-  background: linear-gradient(
-    90deg,
-    #EEEEEE,
-    #FFFFFF,
-    #EEEEEE
-  );
+  aspect-ratio: 0.76;
+  background: linear-gradient(90deg, #eee, #fff, #eee);
   background-size: 500px 100%;
   animation: ${shimmer} 1.4s infinite linear;
 `;
@@ -644,63 +498,119 @@ const Skeleton = styled.div`
 export default function Collection() {
   const navigate = useNavigate();
 
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [imageIndexes, setImageIndexes] = useState({});
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [genreFilter, setGenreFilter] = useState("Tous");
-  const [sortBy, setSortBy] = useState("default");
-
-  const bannerRef = useRef(null);
-  const carouselRefs = useRef({});
-
   const API_URL = import.meta.env.VITE_API_URL || "";
 
-  const getImageUrl = (url) => {
-    if (!url) return "";
+  const [products, setProducts] = useState([]);
+  const [videos, setVideos] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-    return url.startsWith("http")
-      ? url
-      : `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
-  };
+  const [heroProgress, setHeroProgress] = useState(0);
+  const [productProgress, setProductProgress] = useState({});
 
-  /* FETCH */
+  const [videoIndex, setVideoIndex] = useState(0);
+  const [videoError, setVideoError] = useState(false);
+
+  const heroRef = useRef(null);
+  const videoRef = useRef(null);
+  const carouselRefs = useRef({});
+
+  /* =====================================================
+     MEDIA URL
+  ===================================================== */
+
+  const getImageUrl = useCallback(
+    (url) => {
+      if (!url) return "";
+
+      if (url.startsWith("http")) {
+        return url;
+      }
+
+      return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+    },
+    [API_URL]
+  );
+
+  /* =====================================================
+     FETCH PRODUCTS + VIDEOS
+
+     La réponse vidéo est un objet contenant :
+     {
+       videos: [...]
+     }
+
+     Chaque vidéo est liée à un produit via produitId.
+  ===================================================== */
 
   useEffect(() => {
     let mounted = true;
 
-    async function fetchProducts() {
+    async function fetchData() {
       try {
-        const res = await fetch(`${API_URL}/api/produits`);
+        const requests = await Promise.allSettled([
+          fetch(`${API_URL}/api/produits`).then((response) => {
+            if (!response.ok) {
+              throw new Error("Erreur chargement produits");
+            }
 
-        if (!res.ok) {
-          throw new Error("Erreur chargement produits");
+            return response.json();
+          }),
+
+          fetch(`${API_URL}/api/videos/produits`).then((response) => {
+            if (!response.ok) {
+              throw new Error("Erreur chargement vidéos");
+            }
+
+            return response.json();
+          }),
+        ]);
+
+        const [productsResponse, videosResponse] = requests;
+
+        let validProducts = [];
+        let receivedVideos = [];
+
+        if (productsResponse.status === "fulfilled") {
+          const data = Array.isArray(productsResponse.value)
+            ? productsResponse.value
+            : [];
+
+          validProducts = data.filter(
+            (product) =>
+              product.images?.length &&
+              !(
+                product.precommande === true &&
+                product.disponible === false
+              )
+          );
+        } else {
+          console.error(
+            "Erreur chargement produits :",
+            productsResponse.reason
+          );
         }
 
-        const data = await res.json();
-
-        const validProducts = Array.isArray(data)
-          ? data.filter(
-              (p) =>
-                p.images?.length &&
-                !(p.precommande === true && p.disponible === false)
-            )
-          : [];
+        if (videosResponse.status === "fulfilled") {
+          receivedVideos = Array.isArray(
+            videosResponse.value?.videos
+          )
+            ? videosResponse.value.videos.filter(
+                (video) => video?.url && video?.produitId
+              )
+            : [];
+        } else {
+          console.error(
+            "Erreur chargement vidéos :",
+            videosResponse.reason
+          );
+        }
 
         if (!mounted) return;
 
         setProducts(validProducts);
-
-        const indexes = {};
-
-        validProducts.forEach((p) => {
-          const mainIndex = p.images.findIndex((img) => img.isMain);
-          indexes[p._id] = mainIndex >= 0 ? mainIndex : 0;
-        });
-
-        setImageIndexes(indexes);
+        setVideos(receivedVideos);
       } catch (error) {
-        console.error("Erreur chargement produits :", error);
+        console.error("Erreur chargement collection :", error);
       } finally {
         if (mounted) {
           setLoading(false);
@@ -708,124 +618,196 @@ export default function Collection() {
       }
     }
 
-    fetchProducts();
+    fetchData();
 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [API_URL]);
 
-  /* BANNER DATA */
+  /* =====================================================
+     CAMPAIGN IMAGES
+  ===================================================== */
 
-  const bannerImages = useMemo(() => {
-    const source = products.find((p) => p.images?.length);
+  const campaignImages = useMemo(() => {
+    const source = products.find(
+      (product) => product.images?.length
+    );
+
     return source?.images || [];
   }, [products]);
 
-  /* BANNER AUTOPLAY */
+  /* =====================================================
+     EDITORIAL IMAGE
+  ===================================================== */
+
+  const editorialImage = useMemo(() => {
+    if (campaignImages.length > 1) {
+      return campaignImages[1];
+    }
+
+    return campaignImages[0] || null;
+  }, [campaignImages]);
+
+  /* =====================================================
+     VIDEOS ASSOCIATED WITH PRODUCTS
+
+     Même logique que dans ta page Femme :
+     - lecture de produitId
+     - recherche du produit correspondant
+     - création de videoUrl
+  ===================================================== */
+
+  const videosByProduct = useMemo(() => {
+    return videos
+      .map((video) => {
+        const id =
+          typeof video.produitId === "object"
+            ? String(
+                video.produitId?._id ||
+                  video.produitId?.id ||
+                  ""
+              )
+            : String(video.produitId || "");
+
+        const product = products.find(
+          (item) => String(item._id) === id
+        );
+
+        if (!product) {
+          return null;
+        }
+
+        return {
+          ...video,
+          produit: product,
+          videoUrl: getImageUrl(video.url),
+        };
+      })
+      .filter((video) => video?.videoUrl);
+  }, [videos, products, getImageUrl]);
+
+  const activeVideo =
+    videosByProduct.length > 0
+      ? videosByProduct[videoIndex % videosByProduct.length]
+      : null;
+
+  const nextVideo = useCallback(() => {
+    if (videosByProduct.length > 1) {
+      setVideoIndex(
+        (previous) => (previous + 1) % videosByProduct.length
+      );
+    }
+  }, [videosByProduct.length]);
+
+  /* Remettre la vidéo au début lorsque la liste change */
 
   useEffect(() => {
-    if (!bannerRef.current || bannerImages.length <= 1) return;
+    setVideoIndex(0);
+  }, [videosByProduct.length]);
+
+  /* Charger et lancer la vidéo active */
+
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (!video || !activeVideo) return;
+
+    setVideoError(false);
+
+    video.load();
+
+    video.play().catch((error) => {
+      console.warn("Lecture vidéo impossible :", error);
+    });
+  }, [activeVideo?._id, activeVideo?.videoUrl]);
+
+  /* =====================================================
+     HERO SCROLL
+  ===================================================== */
+
+  const handleHeroScroll = useCallback(() => {
+    const element = heroRef.current;
+
+    if (!element) return;
+
+    const maxScroll =
+      element.scrollWidth - element.clientWidth;
+
+    setHeroProgress(
+      maxScroll > 0
+        ? (element.scrollLeft / maxScroll) * 100
+        : 0
+    );
+  }, []);
+
+  /* =====================================================
+     HERO AUTOPLAY
+  ===================================================== */
+
+  useEffect(() => {
+    if (!heroRef.current || campaignImages.length <= 1) {
+      return;
+    }
 
     const interval = setInterval(() => {
-      setActiveSlide((prev) => {
-        const next = (prev + 1) % bannerImages.length;
+      const element = heroRef.current;
 
-        bannerRef.current?.scrollTo({
-          left: next * bannerRef.current.clientWidth,
-          behavior: "smooth",
-        });
+      if (!element) return;
 
-        return next;
+      const slideWidth = element.clientWidth;
+      const maxIndex = campaignImages.length - 1;
+
+      const currentIndex = Math.round(
+        element.scrollLeft / slideWidth
+      );
+
+      const nextIndex =
+        currentIndex >= maxIndex ? 0 : currentIndex + 1;
+
+      element.scrollTo({
+        left: nextIndex * slideWidth,
+        behavior: "smooth",
       });
-    }, 5000);
+    }, 5500);
 
     return () => clearInterval(interval);
-  }, [bannerImages.length]);
+  }, [campaignImages.length]);
 
-  /* PRODUCT CAROUSEL */
+  /* =====================================================
+     PRODUCT IMAGE SCROLL
+  ===================================================== */
 
   const handleProductScroll = useCallback((id) => {
     const element = carouselRefs.current[id];
 
     if (!element) return;
 
-    const index = Math.round(
-      element.scrollLeft / element.clientWidth
-    );
+    const maxScroll =
+      element.scrollWidth - element.clientWidth;
 
-    setImageIndexes((prev) => ({
-      ...prev,
-      [id]: index,
+    const progress =
+      maxScroll > 0
+        ? (element.scrollLeft / maxScroll) * 75
+        : 0;
+
+    setProductProgress((previous) => ({
+      ...previous,
+      [id]: progress,
     }));
   }, []);
 
-  /* GENRES */
-
-  const genres = useMemo(() => {
-    const unique = [
-      ...new Set(products.map((p) => p.genre).filter(Boolean))
-    ];
-
-    return ["Tous", ...unique];
-  }, [products]);
-
-  /* FILTER AND SORT */
-
-  const filteredProducts = useMemo(() => {
-    let result = genreFilter === "Tous"
-      ? [...products]
-      : products.filter((p) => p.genre === genreFilter);
-
-    switch (sortBy) {
-      case "price-asc":
-        result.sort((a, b) => Number(a.price) - Number(b.price));
-        break;
-
-      case "price-desc":
-        result.sort((a, b) => Number(b.price) - Number(a.price));
-        break;
-
-      case "title-asc":
-        result.sort((a, b) =>
-          String(a.title || "").localeCompare(String(b.title || ""))
-        );
-        break;
-
-      case "title-desc":
-        result.sort((a, b) =>
-          String(b.title || "").localeCompare(String(a.title || ""))
-        );
-        break;
-
-      default:
-        break;
-    }
-
-    return result;
-  }, [products, genreFilter, sortBy]);
-
-  /* LOADING */
+  /* =====================================================
+     LOADING
+  ===================================================== */
 
   if (loading) {
     return (
       <Page>
         <Container>
-          <Intro>
-            <IntroContent>
-              <Eyebrow>
-                <span>Maison NUMA</span>
-              </Eyebrow>
-
-              <Title>
-                Collection<span>.</span>
-              </Title>
-            </IntroContent>
-          </Intro>
-
           <SkeletonGrid>
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} />
+            {Array.from({ length: 8 }).map((_, index) => (
+              <Skeleton key={index} />
             ))}
           </SkeletonGrid>
         </Container>
@@ -833,125 +815,120 @@ export default function Collection() {
     );
   }
 
-  /* RENDER */
+  /* =====================================================
+     RENDER
+  ===================================================== */
 
   return (
     <Page>
       <Container>
+        {/* CAMPAIGN HERO */}
 
-        {/* INTRO */}
+        {campaignImages.length > 0 && (
+          <Hero>
+            <HeroTrack
+              ref={heroRef}
+              onScroll={handleHeroScroll}
+            >
+              {campaignImages.map((image, index) => (
+                <HeroSlide key={`${image.url}-${index}`}>
+                  <HeroImage
+                    src={getImageUrl(image.url)}
+                    alt={`Maison NUMA — campagne ${index + 1}`}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                  />
+                </HeroSlide>
+              ))}
+            </HeroTrack>
 
-        <Intro>
-          <IntroContent>
-            <Eyebrow>
-              <span>Maison NUMA — L'art du style</span>
-            </Eyebrow>
+            {campaignImages.length > 1 && (
+              <HeroProgress>
+                <HeroProgressThumb
+                  $progress={heroProgress * 0.78}
+                />
+              </HeroProgress>
+            )}
 
-            <Title>
-              Collection<span>.</span>
-            </Title>
+            <HeroSignature>
+              Maison NUMA — Collection
+            </HeroSignature>
+          </Hero>
+        )}
 
-            <IntroText>
-              Des pièces soigneusement sélectionnées, pensées pour
-              révéler votre personnalité et donner à chaque silhouette
-              une signature unique.
-            </IntroText>
-          </IntroContent>
+        {/* GALLERY INTRO */}
 
-          <IntroCount>
-            <strong>{filteredProducts.length}</strong>
-            <span>Pièces disponibles</span>
-          </IntroCount>
-        </Intro>
-
-        {/* FILTERS */}
-
-        <Toolbar>
-          <Filters>
-            {genres.map((genre) => (
-              <FilterButton
-                key={genre}
-                $active={genreFilter === genre}
-                onClick={() => setGenreFilter(genre)}
-              >
-                {genre}
-              </FilterButton>
-            ))}
-          </Filters>
-
-          <ToolbarRight>
-            <Count>
-              {filteredProducts.length} articles
-            </Count>
-
-            <SortWrapper>
-              <SortSelect
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="default">Trier par</option>
-                <option value="price-asc">Prix croissant</option>
-                <option value="price-desc">Prix décroissant</option>
-                <option value="title-asc">Nom A — Z</option>
-                <option value="title-desc">Nom Z — A</option>
-              </SortSelect>
-
-              <SortIcon />
-            </SortWrapper>
-          </ToolbarRight>
-        </Toolbar>
+        <GalleryTop>
+          <GalleryLabel>Maison NUMA</GalleryLabel>
+          <GalleryLine />
+        </GalleryTop>
 
         {/* PRODUCTS */}
 
-        {filteredProducts.length === 0 ? (
+        {products.length === 0 ? (
           <EmptyState>
             <h2>Aucune pièce disponible.</h2>
-            <p>
-              Essayez une autre catégorie pour découvrir notre collection.
-            </p>
+            <p>La collection sera bientôt disponible.</p>
           </EmptyState>
         ) : (
           <Grid>
-            {filteredProducts.map((product, index) => (
+            {products.map((product, index) => (
               <Fragment key={product._id}>
+                {/* VIDEO INSERTION */}
 
-                {/* EDITORIAL BANNER */}
+                {index === 3 && activeVideo && !videoError && (
+                  <VideoSection>
+                    <CampaignVideo
+                      ref={videoRef}
+                      key={activeVideo._id}
+                      src={activeVideo.videoUrl}
+                      autoPlay
+                      muted
+                      playsInline
+                      loop={videosByProduct.length === 1}
+                      preload="auto"
+                      onEnded={nextVideo}
+                      onCanPlay={() => {
+                        videoRef.current?.play().catch((error) => {
+                          console.warn(
+                            "Lecture vidéo impossible :",
+                            error
+                          );
+                        });
+                      }}
+                      onError={(event) => {
+                        console.error(
+                          "Erreur de lecture vidéo :",
+                          event.currentTarget.error,
+                          activeVideo.videoUrl
+                        );
 
-                {index === 2 && bannerImages.length > 0 && (
-                  <Banner>
-                    <BannerTrack ref={bannerRef}>
-                      {bannerImages.map((image, i) => (
-                        <BannerSlide key={i}>
-                          <BannerImage
-                            src={getImageUrl(image.url)}
-                            alt={`Campagne NUMA ${i + 1}`}
-                          />
-                        </BannerSlide>
-                      ))}
-                    </BannerTrack>
+                        setVideoError(true);
+                      }}
+                    />
 
-                    {bannerImages.length > 1 && (
-                      <BannerDots>
-                        {bannerImages.map((_, i) => (
-                          <BannerDot
-                            key={i}
-                            $active={activeSlide === i}
-                            onClick={() => {
-                              setActiveSlide(i);
+                    <VideoOverlay />
 
-                              bannerRef.current?.scrollTo({
-                                left: i * bannerRef.current.clientWidth,
-                                behavior: "smooth",
-                              });
-                            }}
-                          />
-                        ))}
-                      </BannerDots>
-                    )}
-                  </Banner>
+                    <VideoSignature>
+                      NUMA — Visual expression
+                    </VideoSignature>
+                  </VideoSection>
                 )}
 
-                {/* PRODUCT */}
+                {/* EDITORIAL IMAGE IF NO VIDEO */}
+
+                {index === 6 &&
+                  editorialImage &&
+                  !activeVideo && (
+                    <EditorialImage>
+                      <EditorialImageContent
+                        src={getImageUrl(editorialImage.url)}
+                        alt="Maison NUMA — image éditoriale"
+                        loading="lazy"
+                      />
+                    </EditorialImage>
+                  )}
+
+                {/* PRODUCT CARD */}
 
                 <ProductCard
                   onClick={() =>
@@ -959,52 +936,51 @@ export default function Collection() {
                   }
                 >
                   <ImageArea>
-
-                    {/* BEST SELLER UNIQUEMENT */}
-
                     {product.bestSeller === true && (
-                      <Badge>
-                        Best seller
-                      </Badge>
+                      <Badge>Best seller</Badge>
                     )}
 
                     <ProductArrow className="product-arrow">
-                      <FiArrowUpRight size={19} />
+                      <FiArrowUpRight size={18} />
                     </ProductArrow>
 
                     <ProductCarousel
                       ref={(element) => {
-                        carouselRefs.current[product._id] = element;
+                        carouselRefs.current[product._id] =
+                          element;
                       }}
                       onScroll={() =>
                         handleProductScroll(product._id)
                       }
                     >
-                      {product.images?.map((image, imageIndex) => (
-                        <ProductSlide key={imageIndex}>
-                          <ProductImage
-                            className="product-image"
-                            src={getImageUrl(image.url)}
-                            alt={product.title}
-                            loading="lazy"
-                          />
-                        </ProductSlide>
-                      ))}
+                      {product.images?.map(
+                        (image, imageIndex) => (
+                          <ProductSlide key={imageIndex}>
+                            <ProductImage
+                              className="product-image"
+                              src={getImageUrl(image.url)}
+                              alt={
+                                product.title || "Maison NUMA"
+                              }
+                              loading="lazy"
+                            />
+                          </ProductSlide>
+                        )
+                      )}
                     </ProductCarousel>
-
-                    {product.images?.length > 1 && (
-                      <ProductDots>
-                        {product.images.map((_, imageIndex) => (
-                          <ProductDot
-                            key={imageIndex}
-                            $active={
-                              imageIndexes[product._id] === imageIndex
-                            }
-                          />
-                        ))}
-                      </ProductDots>
-                    )}
                   </ImageArea>
+
+                  {/* PROGRESS LINE UNDER THE IMAGE */}
+
+                  {product.images?.length > 1 && (
+                    <ProductProgress>
+                      <ProductProgressThumb
+                        $progress={
+                          productProgress[product._id] || 0
+                        }
+                      />
+                    </ProductProgress>
+                  )}
 
                   <ProductInfo>
                     <ProductTitle>
@@ -1013,7 +989,10 @@ export default function Collection() {
 
                     <ProductBottom>
                       <ProductPrice>
-                        {Number(product.price || 0).toLocaleString("fr-FR")} FCFA
+                        {Number(
+                          product.price || 0
+                        ).toLocaleString("fr-FR")}{" "}
+                        FCFA
                       </ProductPrice>
 
                       <Discover>
@@ -1022,12 +1001,24 @@ export default function Collection() {
                     </ProductBottom>
                   </ProductInfo>
                 </ProductCard>
-
               </Fragment>
             ))}
+
+            {/* EDITORIAL IMAGE WHEN THERE ARE FEW PRODUCTS */}
+
+            {products.length < 7 &&
+              editorialImage &&
+              !activeVideo && (
+                <EditorialImage>
+                  <EditorialImageContent
+                    src={getImageUrl(editorialImage.url)}
+                    alt="Maison NUMA — image éditoriale"
+                    loading="lazy"
+                  />
+                </EditorialImage>
+              )}
           </Grid>
         )}
-
       </Container>
     </Page>
   );

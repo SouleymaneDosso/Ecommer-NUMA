@@ -1582,7 +1582,7 @@ export default function Homme() {
 
                 {/* GRANDE IMAGE AU MILIEU DE LA COLLECTION */}
 
-                {index === 1 && editorialImage && (
+                {index === 3 && editorialImage && (
                   <EditorialImage
                     $isdark={$isdark}
                     style={{ gridColumn: "1 / -1" }}
