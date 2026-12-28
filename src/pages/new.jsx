@@ -1,11 +1,4 @@
-
-import {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-  useCallback,
-} from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { FiChevronDown, FiArrowUpRight, FiPlay } from "react-icons/fi";
@@ -72,111 +65,6 @@ const Container = styled.div`
   max-width: none;
   margin: 0;
   padding: 0;
-`;
-
-// =====================================================
-// INTRODUCTION
-// =====================================================
-
-const Intro = styled.header`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 30px;
-
-  width: 100%;
-  padding: 35px 5% 55px;
-
-  animation: ${fadeUp} 0.8s ease both;
-
-  @media (max-width: 700px) {
-    padding: 25px 5% 32px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
-`;
-
-const IntroContent = styled.div`
-  max-width: 850px;
-`;
-
-const Eyebrow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-
-  &::before {
-    content: "";
-    width: 20px;
-    height: 1px;
-    background: var(--accent);
-  }
-`;
-
-const Title = styled.h1`
-  margin: 23px 0 18px;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(60px, 9vw, 112px);
-  font-weight: 400;
-  letter-spacing: -5px;
-  line-height: 0.92;
-
-  span {
-    color: var(--accent);
-    font-style: italic;
-  }
-
-  @media (max-width: 700px) {
-    font-size: clamp(52px, 14vw, 78px);
-    letter-spacing: -3px;
-    margin: 18px 0;
-  }
-`;
-
-const IntroDescription = styled.p`
-  max-width: 430px;
-  margin: 0;
-
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.9;
-
-  @media (max-width: 600px) {
-    max-width: 340px;
-    font-size: 11px;
-  }
-`;
-
-const IntroCount = styled.div`
-  padding-bottom: 5px;
-  text-align: right;
-
-  strong {
-    display: block;
-    font-family: Georgia, serif;
-    font-size: 52px;
-    font-weight: 400;
-    line-height: 1;
-  }
-
-  span {
-    color: var(--muted);
-    font-size: 9px;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 700px) {
-    display: none;
-  }
 `;
 
 // =====================================================
@@ -466,8 +354,7 @@ const ProductDot = styled.span`
   width: ${({ $active }) => ($active ? "18px" : "5px")};
   height: 2px;
 
-  background: ${({ $active }) =>
-    $active ? "#111" : "rgba(0,0,0,.35)"};
+  background: ${({ $active }) => ($active ? "#111" : "rgba(0,0,0,.35)")};
 
   transition: width 0.25s ease;
 `;
@@ -747,8 +634,7 @@ export default function Nouveautes() {
                 (product) =>
                   product.badge === "new" &&
                   !(
-                    product.precommande === true &&
-                    product.disponible === false
+                    product.precommande === true && product.disponible === false
                   ) &&
                   product.images?.length,
               )
@@ -759,9 +645,7 @@ export default function Nouveautes() {
           const indexes = {};
 
           newProducts.forEach((product) => {
-            const mainIndex = product.images.findIndex(
-              (image) => image.isMain,
-            );
+            const mainIndex = product.images.findIndex((image) => image.isMain);
 
             indexes[product._id] = mainIndex >= 0 ? mainIndex : 0;
           });
@@ -775,9 +659,7 @@ export default function Nouveautes() {
         }
 
         if (videoRequest.status === "fulfilled") {
-          const receivedVideos = Array.isArray(
-            videoRequest.value?.videos,
-          )
+          const receivedVideos = Array.isArray(videoRequest.value?.videos)
             ? videoRequest.value.videos.filter(
                 (video) => video?.url && video?.produitId,
               )
@@ -869,20 +751,14 @@ export default function Nouveautes() {
       .map((video) => {
         const productId =
           typeof video.produitId === "object"
-            ? String(
-                video.produitId?._id ||
-                  video.produitId?.id ||
-                  "",
-              )
+            ? String(video.produitId?._id || video.produitId?.id || "")
             : String(video.produitId || "");
 
         if (!newProductIds.has(productId)) {
           return null;
         }
 
-        const product = products.find(
-          (item) => String(item._id) === productId,
-        );
+        const product = products.find((item) => String(item._id) === productId);
 
         if (!product || product.badge !== "new") {
           return null;
@@ -937,9 +813,7 @@ export default function Nouveautes() {
       return;
     }
 
-    setVideoProgress(
-      Math.min(100, (video.currentTime / video.duration) * 100),
-    );
+    setVideoProgress(Math.min(100, (video.currentTime / video.duration) * 100));
   }, []);
 
   const handleNextVideo = useCallback(() => {
@@ -960,9 +834,7 @@ export default function Nouveautes() {
 
     if (!element || !element.clientWidth) return;
 
-    const index = Math.round(
-      element.scrollLeft / element.clientWidth,
-    );
+    const index = Math.round(element.scrollLeft / element.clientWidth);
 
     setImageIndexes((previous) => ({
       ...previous,
@@ -989,26 +861,6 @@ export default function Nouveautes() {
   return (
     <PageWrapper>
       <Container>
-        <Intro>
-          <IntroContent>
-            <Eyebrow>MAISON NUMA — COLLECTION</Eyebrow>
-
-            <Title>
-              Les <span>nouveautés.</span>
-            </Title>
-
-            <IntroDescription>
-              Découvrez nos dernières créations. Des pièces sélectionnées
-              avec exigence pour une allure contemporaine et intemporelle.
-            </IntroDescription>
-          </IntroContent>
-
-          <IntroCount>
-            <strong>{filteredProducts.length}</strong>
-            <span>Pièces disponibles</span>
-          </IntroCount>
-        </Intro>
-
         <Toolbar>
           <Filters>
             {genres.map((genre) => (
@@ -1089,9 +941,7 @@ export default function Nouveautes() {
                       {product.images.map((_, imageIndex) => (
                         <ProductDot
                           key={imageIndex}
-                          $active={
-                            imageIndexes[product._id] === imageIndex
-                          }
+                          $active={imageIndexes[product._id] === imageIndex}
                         />
                       ))}
                     </ProductDots>
@@ -1107,8 +957,7 @@ export default function Nouveautes() {
 
                   <ProductBottom>
                     <ProductPrice>
-                      {Number(product.price || 0).toLocaleString("fr-FR")}{" "}
-                      FCFA
+                      {Number(product.price || 0).toLocaleString("fr-FR")} FCFA
                     </ProductPrice>
 
                     <ProductDiscover>Découvrir ↗</ProductDiscover>
@@ -1159,9 +1008,7 @@ export default function Nouveautes() {
 
               <VideoProductLink
                 type="button"
-                onClick={() =>
-                  navigate(`/produit/${activeVideo.produit._id}`)
-                }
+                onClick={() => navigate(`/produit/${activeVideo.produit._id}`)}
               >
                 <FiPlay size={13} />
                 Découvrir {activeVideo.produit.title}

@@ -553,15 +553,7 @@ export default function PromoLuxury() {
   return (
     <PageWrapper>
       <PageContainer>
-        <PageIntro>
-          <Eyebrow>Offres exclusives</Eyebrow>
-          <CollectionTitle>Promotions</CollectionTitle>
-          <CollectionSub>
-            Découvrez nos pièces sélectionnées à prix privilégiés.
-          </CollectionSub>
-          <IntroLine />
-        </PageIntro>
-
+        
         <Toolbar>
           <Sidebar>
             <FilterLabel>
