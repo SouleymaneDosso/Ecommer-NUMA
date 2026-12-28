@@ -466,6 +466,10 @@ const CookieOverlay = styled.div`
   align-items: center;
   justify-content: center;
 
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
 
@@ -566,8 +570,13 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
 
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(5px);
+
   animation: ${overlayFade} 0.25s ease both;
 `;
 
@@ -686,6 +695,48 @@ export default function Footer() {
     return () => clearTimeout(timer);
   }, [success]);
 
+
+  /* =======================================================
+   BLOQUER LE SCROLL LORSQU'UNE MODAL EST OUVERTE
+======================================================= */
+
+useEffect(() => {
+  const modalIsOpen = cookieVisible || newsletterVisible;
+
+  if (!modalIsOpen) return;
+
+  const scrollY = window.scrollY;
+
+  const body = document.body;
+
+  const previousStyles = {
+    position: body.style.position,
+    top: body.style.top,
+    left: body.style.left,
+    right: body.style.right,
+    width: body.style.width,
+    overflow: body.style.overflow,
+  };
+
+  body.style.position = "fixed";
+  body.style.top = `-${scrollY}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+  body.style.overflow = "hidden";
+
+  return () => {
+    Object.assign(body.style, previousStyles);
+
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: scrollY,
+        left: 0,
+        behavior: "instant",
+      });
+    });
+  };
+}, [cookieVisible, newsletterVisible]);
   /* =======================================================
      NEWSLETTER SUBMIT
   ======================================================= */
