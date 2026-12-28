@@ -1,3 +1,4 @@
+
 import {
   useState,
   useEffect,
@@ -130,8 +131,6 @@ const HeroSignature = styled.div`
   }
 `;
 
-/* Trait de progression du hero */
-
 const HeroProgress = styled.div`
   position: relative;
   width: 100%;
@@ -182,7 +181,6 @@ const GalleryLine = styled.span`
 
 /* =====================================================
    PRODUCT GRID
-   Images are aligned and have no gaps.
 ===================================================== */
 
 const Grid = styled.div`
@@ -210,6 +208,8 @@ const Grid = styled.div`
 ===================================================== */
 
 const ProductCard = styled.article`
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   width: 100%;
   cursor: pointer;
@@ -225,17 +225,34 @@ const ProductCard = styled.article`
   }
 `;
 
+/*
+  IMPORTANT :
+  Toutes les photos ont exactement le même cadre.
+  Le ratio 3 / 4 est identique pour chaque produit.
+*/
+
 const ImageArea = styled.div`
   position: relative;
   width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  min-height: 0;
   overflow: hidden;
   background: #fff;
 `;
 
+/*
+  Le carousel occupe tout le cadre.
+  Chaque slide a exactement la même dimension.
+*/
+
 const ProductCarousel = styled.div`
   display: flex;
   width: 100%;
+  height: 100%;
+  min-height: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   scroll-behavior: smooth;
@@ -249,13 +266,27 @@ const ProductSlide = styled.div`
   flex: 0 0 100%;
   width: 100%;
   min-width: 100%;
+  height: 100%;
+  min-height: 0;
   scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 `;
+
+/*
+  L'image ne définit plus la hauteur du cadre.
+  Elle s'adapte au cadre sans être coupée.
+*/
 
 const ProductImage = styled.img`
   display: block;
+  flex: 0 0 auto;
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   object-position: center;
   transition: opacity 0.4s ease;
@@ -302,36 +333,15 @@ const ProductArrow = styled.div`
 `;
 
 /* =====================================================
-   PRODUCT PROGRESS
-   The line is UNDER the image, not over it.
-===================================================== */
-
-const ProductProgress = styled.div`
-  position: relative;
-  width: 100%;
-  height: 2px;
-  background: #dedede;
-`;
-
-const ProductProgressThumb = styled.div`
-  position: absolute;
-  top: 0;
-  left: ${({ $progress }) => `${$progress}%`};
-  width: 25%;
-  height: 2px;
-  background: #080808;
-  transition: left 0.12s linear;
-`;
-
-/* =====================================================
-   PRODUCT INFO
+   PRODUCT INFORMATION
 ===================================================== */
 
 const ProductInfo = styled.div`
-  padding: 13px 10px 22px;
+  width: 100%;
+  padding: 13px 10px 0;
 
   @media (max-width: 600px) {
-    padding: 10px 8px 18px;
+    padding: 10px 8px 0;
   }
 `;
 
@@ -345,7 +355,6 @@ const ProductTitle = styled.h3`
 
   @media (max-width: 600px) {
     font-size: 13px;
-    margin-bottom: 8px;
   }
 `;
 
@@ -354,8 +363,8 @@ const ProductBottom = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
+  width: 100%;
+  padding: 9px 0 13px;
 `;
 
 const ProductPrice = styled.span`
@@ -383,6 +392,29 @@ const Discover = styled.span`
   }
 `;
 
+/*
+  Le trait se trouve sous le nom et le prix.
+  Il n'est affiché que si plusieurs photos existent.
+*/
+
+const ProductProgress = styled.div`
+  position: relative;
+  width: 100%;
+  height: 2px;
+  flex-shrink: 0;
+  background: #dedede;
+`;
+
+const ProductProgressThumb = styled.div`
+  position: absolute;
+  top: 0;
+  left: ${({ $progress }) => `${$progress}%`};
+  width: 25%;
+  height: 2px;
+  background: #080808;
+  transition: left 0.12s linear;
+`;
+
 /* =====================================================
    EDITORIAL IMAGE
 ===================================================== */
@@ -404,7 +436,6 @@ const EditorialImageContent = styled.img`
 
 /* =====================================================
    VIDEO EDITORIAL
-   No progress line on the video.
 ===================================================== */
 
 const VideoSection = styled.section`
@@ -485,7 +516,7 @@ const SkeletonGrid = styled.div`
 `;
 
 const Skeleton = styled.div`
-  aspect-ratio: 0.76;
+  aspect-ratio: 3 / 4;
   background: linear-gradient(90deg, #eee, #fff, #eee);
   background-size: 500px 100%;
   animation: ${shimmer} 1.4s infinite linear;
@@ -528,18 +559,11 @@ export default function Collection() {
 
       return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
     },
-    [API_URL]
+    [API_URL],
   );
 
   /* =====================================================
      FETCH PRODUCTS + VIDEOS
-
-     La réponse vidéo est un objet contenant :
-     {
-       videos: [...]
-     }
-
-     Chaque vidéo est liée à un produit via produitId.
   ===================================================== */
 
   useEffect(() => {
@@ -581,27 +605,25 @@ export default function Collection() {
               !(
                 product.precommande === true &&
                 product.disponible === false
-              )
+              ),
           );
         } else {
           console.error(
             "Erreur chargement produits :",
-            productsResponse.reason
+            productsResponse.reason,
           );
         }
 
         if (videosResponse.status === "fulfilled") {
-          receivedVideos = Array.isArray(
-            videosResponse.value?.videos
-          )
+          receivedVideos = Array.isArray(videosResponse.value?.videos)
             ? videosResponse.value.videos.filter(
-                (video) => video?.url && video?.produitId
+                (video) => video?.url && video?.produitId,
               )
             : [];
         } else {
           console.error(
             "Erreur chargement vidéos :",
-            videosResponse.reason
+            videosResponse.reason,
           );
         }
 
@@ -631,7 +653,7 @@ export default function Collection() {
 
   const campaignImages = useMemo(() => {
     const source = products.find(
-      (product) => product.images?.length
+      (product) => product.images?.length,
     );
 
     return source?.images || [];
@@ -651,11 +673,6 @@ export default function Collection() {
 
   /* =====================================================
      VIDEOS ASSOCIATED WITH PRODUCTS
-
-     Même logique que dans ta page Femme :
-     - lecture de produitId
-     - recherche du produit correspondant
-     - création de videoUrl
   ===================================================== */
 
   const videosByProduct = useMemo(() => {
@@ -665,13 +682,13 @@ export default function Collection() {
           typeof video.produitId === "object"
             ? String(
                 video.produitId?._id ||
-                  video.produitId?.id ||
-                  ""
+                video.produitId?.id ||
+                "",
               )
             : String(video.produitId || "");
 
         const product = products.find(
-          (item) => String(item._id) === id
+          (item) => String(item._id) === id,
         );
 
         if (!product) {
@@ -695,18 +712,14 @@ export default function Collection() {
   const nextVideo = useCallback(() => {
     if (videosByProduct.length > 1) {
       setVideoIndex(
-        (previous) => (previous + 1) % videosByProduct.length
+        (previous) => (previous + 1) % videosByProduct.length,
       );
     }
   }, [videosByProduct.length]);
 
-  /* Remettre la vidéo au début lorsque la liste change */
-
   useEffect(() => {
     setVideoIndex(0);
   }, [videosByProduct.length]);
-
-  /* Charger et lancer la vidéo active */
 
   useEffect(() => {
     const video = videoRef.current;
@@ -737,7 +750,7 @@ export default function Collection() {
     setHeroProgress(
       maxScroll > 0
         ? (element.scrollLeft / maxScroll) * 100
-        : 0
+        : 0,
     );
   }, []);
 
@@ -759,7 +772,7 @@ export default function Collection() {
       const maxIndex = campaignImages.length - 1;
 
       const currentIndex = Math.round(
-        element.scrollLeft / slideWidth
+        element.scrollLeft / slideWidth,
       );
 
       const nextIndex =
@@ -891,7 +904,7 @@ export default function Collection() {
                         videoRef.current?.play().catch((error) => {
                           console.warn(
                             "Lecture vidéo impossible :",
-                            error
+                            error,
                           );
                         });
                       }}
@@ -899,7 +912,7 @@ export default function Collection() {
                         console.error(
                           "Erreur de lecture vidéo :",
                           event.currentTarget.error,
-                          activeVideo.videoUrl
+                          activeVideo.videoUrl,
                         );
 
                         setVideoError(true);
@@ -916,17 +929,15 @@ export default function Collection() {
 
                 {/* EDITORIAL IMAGE IF NO VIDEO */}
 
-                {index === 6 &&
-                  editorialImage &&
-                  !activeVideo && (
-                    <EditorialImage>
-                      <EditorialImageContent
-                        src={getImageUrl(editorialImage.url)}
-                        alt="Maison NUMA — image éditoriale"
-                        loading="lazy"
-                      />
-                    </EditorialImage>
-                  )}
+                {index === 6 && editorialImage && !activeVideo && (
+                  <EditorialImage>
+                    <EditorialImageContent
+                      src={getImageUrl(editorialImage.url)}
+                      alt="Maison NUMA — image éditoriale"
+                      loading="lazy"
+                    />
+                  </EditorialImage>
+                )}
 
                 {/* PRODUCT CARD */}
 
@@ -946,8 +957,7 @@ export default function Collection() {
 
                     <ProductCarousel
                       ref={(element) => {
-                        carouselRefs.current[product._id] =
-                          element;
+                        carouselRefs.current[product._id] = element;
                       }}
                       onScroll={() =>
                         handleProductScroll(product._id)
@@ -965,12 +975,31 @@ export default function Collection() {
                               loading="lazy"
                             />
                           </ProductSlide>
-                        )
+                        ),
                       )}
                     </ProductCarousel>
                   </ImageArea>
 
-                  {/* PROGRESS LINE UNDER THE IMAGE */}
+                  <ProductInfo>
+                    <ProductTitle>
+                      {product.title}
+                    </ProductTitle>
+
+                    <ProductBottom>
+                      <ProductPrice>
+                        {Number(
+                          product.price || 0,
+                        ).toLocaleString("fr-FR")}{" "}
+                        FCFA
+                      </ProductPrice>
+
+                      <Discover>
+                        Découvrir <FiArrowUpRight />
+                      </Discover>
+                    </ProductBottom>
+                  </ProductInfo>
+
+                  {/* PROGRESS LINE ONLY FOR MULTIPLE IMAGES */}
 
                   {product.images?.length > 1 && (
                     <ProductProgress>
@@ -981,25 +1010,6 @@ export default function Collection() {
                       />
                     </ProductProgress>
                   )}
-
-                  <ProductInfo>
-                    <ProductTitle>
-                      {product.title}
-                    </ProductTitle>
-
-                    <ProductBottom>
-                      <ProductPrice>
-                        {Number(
-                          product.price || 0
-                        ).toLocaleString("fr-FR")}{" "}
-                        FCFA
-                      </ProductPrice>
-
-                      <Discover>
-                        Découvrir <FiArrowUpRight />
-                      </Discover>
-                    </ProductBottom>
-                  </ProductInfo>
                 </ProductCard>
               </Fragment>
             ))}
