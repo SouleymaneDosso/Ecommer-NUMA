@@ -135,6 +135,7 @@ const HeroProgress = styled.div`
   position: relative;
   width: 100%;
   height: 2px;
+  overflow: hidden;
   background: #dedede;
 `;
 
@@ -156,7 +157,7 @@ const GalleryTop = styled.div`
   padding: 35px 3% 25px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   animation: ${fadeUp} 0.8s ease both;
 
   @media (max-width: 700px) {
@@ -170,13 +171,6 @@ const GalleryLabel = styled.span`
   font-weight: 600;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-`;
-
-const GalleryLine = styled.span`
-  width: 55px;
-  height: 1px;
-  background: var(--ink);
-  opacity: 0.7;
 `;
 
 /* =====================================================
@@ -225,12 +219,6 @@ const ProductCard = styled.article`
   }
 `;
 
-/*
-  IMPORTANT :
-  Toutes les photos ont exactement le même cadre.
-  Le ratio 3 / 4 est identique pour chaque produit.
-*/
-
 const ImageArea = styled.div`
   position: relative;
   width: 100%;
@@ -240,11 +228,6 @@ const ImageArea = styled.div`
   overflow: hidden;
   background: #fff;
 `;
-
-/*
-  Le carousel occupe tout le cadre.
-  Chaque slide a exactement la même dimension.
-*/
 
 const ProductCarousel = styled.div`
   display: flex;
@@ -274,11 +257,6 @@ const ProductSlide = styled.div`
   justify-content: center;
   overflow: hidden;
 `;
-
-/*
-  L'image ne définit plus la hauteur du cadre.
-  Elle s'adapte au cadre sans être coupée.
-*/
 
 const ProductImage = styled.img`
   display: block;
@@ -392,16 +370,17 @@ const Discover = styled.span`
   }
 `;
 
-/*
-  Le trait se trouve sous le nom et le prix.
-  Il n'est affiché que si plusieurs photos existent.
-*/
+/* =====================================================
+   PRODUCT PROGRESS
+   Visible uniquement avec plusieurs photos.
+===================================================== */
 
 const ProductProgress = styled.div`
   position: relative;
   width: 100%;
   height: 2px;
   flex-shrink: 0;
+  overflow: hidden;
   background: #dedede;
 `;
 
@@ -471,6 +450,7 @@ const VideoSignature = styled.div`
   position: absolute;
   left: 4%;
   bottom: 22px;
+  z-index: 2;
   color: rgba(255, 255, 255, 0.9);
   font-size: 8px;
   letter-spacing: 2.5px;
@@ -480,6 +460,26 @@ const VideoSignature = styled.div`
     bottom: 14px;
     font-size: 7px;
   }
+`;
+
+/*
+  Barre de lecture réelle :
+  elle se remplit de gauche à droite selon currentTime / duration.
+*/
+
+const VideoProgress = styled.div`
+  position: relative;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  background: #dedede;
+`;
+
+const VideoProgressFill = styled.div`
+  width: ${({ $progress }) => `${$progress}%`};
+  height: 100%;
+  background: #080808;
+  transition: width 0.1s linear;
 `;
 
 /* =====================================================
@@ -539,6 +539,7 @@ export default function Collection() {
   const [productProgress, setProductProgress] = useState({});
 
   const [videoIndex, setVideoIndex] = useState(0);
+  const [videoProgress, setVideoProgress] = useState(0);
   const [videoError, setVideoError] = useState(false);
 
   const heroRef = useRef(null);
@@ -661,7 +662,7 @@ export default function Collection() {
 
   /* =====================================================
      EDITORIAL IMAGE
-  ===================================================== */
+===================================================== */
 
   const editorialImage = useMemo(() => {
     if (campaignImages.length > 1) {
@@ -710,6 +711,8 @@ export default function Collection() {
       : null;
 
   const nextVideo = useCallback(() => {
+    setVideoProgress(0);
+
     if (videosByProduct.length > 1) {
       setVideoIndex(
         (previous) => (previous + 1) % videosByProduct.length,
@@ -719,7 +722,48 @@ export default function Collection() {
 
   useEffect(() => {
     setVideoIndex(0);
+    setVideoProgress(0);
   }, [videosByProduct.length]);
+
+  /* =====================================================
+     VIDEO PROGRESS
+  ===================================================== */
+
+  const handleVideoTimeUpdate = useCallback(() => {
+    const video = videoRef.current;
+
+    if (!video) return;
+
+    const duration = video.duration;
+    const currentTime = video.currentTime;
+
+    if (
+      !Number.isFinite(duration) ||
+      duration <= 0 ||
+      !Number.isFinite(currentTime)
+    ) {
+      return;
+    }
+
+    const progress = Math.min(
+      100,
+      Math.max(0, (currentTime / duration) * 100),
+    );
+
+    setVideoProgress(progress);
+  }, []);
+
+  const handleVideoLoaded = useCallback(() => {
+    setVideoProgress(0);
+
+    const video = videoRef.current;
+
+    if (!video) return;
+
+    video.play().catch((error) => {
+      console.warn("Lecture vidéo impossible :", error);
+    });
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -727,6 +771,7 @@ export default function Collection() {
     if (!video || !activeVideo) return;
 
     setVideoError(false);
+    setVideoProgress(0);
 
     video.load();
 
@@ -769,6 +814,9 @@ export default function Collection() {
       if (!element) return;
 
       const slideWidth = element.clientWidth;
+
+      if (!slideWidth) return;
+
       const maxIndex = campaignImages.length - 1;
 
       const currentIndex = Math.round(
@@ -806,7 +854,7 @@ export default function Collection() {
 
     setProductProgress((previous) => ({
       ...previous,
-      [id]: progress,
+      [id]: Math.min(75, Math.max(0, progress)),
     }));
   }, []);
 
@@ -872,7 +920,6 @@ export default function Collection() {
 
         <GalleryTop>
           <GalleryLabel>Maison NUMA</GalleryLabel>
-          <GalleryLine />
         </GalleryTop>
 
         {/* PRODUCTS */}
@@ -892,22 +939,16 @@ export default function Collection() {
                   <VideoSection>
                     <CampaignVideo
                       ref={videoRef}
-                      key={activeVideo._id}
+                      key={activeVideo._id || activeVideo.videoUrl}
                       src={activeVideo.videoUrl}
                       autoPlay
                       muted
                       playsInline
                       loop={videosByProduct.length === 1}
                       preload="auto"
+                      onLoadedMetadata={handleVideoLoaded}
+                      onTimeUpdate={handleVideoTimeUpdate}
                       onEnded={nextVideo}
-                      onCanPlay={() => {
-                        videoRef.current?.play().catch((error) => {
-                          console.warn(
-                            "Lecture vidéo impossible :",
-                            error,
-                          );
-                        });
-                      }}
                       onError={(event) => {
                         console.error(
                           "Erreur de lecture vidéo :",
@@ -916,6 +957,7 @@ export default function Collection() {
                         );
 
                         setVideoError(true);
+                        setVideoProgress(0);
                       }}
                     />
 
@@ -925,6 +967,16 @@ export default function Collection() {
                       NUMA — Visual expression
                     </VideoSignature>
                   </VideoSection>
+                )}
+
+                {/* VIDEO PROGRESS - UNDER THE VIDEO */}
+
+                {index === 3 && activeVideo && !videoError && (
+                  <VideoProgress>
+                    <VideoProgressFill
+                      $progress={videoProgress}
+                    />
+                  </VideoProgress>
                 )}
 
                 {/* EDITORIAL IMAGE IF NO VIDEO */}
@@ -999,7 +1051,7 @@ export default function Collection() {
                     </ProductBottom>
                   </ProductInfo>
 
-                  {/* PROGRESS LINE ONLY FOR MULTIPLE IMAGES */}
+                  {/* PRODUCT PROGRESS */}
 
                   {product.images?.length > 1 && (
                     <ProductProgress>
