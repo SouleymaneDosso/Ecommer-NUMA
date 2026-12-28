@@ -1,4 +1,3 @@
-
 import {
   useState,
   useEffect,
@@ -221,9 +220,9 @@ const ProductCard = styled.article`
 
 const ImageArea = styled.div`
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
-  height: auto;
   min-height: 0;
   overflow: hidden;
   background: #fff;
@@ -372,7 +371,6 @@ const Discover = styled.span`
 
 /* =====================================================
    PRODUCT PROGRESS
-   Visible uniquement avec plusieurs photos.
 ===================================================== */
 
 const ProductProgress = styled.div`
@@ -399,8 +397,8 @@ const ProductProgressThumb = styled.div`
 ===================================================== */
 
 const EditorialImage = styled.section`
-  grid-column: 1 / -1;
   width: 100%;
+  grid-column: 1 / -1;
   overflow: hidden;
   background: #fff;
   margin: 0;
@@ -418,9 +416,9 @@ const EditorialImageContent = styled.img`
 ===================================================== */
 
 const VideoSection = styled.section`
+  width: 100%;
   grid-column: 1 / -1;
   position: relative;
-  width: 100%;
   overflow: hidden;
   background: #111;
   margin: 0;
@@ -462,13 +460,9 @@ const VideoSignature = styled.div`
   }
 `;
 
-/*
-  Barre de lecture réelle :
-  elle se remplit de gauche à droite selon currentTime / duration.
-*/
-
 const VideoProgress = styled.div`
   position: relative;
+  grid-column: 1 / -1;
   width: 100%;
   height: 3px;
   overflow: hidden;
@@ -507,11 +501,16 @@ const EmptyState = styled.div`
 const SkeletonGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
+  gap: 0;
   padding: 0 3%;
 
-  @media (max-width: 700px) {
+  @media (max-width: 900px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 2%;
+  }
+
+  @media (max-width: 600px) {
+    padding: 0;
   }
 `;
 
@@ -528,7 +527,6 @@ const Skeleton = styled.div`
 
 export default function Collection() {
   const navigate = useNavigate();
-
   const API_URL = import.meta.env.VITE_API_URL || "";
 
   const [products, setProducts] = useState([]);
@@ -553,10 +551,7 @@ export default function Collection() {
   const getImageUrl = useCallback(
     (url) => {
       if (!url) return "";
-
-      if (url.startsWith("http")) {
-        return url;
-      }
+      if (url.startsWith("http")) return url;
 
       return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
     },
@@ -577,7 +572,6 @@ export default function Collection() {
             if (!response.ok) {
               throw new Error("Erreur chargement produits");
             }
-
             return response.json();
           }),
 
@@ -585,7 +579,6 @@ export default function Collection() {
             if (!response.ok) {
               throw new Error("Erreur chargement vidéos");
             }
-
             return response.json();
           }),
         ]);
@@ -603,10 +596,7 @@ export default function Collection() {
           validProducts = data.filter(
             (product) =>
               product.images?.length &&
-              !(
-                product.precommande === true &&
-                product.disponible === false
-              ),
+              !(product.precommande === true && product.disponible === false),
           );
         } else {
           console.error(
@@ -622,10 +612,7 @@ export default function Collection() {
               )
             : [];
         } else {
-          console.error(
-            "Erreur chargement vidéos :",
-            videosResponse.reason,
-          );
+          console.error("Erreur chargement vidéos :", videosResponse.reason);
         }
 
         if (!mounted) return;
@@ -635,9 +622,7 @@ export default function Collection() {
       } catch (error) {
         console.error("Erreur chargement collection :", error);
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       }
     }
 
@@ -653,16 +638,10 @@ export default function Collection() {
   ===================================================== */
 
   const campaignImages = useMemo(() => {
-    const source = products.find(
-      (product) => product.images?.length,
-    );
+    const source = products.find((product) => product.images?.length);
 
     return source?.images || [];
   }, [products]);
-
-  /* =====================================================
-     EDITORIAL IMAGE
-===================================================== */
 
   const editorialImage = useMemo(() => {
     if (campaignImages.length > 1) {
@@ -681,20 +660,12 @@ export default function Collection() {
       .map((video) => {
         const id =
           typeof video.produitId === "object"
-            ? String(
-                video.produitId?._id ||
-                video.produitId?.id ||
-                "",
-              )
+            ? String(video.produitId?._id || video.produitId?.id || "")
             : String(video.produitId || "");
 
-        const product = products.find(
-          (item) => String(item._id) === id,
-        );
+        const product = products.find((item) => String(item._id) === id);
 
-        if (!product) {
-          return null;
-        }
+        if (!product) return null;
 
         return {
           ...video,
@@ -714,9 +685,7 @@ export default function Collection() {
     setVideoProgress(0);
 
     if (videosByProduct.length > 1) {
-      setVideoIndex(
-        (previous) => (previous + 1) % videosByProduct.length,
-      );
+      setVideoIndex((previous) => (previous + 1) % videosByProduct.length);
     }
   }, [videosByProduct.length]);
 
@@ -731,7 +700,6 @@ export default function Collection() {
 
   const handleVideoTimeUpdate = useCallback(() => {
     const video = videoRef.current;
-
     if (!video) return;
 
     const duration = video.duration;
@@ -745,10 +713,7 @@ export default function Collection() {
       return;
     }
 
-    const progress = Math.min(
-      100,
-      Math.max(0, (currentTime / duration) * 100),
-    );
+    const progress = Math.min(100, Math.max(0, (currentTime / duration) * 100));
 
     setVideoProgress(progress);
   }, []);
@@ -757,7 +722,6 @@ export default function Collection() {
     setVideoProgress(0);
 
     const video = videoRef.current;
-
     if (!video) return;
 
     video.play().catch((error) => {
@@ -767,7 +731,6 @@ export default function Collection() {
 
   useEffect(() => {
     const video = videoRef.current;
-
     if (!video || !activeVideo) return;
 
     setVideoError(false);
@@ -786,17 +749,11 @@ export default function Collection() {
 
   const handleHeroScroll = useCallback(() => {
     const element = heroRef.current;
-
     if (!element) return;
 
-    const maxScroll =
-      element.scrollWidth - element.clientWidth;
+    const maxScroll = element.scrollWidth - element.clientWidth;
 
-    setHeroProgress(
-      maxScroll > 0
-        ? (element.scrollLeft / maxScroll) * 100
-        : 0,
-    );
+    setHeroProgress(maxScroll > 0 ? (element.scrollLeft / maxScroll) * 100 : 0);
   }, []);
 
   /* =====================================================
@@ -810,21 +767,16 @@ export default function Collection() {
 
     const interval = setInterval(() => {
       const element = heroRef.current;
-
       if (!element) return;
 
       const slideWidth = element.clientWidth;
-
       if (!slideWidth) return;
 
       const maxIndex = campaignImages.length - 1;
 
-      const currentIndex = Math.round(
-        element.scrollLeft / slideWidth,
-      );
+      const currentIndex = Math.round(element.scrollLeft / slideWidth);
 
-      const nextIndex =
-        currentIndex >= maxIndex ? 0 : currentIndex + 1;
+      const nextIndex = currentIndex >= maxIndex ? 0 : currentIndex + 1;
 
       element.scrollTo({
         left: nextIndex * slideWidth,
@@ -841,16 +793,11 @@ export default function Collection() {
 
   const handleProductScroll = useCallback((id) => {
     const element = carouselRefs.current[id];
-
     if (!element) return;
 
-    const maxScroll =
-      element.scrollWidth - element.clientWidth;
+    const maxScroll = element.scrollWidth - element.clientWidth;
 
-    const progress =
-      maxScroll > 0
-        ? (element.scrollLeft / maxScroll) * 75
-        : 0;
+    const progress = maxScroll > 0 ? (element.scrollLeft / maxScroll) * 75 : 0;
 
     setProductProgress((previous) => ({
       ...previous,
@@ -887,10 +834,7 @@ export default function Collection() {
 
         {campaignImages.length > 0 && (
           <Hero>
-            <HeroTrack
-              ref={heroRef}
-              onScroll={handleHeroScroll}
-            >
+            <HeroTrack ref={heroRef} onScroll={handleHeroScroll}>
               {campaignImages.map((image, index) => (
                 <HeroSlide key={`${image.url}-${index}`}>
                   <HeroImage
@@ -904,15 +848,11 @@ export default function Collection() {
 
             {campaignImages.length > 1 && (
               <HeroProgress>
-                <HeroProgressThumb
-                  $progress={heroProgress * 0.78}
-                />
+                <HeroProgressThumb $progress={heroProgress * 0.78} />
               </HeroProgress>
             )}
 
-            <HeroSignature>
-              Maison NUMA — Collection
-            </HeroSignature>
+            <HeroSignature>Maison NUMA — Collection</HeroSignature>
           </Hero>
         )}
 
@@ -922,86 +862,23 @@ export default function Collection() {
           <GalleryLabel>Maison NUMA</GalleryLabel>
         </GalleryTop>
 
-        {/* PRODUCTS */}
-
         {products.length === 0 ? (
           <EmptyState>
             <h2>Aucune pièce disponible.</h2>
             <p>La collection sera bientôt disponible.</p>
           </EmptyState>
         ) : (
-          <Grid>
-            {products.map((product, index) => (
-              <Fragment key={product._id}>
-                {/* VIDEO INSERTION */}
+          <>
+            {/* PRODUITS : GRILLE INDÉPENDANTE */}
 
-                {index === 3 && activeVideo && !videoError && (
-                  <VideoSection>
-                    <CampaignVideo
-                      ref={videoRef}
-                      key={activeVideo._id || activeVideo.videoUrl}
-                      src={activeVideo.videoUrl}
-                      autoPlay
-                      muted
-                      playsInline
-                      loop={videosByProduct.length === 1}
-                      preload="auto"
-                      onLoadedMetadata={handleVideoLoaded}
-                      onTimeUpdate={handleVideoTimeUpdate}
-                      onEnded={nextVideo}
-                      onError={(event) => {
-                        console.error(
-                          "Erreur de lecture vidéo :",
-                          event.currentTarget.error,
-                          activeVideo.videoUrl,
-                        );
-
-                        setVideoError(true);
-                        setVideoProgress(0);
-                      }}
-                    />
-
-                    <VideoOverlay />
-
-                    <VideoSignature>
-                      NUMA — Visual expression
-                    </VideoSignature>
-                  </VideoSection>
-                )}
-
-                {/* VIDEO PROGRESS - UNDER THE VIDEO */}
-
-                {index === 3 && activeVideo && !videoError && (
-                  <VideoProgress>
-                    <VideoProgressFill
-                      $progress={videoProgress}
-                    />
-                  </VideoProgress>
-                )}
-
-                {/* EDITORIAL IMAGE IF NO VIDEO */}
-
-                {index === 6 && editorialImage && !activeVideo && (
-                  <EditorialImage>
-                    <EditorialImageContent
-                      src={getImageUrl(editorialImage.url)}
-                      alt="Maison NUMA — image éditoriale"
-                      loading="lazy"
-                    />
-                  </EditorialImage>
-                )}
-
-                {/* PRODUCT CARD */}
-
+            <Grid>
+              {products.map((product) => (
                 <ProductCard
-                  onClick={() =>
-                    navigate(`/produit/${product._id}`)
-                  }
+                  key={product._id}
+                  onClick={() => navigate(`/produit/${product._id}`)}
                 >
                   <ImageArea>
-                    {product.bestSeller === true && (
-                      <Badge>Best seller</Badge>
-                    )}
+                    {product.bestSeller === true && <Badge>Best seller</Badge>}
 
                     <ProductArrow className="product-arrow">
                       <FiArrowUpRight size={18} />
@@ -1011,37 +888,27 @@ export default function Collection() {
                       ref={(element) => {
                         carouselRefs.current[product._id] = element;
                       }}
-                      onScroll={() =>
-                        handleProductScroll(product._id)
-                      }
+                      onScroll={() => handleProductScroll(product._id)}
                     >
-                      {product.images?.map(
-                        (image, imageIndex) => (
-                          <ProductSlide key={imageIndex}>
-                            <ProductImage
-                              className="product-image"
-                              src={getImageUrl(image.url)}
-                              alt={
-                                product.title || "Maison NUMA"
-                              }
-                              loading="lazy"
-                            />
-                          </ProductSlide>
-                        ),
-                      )}
+                      {product.images?.map((image, imageIndex) => (
+                        <ProductSlide key={imageIndex}>
+                          <ProductImage
+                            className="product-image"
+                            src={getImageUrl(image.url)}
+                            alt={product.title || "Maison NUMA"}
+                            loading="lazy"
+                          />
+                        </ProductSlide>
+                      ))}
                     </ProductCarousel>
                   </ImageArea>
 
                   <ProductInfo>
-                    <ProductTitle>
-                      {product.title}
-                    </ProductTitle>
+                    <ProductTitle>{product.title}</ProductTitle>
 
                     <ProductBottom>
                       <ProductPrice>
-                        {Number(
-                          product.price || 0,
-                        ).toLocaleString("fr-FR")}{" "}
+                        {Number(product.price || 0).toLocaleString("fr-FR")}{" "}
                         FCFA
                       </ProductPrice>
 
@@ -1051,35 +918,59 @@ export default function Collection() {
                     </ProductBottom>
                   </ProductInfo>
 
-                  {/* PRODUCT PROGRESS */}
-
                   {product.images?.length > 1 && (
                     <ProductProgress>
                       <ProductProgressThumb
-                        $progress={
-                          productProgress[product._id] || 0
-                        }
+                        $progress={productProgress[product._id] || 0}
                       />
                     </ProductProgress>
                   )}
                 </ProductCard>
-              </Fragment>
-            ))}
+              ))}
+            </Grid>
 
-            {/* EDITORIAL IMAGE WHEN THERE ARE FEW PRODUCTS */}
+            {/* VIDÉO : SECTION INDÉPENDANTE */}
 
-            {products.length < 7 &&
-              editorialImage &&
-              !activeVideo && (
-                <EditorialImage>
-                  <EditorialImageContent
-                    src={getImageUrl(editorialImage.url)}
-                    alt="Maison NUMA — image éditoriale"
-                    loading="lazy"
-                  />
-                </EditorialImage>
-              )}
-          </Grid>
+            {activeVideo && !videoError && (
+              <VideoSection>
+                <CampaignVideo
+                  ref={videoRef}
+                  key={activeVideo._id || activeVideo.videoUrl}
+                  src={activeVideo.videoUrl}
+                  autoPlay
+                  muted
+                  playsInline
+                  loop={videosByProduct.length === 1}
+                  preload="auto"
+                  onLoadedMetadata={handleVideoLoaded}
+                  onTimeUpdate={handleVideoTimeUpdate}
+                  onEnded={nextVideo}
+                  onError={(event) => {
+                    console.error(
+                      "Erreur de lecture vidéo :",
+                      event.currentTarget.error,
+                      activeVideo.videoUrl,
+                    );
+
+                    setVideoError(true);
+                    setVideoProgress(0);
+                  }}
+                />
+
+                <VideoOverlay />
+
+                <VideoSignature>NUMA — Visual expression</VideoSignature>
+              </VideoSection>
+            )}
+
+            {activeVideo && !videoError && (
+              <VideoProgress>
+                <VideoProgressFill $progress={videoProgress} />
+              </VideoProgress>
+            )}
+
+            {/* IMAGE ÉDITORIALE */}
+          </>
         )}
       </Container>
     </Page>
