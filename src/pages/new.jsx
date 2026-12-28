@@ -51,7 +51,7 @@ const PageWrapper = styled.main`
   width: 100%;
   min-height: 100vh;
   margin: 0;
-  padding: 0 0 70px;
+  padding: 0;
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
