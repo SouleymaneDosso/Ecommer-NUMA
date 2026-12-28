@@ -52,12 +52,12 @@ const shimmer = keyframes`
 ===================================================== */
 
 const Page = styled.main`
-  --bg: #f7f5f0;
-  --paper: #fffefa;
-  --ink: #24221e;
-  --muted: #8a857c;
-  --line: #e5e0d7;
-  --accent: #927657;
+  --bg: #FFFFFF;
+  --paper: #FFFFFF;
+  --ink: #000000;
+  --muted: #666666;
+  --line: #DDDDDD;
+  --accent: #000000;
 
   min-height: 100vh;
   width: 100%;
@@ -192,7 +192,7 @@ const Toolbar = styled.div`
   gap: 20px;
   padding: 17px 5%;
   margin-bottom: 0;
-  background: rgba(247, 245, 240, .94);
+background: rgba(255, 255, 255, .94);
   backdrop-filter: blur(15px);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -511,7 +511,7 @@ const Banner = styled.section`
   overflow: hidden;
   margin: 0;
   padding: 0;
-  background: #eeece7;
+  background: #F5F5F5;
 
   @media (max-width: 800px) {
     height: 430px;
@@ -580,8 +580,10 @@ const BannerDot = styled.button`
   height: 3px;
   padding: 0;
   border: none;
+
   background: ${({ $active }) =>
-    $active ? "#927657" : "rgba(146,118,87,.4)"};
+    $active ? "#FFFFFF" : "rgba(255,255,255,.55)"};
+
   cursor: pointer;
   transition: .3s;
 `;
@@ -627,9 +629,9 @@ const Skeleton = styled.div`
   aspect-ratio: .76;
   background: linear-gradient(
     90deg,
-    #e9e5dd,
-    #f5f2ec,
-    #e9e5dd
+    #EEEEEE,
+    #FFFFFF,
+    #EEEEEE
   );
   background-size: 500px 100%;
   animation: ${shimmer} 1.4s infinite linear;

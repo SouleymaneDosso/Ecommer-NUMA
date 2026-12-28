@@ -42,11 +42,11 @@ const reveal = keyframes`
 // =====================================================
 
 const PageWrapper = styled.main`
-  --paper: #faf9f6;
-  --ink: #22211e;
-  --muted: #89857d;
-  --accent: #927b60;
-  --line: #e9e6df;
+  --paper: #FFFFFF;
+  --ink: #000000;
+  --muted: #666666;
+  --accent: #000000;
+  --line: #DDDDDD;
 
   width: 100%;
   min-height: 100vh;
@@ -191,7 +191,7 @@ const Toolbar = styled.div`
   padding: 13px 5%;
   margin: 0 0 0;
 
-  background: rgba(250, 249, 246, 0.96);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
 
   border-top: 1px solid var(--line);
@@ -231,7 +231,7 @@ const FilterButton = styled.button`
   border: none;
   background: transparent;
 
-  color: ${({ $active }) => ($active ? "#22211e" : "#89857d")};
+ color: ${({ $active }) => ($active ? "#000000" : "#666666")};
 
   font-size: 10px;
   font-weight: ${({ $active }) => ($active ? "600" : "400")};
@@ -248,14 +248,14 @@ const FilterButton = styled.button`
 
     width: ${({ $active }) => ($active ? "100%" : "0")};
     height: 1px;
-    background: #22211e;
+   background: #000000;
 
     transition: width 0.25s ease;
   }
 
-  &:hover {
-    color: #22211e;
-  }
+ &:hover {
+  color: #000000;
+}
 `;
 
 const ToolbarRight = styled.div`
@@ -365,7 +365,7 @@ const ImageArea = styled.div`
   padding: 0;
 
   overflow: hidden;
-  background: #eeece7;
+  background: #F5F5F5;
 `;
 
 const ProductCarousel = styled.div`
@@ -429,8 +429,8 @@ const ProductArrow = styled.div`
   place-items: center;
 
   border-radius: 0;
-  background: rgba(250, 249, 246, 0.95);
-  color: #22211e;
+ background: rgba(255, 255, 255, 0.95);
+color: #000000;
 
   opacity: 0;
   transform: translateY(5px);
@@ -537,7 +537,7 @@ const BannerCard = styled.section`
   padding: 0;
 
   overflow: hidden;
-  background: #25231f;
+ background: #000000;
 
   @media (max-width: 900px) {
     height: 420px;

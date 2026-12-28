@@ -15,11 +15,12 @@ import {
 
 /* ================= STYLES ================= */
 
+
 const Page = styled.main`
-  background: #faf9f6;
+  background: #FFFFFF;
   min-height: 100vh;
   padding: 65px 5% 100px;
-  color: #171717;
+  color: #000000;
   font-family: "Helvetica Neue", Arial, sans-serif;
 
   @media(max-width: 768px) {
@@ -36,11 +37,11 @@ const Breadcrumb = styled.div`
   font-size: 10px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #999;
+  color: #888888;
   margin-bottom: 45px;
 
   span {
-    color: #171717;
+    color: #000000;
   }
 `;
 
@@ -49,7 +50,7 @@ const Header = styled.div`
   justify-content: space-between;
   align-items: end;
   padding-bottom: 35px;
-  border-bottom: 1px solid #dedbd5;
+  border-bottom: 1px solid #DDDDDD;
 
   @media(max-width: 600px) {
     align-items: start;
@@ -62,7 +63,7 @@ const Eyebrow = styled.p`
   font-size: 10px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: #9a8870;
+  color: #666666;
   margin-bottom: 15px;
 `;
 
@@ -72,12 +73,13 @@ const Title = styled.h1`
   font-weight: 400;
   letter-spacing: -2px;
   margin: 0;
+  color: #000000;
 `;
 
 const Count = styled.span`
   font-size: 11px;
   letter-spacing: 1px;
-  color: #777;
+  color: #666666;
   padding-bottom: 8px;
 `;
 
@@ -100,7 +102,7 @@ const SectionHeader = styled.div`
   display: flex;
   justify-content: space-between;
   padding-bottom: 18px;
-  border-bottom: 1px solid #dedbd5;
+  border-bottom: 1px solid #DDDDDD;
   margin-bottom: 10px;
 
   span {
@@ -115,7 +117,7 @@ const Product = styled.article`
   grid-template-columns: 180px 1fr auto;
   gap: 30px;
   padding: 28px 0;
-  border-bottom: 1px solid #e5e2dc;
+  border-bottom: 1px solid #DDDDDD;
 
   @media(max-width: 650px) {
     grid-template-columns: 115px 1fr;
@@ -126,7 +128,7 @@ const Product = styled.article`
 
 const ProductImage = styled.div`
   overflow: hidden;
-  background: #eeece7;
+  background: #F5F5F5;
   aspect-ratio: 3 / 4;
 
   img {
@@ -155,6 +157,7 @@ const ProductName = styled.h3`
   font-weight: 400;
   margin: 0 0 15px;
   line-height: 1.3;
+  color: #000000;
 
   @media(max-width: 600px) {
     font-size: 17px;
@@ -163,7 +166,7 @@ const ProductName = styled.h3`
 
 const Detail = styled.p`
   font-size: 11px;
-  color: #85817a;
+  color: #666666;
   letter-spacing: .5px;
   margin: 0 0 8px;
 `;
@@ -173,12 +176,13 @@ const ProductPrice = styled.p`
   font-weight: 600;
   margin: 17px 0;
   letter-spacing: .5px;
+  color: #000000;
 `;
 
 const Quantity = styled.div`
   display: flex;
   align-items: center;
-  border: 1px solid #dedbd5;
+  border: 1px solid #DDDDDD;
   height: 36px;
 `;
 
@@ -190,10 +194,10 @@ const QtyButton = styled.button`
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: #171717;
+  color: #000000;
 
   &:hover:not(:disabled) {
-    background: #eeece7;
+    background: #EEEEEE;
   }
 
   &:disabled {
@@ -206,11 +210,12 @@ const QtyValue = styled.span`
   min-width: 28px;
   text-align: center;
   font-size: 12px;
+  color: #000000;
 `;
 
 const Stock = styled.p`
   font-size: 10px;
-  color: #999;
+  color: #888888;
   margin-top: 12px;
 `;
 
@@ -230,13 +235,13 @@ const Actions = styled.div`
 const Delete = styled.button`
   border: none;
   background: transparent;
-  color: #999;
+  color: #888888;
   cursor: pointer;
   padding: 8px;
   transition: color .3s;
 
   &:hover {
-    color: #a33b32;
+    color: #000000;
   }
 `;
 
@@ -244,12 +249,13 @@ const Subtotal = styled.span`
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+  color: #000000;
 `;
 
 /* ================= SUMMARY ================= */
 
 const Summary = styled.aside`
-  background: #f0eee9;
+  background: #F5F5F5;
   padding: 35px 30px;
   position: sticky;
   top: 30px;
@@ -268,6 +274,7 @@ const SummaryTitle = styled.h2`
   font-size: 27px;
   font-weight: 400;
   margin: 0 0 30px;
+  color: #000000;
 `;
 
 const SummaryLine = styled.div`
@@ -276,17 +283,17 @@ const SummaryLine = styled.div`
   align-items: center;
   margin-bottom: 19px;
   font-size: 12px;
-  color: #777;
+  color: #666666;
 
   strong {
-    color: #171717;
+    color: #000000;
     font-weight: 500;
   }
 `;
 
 const Divider = styled.div`
   height: 1px;
-  background: #d8d4cc;
+  background: #DDDDDD;
   margin: 25px 0;
 `;
 
@@ -309,16 +316,16 @@ const Total = styled.div`
 const Note = styled.p`
   font-size: 10px;
   line-height: 1.8;
-  color: #8b867e;
+  color: #666666;
   margin: 17px 0 28px;
 `;
 
 const Checkout = styled.button`
   width: 100%;
   height: 58px;
-  background: #171717;
-  color: white;
-  border: 1px solid #171717;
+  background: #000000;
+  color: #FFFFFF;
+  border: 1px solid #000000;
   text-transform: uppercase;
   letter-spacing: 2px;
   font-size: 10px;
@@ -330,8 +337,8 @@ const Checkout = styled.button`
   transition: all .3s;
 
   &:hover {
-    background: transparent;
-    color: #171717;
+    background: #FFFFFF;
+    color: #000000;
   }
 `;
 
@@ -339,7 +346,7 @@ const Clear = styled.button`
   width: 100%;
   background: transparent;
   border: none;
-  color: #999;
+  color: #777777;
   font-size: 10px;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -347,7 +354,7 @@ const Clear = styled.button`
   cursor: pointer;
 
   &:hover {
-    color: #171717;
+    color: #000000;
   }
 `;
 
@@ -357,7 +364,7 @@ const Security = styled.div`
   align-items: center;
   gap: 8px;
   margin-top: 25px;
-  color: #888;
+  color: #777777;
   font-size: 10px;
   letter-spacing: .5px;
 `;
@@ -368,14 +375,14 @@ const Continue = styled(Link)`
   gap: 12px;
   margin-top: 35px;
   text-decoration: none;
-  color: #555;
+  color: #666666;
   font-size: 10px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   transition: color .3s;
 
   &:hover {
-    color: #000;
+    color: #000000;
   }
 `;
 
@@ -387,7 +394,7 @@ const Empty = styled.div`
 
   svg {
     font-size: 35px;
-    color: #aaa;
+    color: #888888;
     margin-bottom: 25px;
   }
 
@@ -395,10 +402,11 @@ const Empty = styled.div`
     font-family: Georgia, serif;
     font-size: 36px;
     font-weight: 400;
+    color: #000000;
   }
 
   p {
-    color: #888;
+    color: #666666;
     font-size: 12px;
     margin: 20px 0 35px;
   }
@@ -407,8 +415,8 @@ const Empty = styled.div`
 const EmptyButton = styled(Link)`
   display: inline-flex;
   padding: 17px 30px;
-  background: #171717;
-  color: white;
+  background: #000000;
+  color: #FFFFFF;
   text-decoration: none;
   font-size: 10px;
   letter-spacing: 2px;

@@ -39,13 +39,14 @@ const pop = keyframes`
    PAGE
 ===================================================== */
 
+
 const Page = styled.main`
-  --paper: ${({ $dark }) => $dark ? "#191919" : "#F3F0E9"};
-  --surface: ${({ $dark }) => $dark ? "#222220" : "#FFFFFF"};
-  --ink: ${({ $dark }) => $dark ? "#F4F0E9" : "#201F1C"};
-  --muted: ${({ $dark }) => $dark ? "#A8A39A" : "#77736B"};
-  --line: ${({ $dark }) => $dark ? "#393834" : "#DEDAD1"};
-  --accent: #927657;
+  --paper: ${({ $dark }) => $dark ? "#000000" : "#FFFFFF"};
+  --surface: ${({ $dark }) => $dark ? "#111111" : "#F5F5F5"};
+  --ink: ${({ $dark }) => $dark ? "#FFFFFF" : "#000000"};
+  --muted: ${({ $dark }) => $dark ? "#AAAAAA" : "#666666"};
+  --line: ${({ $dark }) => $dark ? "#333333" : "#DDDDDD"};
+  --accent: ${({ $dark }) => $dark ? "#FFFFFF" : "#000000"};
 
   background: var(--paper);
   color: var(--ink);
@@ -80,7 +81,7 @@ const Header = styled.section`
     display: flex;
     align-items: center;
     gap: 12px;
-    color: var(--accent);
+    color: var(--muted);
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 3px;
@@ -173,7 +174,7 @@ const ProductCard = styled.article`
     display: block;
     height: 430px;
     overflow: hidden;
-    background: ${({ $dark }) => $dark ? "#302F2B" : "#E6E1D8"};
+    background: ${({ $dark }) => $dark ? "#111111" : "#F5F5F5"};
   }
 
   .photo img {
@@ -193,7 +194,7 @@ const ProductCard = styled.article`
   }
 
   .category {
-    color: var(--accent);
+    color: var(--muted);
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -233,7 +234,7 @@ const ProductCard = styled.article`
 `;
 
 /* =====================================================
-   BOUTON FAVORI — BOOKMARK PREMIUM
+   BOUTON FAVORI — BOOKMARK
 ===================================================== */
 
 const FavoriteWrapper = styled.div`
@@ -254,10 +255,10 @@ const FavoriteButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid ${({ $active }) => $active ? "#171717" : "#dedbd5"};
+  border: 1px solid ${({ $active }) => $active ? "#000000" : "#DDDDDD"};
   border-radius: 50%;
-  background: ${({ $active }) => $active ? "#171717" : "#fff"};
-  color: ${({ $active }) => $active ? "#f5f0e8" : "#292929"};
+  background: ${({ $active }) => $active ? "#000000" : "#FFFFFF"};
+  color: ${({ $active }) => $active ? "#FFFFFF" : "#000000"};
   cursor: pointer;
   transition: all .3s ease;
 
@@ -268,7 +269,7 @@ const FavoriteButton = styled.button`
   }
 
   &:hover {
-    border-color: #171717;
+    border-color: #000000;
     transform: translateY(-2px);
     box-shadow: 0 5px 14px rgba(0,0,0,.09);
   }
@@ -278,7 +279,7 @@ const FavoriteButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #a47c50;
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
 
@@ -298,8 +299,8 @@ const Tooltip = styled.div`
   bottom: calc(100% + 11px);
   left: 50%;
   transform: translateX(-50%);
-  background: #171717;
-  color: white;
+  background: #000000;
+  color: #FFFFFF;
   padding: 8px 11px;
   font-size: 9px;
   letter-spacing: 1px;
@@ -337,7 +338,7 @@ const ViewLink = styled(Link)`
   transition: color .3s;
 
   &:hover {
-    color: var(--accent);
+    color: var(--muted);
   }
 `;
 
@@ -375,7 +376,7 @@ const EmptyState = styled.div`
     place-items: center;
     border: 1px solid var(--line);
     border-radius: 50%;
-    color: var(--accent);
+    color: var(--muted);
   }
 
   h2 {
@@ -409,10 +410,11 @@ const EmptyState = styled.div`
   }
 
   a:hover {
-    background: var(--accent);
-    color: white;
+    background: var(--muted);
+    color: var(--paper);
   }
 `;
+
 
 /* =====================================================
    PRINCIPAL

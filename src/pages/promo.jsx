@@ -11,7 +11,7 @@ import { FiFilter, FiChevronDown, FiArrowUpRight } from "react-icons/fi";
 const PageWrapper = styled.main`
   width: 100%;
   min-height: 100vh;
-  background: #f8f7f4;
+  background: #FFFFFF;
   padding: 0;
   margin: 0;
 `;
@@ -35,7 +35,7 @@ const PageIntro = styled.div`
 
 const Eyebrow = styled.span`
   display: inline-block;
-  color: #a58a58;
+  color: #666666;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 3px;
@@ -45,7 +45,7 @@ const Eyebrow = styled.span`
 `;
 
 const CollectionTitle = styled.h1`
-  color: #24231f;
+  color: #000000;
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.5rem, 5vw, 4.5rem);
   font-weight: 400;
@@ -55,7 +55,7 @@ const CollectionTitle = styled.h1`
 `;
 
 const CollectionSub = styled.p`
-  color: #858078;
+  color: #666666;
   font-size: 0.95rem;
   line-height: 1.8;
   margin: 0;
@@ -64,7 +64,7 @@ const CollectionSub = styled.p`
 const IntroLine = styled.div`
   width: 45px;
   height: 1px;
-  background: #b69a66;
+background: #000000;
   margin: 1.7rem auto 0;
 `;
 
@@ -75,8 +75,8 @@ const Toolbar = styled.div`
   gap: 1.5rem;
   padding: 1rem 1.5rem;
   margin: 0;
-  border-top: 1px solid #e9e6df;
-  border-bottom: 1px solid #e9e6df;
+border-top: 1px solid #DDDDDD;
+border-bottom: 1px solid #DDDDDD;
 
   @media (max-width: 700px) {
     align-items: stretch;
@@ -103,7 +103,7 @@ const FilterLabel = styled.span`
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #817c73;
+  color: #666666;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 1.3px;
@@ -118,9 +118,9 @@ const FilterLabel = styled.span`
 
 const FilterButton = styled.button`
   flex-shrink: 0;
-  border: 1px solid ${({ active }) => (active ? "#292720" : "#e6e2da")};
-  background: ${({ active }) => (active ? "#292720" : "transparent")};
-  color: ${({ active }) => (active ? "#fff" : "#777168")};
+  border: 1px solid ${({ active }) => (active ? "#000000" : "#DDDDDD")};
+background: ${({ active }) => (active ? "#000000" : "transparent")};
+color: ${({ active }) => (active ? "#FFFFFF" : "#666666")};
   padding: 0.65rem 1rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -128,10 +128,10 @@ const FilterButton = styled.button`
   cursor: pointer;
   transition: all 0.25s ease;
 
-  &:hover {
-    border-color: #292720;
-    color: ${({ active }) => (active ? "#fff" : "#292720")};
-  }
+&:hover {
+  border-color: #000000;
+  color: ${({ active }) => (active ? "#FFFFFF" : "#000000")};
+}
 `;
 
 const ToolbarRight = styled.div`
@@ -143,14 +143,13 @@ const ToolbarRight = styled.div`
 `;
 
 const CountBadge = styled.span`
-  color: #8a857c;
+  color: #666666;
   font-size: 0.78rem;
   white-space: nowrap;
 
   strong {
-    color: #292720;
-    font-weight: 700;
-  }
+  color: #000000;
+}
 `;
 
 const SortWrapper = styled.div`
@@ -162,7 +161,7 @@ const SortSelect = styled.select`
   border: none;
   outline: none;
   background: transparent;
-  color: #292720;
+ color: #000000;
   padding: 0.6rem 2rem 0.6rem 0.5rem;
   font-family: inherit;
   font-size: 0.78rem;
@@ -175,7 +174,7 @@ const SortIcon = styled(FiChevronDown)`
   right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  color: #8a857c;
+  color: #666666;
   pointer-events: none;
 `;
 
@@ -224,10 +223,10 @@ const ProductCard = styled.article`
     transform: scale(1.045);
   }
 
-  &:focus-visible {
-    outline: 2px solid #a58a58;
-    outline-offset: -3px;
-  }
+ &:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: -3px;
+}
 `;
 
 const ImageArea = styled.div`
@@ -235,7 +234,7 @@ const ImageArea = styled.div`
   width: 100%;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: #eeece7;
+  background: #F5F5F5;
   margin: 0;
   padding: 0;
 `;
@@ -305,7 +304,7 @@ const ProductInfo = styled.div`
 `;
 
 const ProductTitle = styled.h3`
-  color: #302e29;
+  color: #000000;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1rem;
   font-weight: 400;
@@ -332,17 +331,17 @@ const PriceGroup = styled.div`
 `;
 
 const ProductPrice = styled.span`
-  color: #292720;
+  color: #000000;
   font-size: 0.9rem;
   font-weight: 700;
 `;
 
 const OldPrice = styled.span`
-  color: #99938a;
+ color: #888888;
+text-decoration-color: #888888;
   font-size: 0.76rem;
   font-weight: 400;
   text-decoration: line-through;
-  text-decoration-color: #a58a58;
 `;
 
 const ProductArrow = styled.span`
@@ -352,9 +351,9 @@ const ProductArrow = styled.span`
   width: 27px;
   height: 27px;
   flex-shrink: 0;
-  border: 1px solid #e5e1d9;
+  border: 1px solid #DDDDDD;
+color: #000000;
   border-radius: 50%;
-  color: #76613e;
   opacity: 0;
   transform: translateX(-4px);
   transition: all 0.25s ease;
@@ -372,13 +371,13 @@ const ProductArrow = styled.span`
 const EmptyState = styled.div`
   padding: 5rem 1.5rem;
   text-align: center;
-  border: 1px solid #e9e6df;
-  background: #fff;
+  border: 1px solid #DDDDDD;
+background: #FFFFFF;
   margin: 1rem;
 `;
 
 const EmptyTitle = styled.h2`
-  color: #302e29;
+  color: #000000;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.6rem;
   font-weight: 400;
@@ -386,7 +385,7 @@ const EmptyTitle = styled.h2`
 `;
 
 const EmptyText = styled.p`
-  color: #858078;
+  color: #666666;
   font-size: 0.88rem;
   margin: 0;
 `;
