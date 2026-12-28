@@ -95,14 +95,14 @@ const fadeUp = keyframes`
    STYLES
 ========================== */
 
+
 const Page = styled.main`
-  --gold: #b99a67;
   min-height: 100vh;
   padding: 145px 24px 70px;
-  background: ${({ $isdark }) => $isdark ? "#101010" : "#f7f5f1"};
-  color: ${({ $isdark }) => $isdark ? "#f5f1e9" : "#24221f"};
+  background: ${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
+  color: ${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
   font-family: "Inter", system-ui, sans-serif;
-  transition: background .3s ease;
+  transition: background .3s ease, color .3s ease;
 
   @media(max-width:768px) { padding:115px 15px 45px; }
 `;
@@ -123,7 +123,7 @@ const Eyebrow = styled.div`
   align-items:center;
   justify-content:center;
   gap:12px;
-  color:#b99a67;
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
   font-size:10px;
   letter-spacing:4px;
   text-transform:uppercase;
@@ -133,7 +133,7 @@ const Eyebrow = styled.div`
     content:"";
     width:35px;
     height:1px;
-    background:#b99a67;
+    background:currentColor;
   }
 `;
 
@@ -144,12 +144,12 @@ const Title = styled.h1`
   letter-spacing:1px;
   margin:0 0 12px;
 
-  span { color:#b99a67; font-style:italic; }
+  span { color:inherit; font-style:italic; }
 `;
 
 const Subtitle = styled.p`
   font-size:13px;
-  color:${({ $isdark }) => $isdark ? "#aaa" : "#777"};
+  color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#666666"};
   letter-spacing:.5px;
   line-height:1.8;
 `;
@@ -168,7 +168,9 @@ const ProgressStep = styled.div`
   display:flex;
   align-items:center;
   gap:9px;
-  color:${({ $active,$isdark }) => $active ? "#b99a67" : $isdark ? "#777" : "#aaa"};
+  color:${({ $active,$isdark }) =>
+    $active ? ($isdark ? "#FFFFFF" : "#000000") :
+    ($isdark ? "#777777" : "#999999")};
   font-size:10px;
   letter-spacing:1.5px;
   text-transform:uppercase;
@@ -179,9 +181,13 @@ const ProgressStep = styled.div`
     border-radius:50%;
     display:grid;
     place-items:center;
-    border:1px solid ${({ $active }) => $active ? "#b99a67" : "#888"};
-    background:${({ $active }) => $active ? "#b99a67" : "transparent"};
-    color:${({ $active }) => $active ? "#fff" : "inherit"};
+    border:1px solid ${({ $active,$isdark }) =>
+      $active ? ($isdark ? "#FFFFFF" : "#000000") :
+      ($isdark ? "#555555" : "#BBBBBB")};
+    background:${({ $active,$isdark }) =>
+      $active ? ($isdark ? "#FFFFFF" : "#000000") : "transparent"};
+    color:${({ $active,$isdark }) =>
+      $active ? ($isdark ? "#000000" : "#FFFFFF") : "inherit"};
   }
 
   @media(max-width:500px) {
@@ -194,7 +200,7 @@ const ProgressStep = styled.div`
 const ProgressLine = styled.div`
   width:65px;
   height:1px;
-  background:${({ $isdark }) => $isdark ? "#444" : "#ddd"};
+  background:${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
 
   @media(max-width:500px) { width:20px; }
 `;
@@ -215,11 +221,11 @@ const MainColumn = styled.div`
 `;
 
 const Section = styled.section`
-  background:${({ $isdark }) => $isdark ? "#191919" : "#fff"};
-  border:1px solid ${({ $isdark }) => $isdark ? "#303030" : "#ebe7df"};
+  background:${({ $isdark }) => $isdark ? "#111111" : "#FFFFFF"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#DDDDDD"};
   padding:30px;
   border-radius:3px;
-  box-shadow:${({ $isdark }) => $isdark ? "none" : "0 12px 40px rgba(30,25,15,.035)"};
+  box-shadow:${({ $isdark }) => $isdark ? "none" : "0 12px 40px rgba(0,0,0,.035)"};
 
   @media(max-width:600px) { padding:22px 17px; }
 `;
@@ -230,7 +236,7 @@ const SectionHeader = styled.div`
   gap:14px;
   padding-bottom:20px;
   margin-bottom:24px;
-  border-bottom:1px solid ${({ $isdark }) => $isdark ? "#333" : "#eee9e1"};
+  border-bottom:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#EEEEEE"};
 `;
 
 const SectionIcon = styled.div`
@@ -239,8 +245,8 @@ const SectionIcon = styled.div`
   flex-shrink:0;
   display:grid;
   place-items:center;
-  background:${({ $isdark }) => $isdark ? "#29251f" : "#f5f0e7"};
-  color:#b99a67;
+  background:${({ $isdark }) => $isdark ? "#222222" : "#F5F5F5"};
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
   font-size:17px;
 `;
 
@@ -254,7 +260,7 @@ const SectionHeading = styled.div`
 
   p {
     font-size:11px;
-    color:#999;
+    color:${({ $isdark }) => $isdark ? "#999999" : "#777777"};
     margin:0;
     letter-spacing:.3px;
   }
@@ -282,13 +288,13 @@ const Field = styled.div`
     font-weight:600;
     letter-spacing:1.4px;
     text-transform:uppercase;
-    color:${({ $isdark }) => $isdark ? "#c8c0b3" : "#777"};
+    color:${({ $isdark }) => $isdark ? "#CCCCCC" : "#555555"};
   }
 
   small {
     font-size:10px;
     line-height:1.5;
-    color:${({ $isdark }) => $isdark ? "#999" : "#888"};
+    color:${({ $isdark }) => $isdark ? "#999999" : "#777777"};
   }
 `;
 
@@ -297,35 +303,39 @@ const Input = styled.input`
   min-width:0;
   box-sizing:border-box;
   padding:15px 16px;
-  border:1px solid ${({ $isdark }) => $isdark ? "#393939" : "#e8e3db"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
   border-radius:2px;
   outline:none;
-  background:${({ $isdark }) => $isdark ? "#222" : "#fbfaf8"};
+  background:${({ $isdark }) => $isdark ? "#222222" : "#F7F7F7"};
   color:inherit;
   font-size:16px;
   transition:border .25s ease,background .25s ease;
 
   &:focus {
-    border-color:#b99a67;
-    background:${({ $isdark }) => $isdark ? "#282828" : "#fff"};
+    border-color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+    background:${({ $isdark }) => $isdark ? "#292929" : "#FFFFFF"};
   }
 
-  &::placeholder { color:${({ $isdark }) => $isdark ? "#777" : "#aaa"}; }
+  &::placeholder {
+    color:${({ $isdark }) => $isdark ? "#777777" : "#999999"};
+  }
 `;
 
 const Select = styled.select`
   width:100%;
   box-sizing:border-box;
   padding:15px 16px;
-  border:1px solid ${({ $isdark }) => $isdark ? "#393939" : "#e8e3db"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
   border-radius:2px;
   outline:none;
-  background:${({ $isdark }) => $isdark ? "#222" : "#fbfaf8"};
+  background:${({ $isdark }) => $isdark ? "#222222" : "#F7F7F7"};
   color:inherit;
   font-size:16px;
   cursor:pointer;
 
-  &:focus { border-color:#b99a67; }
+  &:focus {
+    border-color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  }
 `;
 
 const PaymentOptions = styled.div`
@@ -343,12 +353,18 @@ const PaymentCard = styled.label`
   display:flex;
   align-items:flex-start;
   gap:12px;
-  border:1px solid ${({ $active }) => $active ? "#b99a67" : "var(--border,#ddd)"};
-  background:${({ $active,$isdark }) => $active ? ($isdark ? "#29241c" : "#fbf7ef") : ($isdark ? "#202020" : "#fff")};
+  border:1px solid ${({ $active,$isdark }) =>
+    $active ? ($isdark ? "#FFFFFF" : "#000000") :
+    ($isdark ? "#444444" : "#DDDDDD")};
+  background:${({ $active,$isdark }) =>
+    $active ? ($isdark ? "#292929" : "#F0F0F0") :
+    ($isdark ? "#181818" : "#FFFFFF")};
   cursor:pointer;
   transition:all .25s ease;
 
-  &:hover { border-color:#b99a67; }
+  &:hover {
+    border-color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  }
 
   input { position:absolute; opacity:0; pointer-events:none; }
 `;
@@ -358,7 +374,9 @@ const RadioMark = styled.span`
   height:17px;
   flex-shrink:0;
   margin-top:2px;
-  border:1px solid ${({ $active }) => $active ? "#b99a67" : "#aaa"};
+  border:1px solid ${({ $active,$isdark }) =>
+    $active ? ($isdark ? "#FFFFFF" : "#000000") :
+    ($isdark ? "#777777" : "#999999")};
   border-radius:50%;
   display:grid;
   place-items:center;
@@ -368,7 +386,8 @@ const RadioMark = styled.span`
     width:8px;
     height:8px;
     border-radius:50%;
-    background:${({ $active }) => $active ? "#b99a67" : "transparent"};
+    background:${({ $active,$isdark }) =>
+      $active ? ($isdark ? "#FFFFFF" : "#000000") : "transparent"};
   }
 `;
 
@@ -384,7 +403,7 @@ const PaymentText = styled.div`
 
   small {
     display:block;
-    color:${({ $isdark }) => $isdark ? "#aaa" : "#888"};
+    color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#777777"};
     font-size:10px;
     line-height:1.5;
   }
@@ -395,8 +414,8 @@ const PaymentBadge = styled.span`
   right:10px;
   top:-9px;
   padding:5px 8px;
-  background:#b99a67;
-  color:#fff;
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  color:${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
   font-size:8px;
   letter-spacing:1px;
   text-transform:uppercase;
@@ -408,14 +427,20 @@ const ProviderCard = styled.label`
   display:flex;
   align-items:center;
   gap:12px;
-  border:1px solid ${({ $active }) => $active ? "#b99a67" : "var(--border,#ddd)"};
-  background:${({ $active,$isdark }) => $active ? ($isdark ? "#29241c" : "#fbf7ef") : "transparent"};
+  border:1px solid ${({ $active,$isdark }) =>
+    $active ? ($isdark ? "#FFFFFF" : "#000000") :
+    ($isdark ? "#444444" : "#DDDDDD")};
+  background:${({ $active,$isdark }) =>
+    $active ? ($isdark ? "#292929" : "#F0F0F0") : "transparent"};
   cursor:pointer;
   transition:.25s ease;
 
   input { position:absolute; opacity:0; }
   strong { font-size:12px; font-weight:600; }
-  &:hover { border-color:#b99a67; }
+
+  &:hover {
+    border-color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  }
 `;
 
 const ProviderLogo = styled.span`
@@ -423,8 +448,8 @@ const ProviderLogo = styled.span`
   height:32px;
   display:grid;
   place-items:center;
-  background:${({ $wave }) => $wave ? "#e4f3ff" : "#fff0e6"};
-  color:${({ $wave }) => $wave ? "#1688d4" : "#ed6c19"};
+  background:${({ $isdark }) => $isdark ? "#333333" : "#EEEEEE"};
+  color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
   font-size:10px;
   font-weight:800;
   border-radius:50%;
@@ -433,8 +458,8 @@ const ProviderLogo = styled.span`
 const InstallmentInfo = styled.div`
   margin-top:20px;
   padding:20px;
-  border:1px solid ${({ $isdark }) => $isdark ? "#49402f" : "#e7d9c0"};
-  background:${({ $isdark }) => $isdark ? "#242019" : "#fbf7ef"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
+  background:${({ $isdark }) => $isdark ? "#181818" : "#F5F5F5"};
   animation:${fadeUp} .35s ease both;
 
   .top {
@@ -446,7 +471,7 @@ const InstallmentInfo = styled.div`
   }
 
   .top strong {
-    color:#b99a67;
+    color:inherit;
     font-size:11px;
     letter-spacing:1px;
     text-transform:uppercase;
@@ -454,13 +479,13 @@ const InstallmentInfo = styled.div`
 
   .top span,.details {
     font-size:10px;
-    color:${({ $isdark }) => $isdark ? "#aaa" : "#888"};
+    color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#777777"};
   }
 
   .amount {
     font-family:"Times New Roman",serif;
     font-size:30px;
-    color:#b99a67;
+    color:inherit;
   }
 
   .details { margin-top:5px; }
@@ -469,16 +494,16 @@ const InstallmentInfo = styled.div`
 const Notice = styled.div`
   margin-top:20px;
   padding:18px;
-  border:1px solid ${({ $isdark }) => $isdark ? "#51442c" : "#e7d9c0"};
-  background:${({ $isdark }) => $isdark ? "#242019" : "#fbf7ef"};
-  color:${({ $isdark }) => $isdark ? "#ddd" : "#66583f"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
+  background:${({ $isdark }) => $isdark ? "#181818" : "#F5F5F5"};
+  color:${({ $isdark }) => $isdark ? "#DDDDDD" : "#444444"};
   font-size:12px;
   line-height:1.7;
 
   strong {
     display:block;
     margin-bottom:5px;
-    color:#b99a67;
+    color:inherit;
     font-size:11px;
     letter-spacing:1px;
     text-transform:uppercase;
@@ -488,10 +513,10 @@ const Notice = styled.div`
 const Summary = styled.aside`
   position:sticky;
   top:120px;
-  background:${({ $isdark }) => $isdark ? "#191919" : "#fff"};
-  border:1px solid ${({ $isdark }) => $isdark ? "#303030" : "#ebe7df"};
+  background:${({ $isdark }) => $isdark ? "#111111" : "#FFFFFF"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#DDDDDD"};
   padding:28px;
-  box-shadow:${({ $isdark }) => $isdark ? "none" : "0 12px 40px rgba(30,25,15,.035)"};
+  box-shadow:${({ $isdark }) => $isdark ? "none" : "0 12px 40px rgba(0,0,0,.035)"};
 
   @media(max-width:900px) { position:static; }
   @media(max-width:550px) { padding:22px 17px; }
@@ -505,7 +530,7 @@ const SummaryTitle = styled.h2`
 `;
 
 const SummarySubtitle = styled.p`
-  color:#999;
+  color:${({ $isdark }) => $isdark ? "#999999" : "#777777"};
   font-size:10px;
   letter-spacing:1px;
   text-transform:uppercase;
@@ -517,7 +542,7 @@ const ProductList = styled.div`
   flex-direction:column;
   gap:17px;
   padding-bottom:22px;
-  border-bottom:1px solid ${({ $isdark }) => $isdark ? "#333" : "#eee9e1"};
+  border-bottom:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#EEEEEE"};
 `;
 
 const ProductRow = styled.div`
@@ -527,11 +552,13 @@ const ProductRow = styled.div`
   gap:15px;
 
   .name { font-size:12px; font-weight:600; margin-bottom:6px; }
+
   .detail {
-    color:${({ $isdark }) => $isdark ? "#999" : "#888"};
+    color:${({ $isdark }) => $isdark ? "#999999" : "#777777"};
     font-size:10px;
     line-height:1.6;
   }
+
   .price { white-space:nowrap; font-size:12px; font-weight:600; }
 `;
 
@@ -542,7 +569,10 @@ const SummaryLine = styled.div`
   padding:12px 0;
   font-size:11px;
 
-  span:first-child { color:${({ $isdark }) => $isdark ? "#aaa" : "#777"}; }
+  span:first-child {
+    color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#666666"};
+  }
+
   strong { font-weight:600; }
 `;
 
@@ -553,13 +583,14 @@ const TotalLine = styled.div`
   gap:10px;
   padding:20px 0;
   margin-top:7px;
-  border-top:1px solid ${({ $isdark }) => $isdark ? "#444" : "#ddd"};
+  border-top:1px solid ${({ $isdark }) => $isdark ? "#444444" : "#DDDDDD"};
 
   span { font-size:11px; letter-spacing:1px; text-transform:uppercase; }
+
   strong {
     font-family:"Times New Roman",serif;
     font-size:26px;
-    color:#b99a67;
+    color:inherit;
     font-weight:400;
     text-align:right;
   }
@@ -573,9 +604,11 @@ const Button = styled.button`
   justify-content:center;
   align-items:center;
   gap:12px;
-  border:1px solid #b99a67;
-  background:${({ disabled }) => disabled ? "#777" : "#b99a67"};
-  color:#fff;
+  border:1px solid ${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  background:${({ disabled,$isdark }) =>
+    disabled ? "#777777" : ($isdark ? "#FFFFFF" : "#000000")};
+  color:${({ disabled,$isdark }) =>
+    disabled ? "#FFFFFF" : ($isdark ? "#000000" : "#FFFFFF")};
   font-size:10px;
   font-weight:700;
   letter-spacing:2px;
@@ -583,7 +616,11 @@ const Button = styled.button`
   cursor:${({ disabled }) => disabled ? "not-allowed" : "pointer"};
   transition:all .3s ease;
 
-  &:hover:not(:disabled) { background:#96794d; border-color:#96794d; }
+  &:hover:not(:disabled) {
+    background:${({ $isdark }) => $isdark ? "#CCCCCC" : "#333333"};
+    border-color:${({ $isdark }) => $isdark ? "#CCCCCC" : "#333333"};
+  }
+
   &:disabled { opacity:.7; }
 `;
 
@@ -593,7 +630,7 @@ const BackLink = styled.button`
   gap:9px;
   border:none;
   background:transparent;
-  color:${({ $isdark }) => $isdark ? "#aaa" : "#777"};
+  color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#666666"};
   font-size:10px;
   letter-spacing:1px;
   text-transform:uppercase;
@@ -601,7 +638,7 @@ const BackLink = styled.button`
   margin:0 auto 25px 0;
   padding:0;
 
-  &:hover { color:#b99a67; }
+  &:hover { color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"}; }
 `;
 
 const Trust = styled.div`
@@ -610,17 +647,20 @@ const Trust = styled.div`
   gap:14px;
   margin-top:25px;
   padding-top:20px;
-  border-top:1px solid ${({ $isdark }) => $isdark ? "#333" : "#eee9e1"};
+  border-top:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#EEEEEE"};
 
   div {
     display:flex;
     align-items:center;
     gap:11px;
-    color:${({ $isdark }) => $isdark ? "#aaa" : "#777"};
+    color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#666666"};
     font-size:10px;
   }
 
-  svg { color:#b99a67; font-size:15px; }
+  svg {
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+    font-size:15px;
+  }
 `;
 
 const EmptyState = styled.div`
@@ -628,17 +668,23 @@ const EmptyState = styled.div`
   margin:50px auto;
   padding:60px 25px;
   text-align:center;
-  background:${({ $isdark }) => $isdark ? "#191919" : "#fff"};
-  border:1px solid ${({ $isdark }) => $isdark ? "#333" : "#ebe7df"};
+  background:${({ $isdark }) => $isdark ? "#111111" : "#FFFFFF"};
+  border:1px solid ${({ $isdark }) => $isdark ? "#333333" : "#DDDDDD"};
 
-  svg { font-size:35px; color:#b99a67; margin-bottom:20px; }
+  svg {
+    font-size:35px;
+    color:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+    margin-bottom:20px;
+  }
+
   h2 {
     font-family:"Times New Roman",serif;
     font-size:30px;
     font-weight:400;
   }
+
   p {
-    color:${({ $isdark }) => $isdark ? "#aaa" : "#888"};
+    color:${({ $isdark }) => $isdark ? "#AAAAAA" : "#777777"};
     font-size:12px;
     margin-bottom:25px;
   }
@@ -646,14 +692,21 @@ const EmptyState = styled.div`
 
 const EmptyButton = styled.button`
   padding:15px 25px;
-  border:1px solid #b99a67;
-  background:#b99a67;
-  color:white;
+  border:1px solid ${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  background:${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
+  color:${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
   font-size:10px;
   letter-spacing:1.5px;
   text-transform:uppercase;
   cursor:pointer;
+  transition:all .25s ease;
+
+  &:hover {
+    background:${({ $isdark }) => $isdark ? "#CCCCCC" : "#333333"};
+    border-color:${({ $isdark }) => $isdark ? "#CCCCCC" : "#333333"};
+  }
 `;
+
 
 /* ==========================
    COMPONENT

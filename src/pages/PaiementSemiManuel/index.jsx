@@ -56,8 +56,8 @@ const pulse = keyframes`
 const Page = styled.main`
   min-height: 100vh;
   padding: 145px 22px 75px;
-  background: ${({ $isdark }) => ($isdark ? "#101010" : "#f7f5f1")};
-  color: ${({ $isdark }) => ($isdark ? "#f5f1e9" : "#24221f")};
+  background: ${({ $isdark }) => ($isdark ? "#000000" : "#FFFFFF")};
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   font-family: "Inter", system-ui, sans-serif;
   transition:
     background 0.3s ease,
@@ -85,7 +85,7 @@ const LoaderWrapper = styled.div`
   align-items: center;
   justify-content: center;
   gap: 20px;
-  color: #b99a67;
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
 
   p {
     font-size: 10px;
@@ -97,8 +97,8 @@ const LoaderWrapper = styled.div`
 const Loader = styled.div`
   width: 42px;
   height: 42px;
-  border: 2px solid rgba(185, 154, 103, 0.2);
-  border-top-color: #b99a67;
+  border: 2px solid ${({ $isdark }) => ($isdark ? "#333333" : "#DDDDDD")};
+  border-top-color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   border-radius: 50%;
   animation: ${spin} 0.8s linear infinite;
 `;
@@ -115,14 +115,15 @@ const BackButton = styled.button`
   padding: 0;
   border: none;
   background: transparent;
-  color: ${({ $isdark }) => ($isdark ? "#aaa" : "#888")};
+  color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   font-size: 10px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   cursor: pointer;
+  transition: color 0.2s ease;
 
   &:hover {
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   }
 `;
 
@@ -136,7 +137,7 @@ const Eyebrow = styled.div`
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: #b99a67;
+  color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#666666")};
   font-size: 10px;
   letter-spacing: 4px;
   text-transform: uppercase;
@@ -147,7 +148,7 @@ const Eyebrow = styled.div`
     content: "";
     width: 32px;
     height: 1px;
-    background: #b99a67;
+    background: currentColor;
   }
 `;
 
@@ -158,7 +159,7 @@ const Title = styled.h1`
   font-weight: 400;
 
   span {
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#666666")};
     font-style: italic;
   }
 `;
@@ -166,7 +167,7 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   max-width: 550px;
   margin: 14px auto 0;
-  color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
+  color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   font-size: 12px;
   line-height: 1.8;
 `;
@@ -181,12 +182,12 @@ const StatusBanner = styled.div`
   gap: 15px;
   padding: 18px 20px;
   margin-bottom: 25px;
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#49402f" : "#e7d9c0")};
-  background: ${({ $isdark }) => ($isdark ? "#211e18" : "#fbf7ef")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#383838" : "#DDDDDD")};
+  background: ${({ $isdark }) => ($isdark ? "#151515" : "#F5F5F5")};
 
   svg {
     flex-shrink: 0;
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
     font-size: 23px;
   }
 
@@ -199,7 +200,7 @@ const StatusBanner = styled.div`
 
   p {
     margin: 0;
-    color: ${({ $isdark }) => ($isdark ? "#aaa" : "#888")};
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#666666")};
     font-size: 10px;
     line-height: 1.6;
   }
@@ -228,10 +229,10 @@ const MainColumn = styled.div`
 
 const Box = styled.section`
   padding: 28px;
-  background: ${({ $isdark }) => ($isdark ? "#191919" : "#fff")};
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#303030" : "#ebe7df")};
+  background: ${({ $isdark }) => ($isdark ? "#111111" : "#FFFFFF")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#DDDDDD")};
   box-shadow: ${({ $isdark }) =>
-    $isdark ? "none" : "0 12px 40px rgba(30,25,15,0.035)"};
+    $isdark ? "none" : "0 12px 40px rgba(0,0,0,0.035)"};
 
   @media (max-width: 550px) {
     padding: 21px 16px;
@@ -244,7 +245,7 @@ const BoxHeader = styled.div`
   gap: 13px;
   padding-bottom: 20px;
   margin-bottom: 22px;
-  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#eee9e1")};
+  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#EEEEEE")};
 `;
 
 const BoxIcon = styled.div`
@@ -253,8 +254,8 @@ const BoxIcon = styled.div`
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #b99a67;
-  background: ${({ $isdark }) => ($isdark ? "#29251f" : "#f5f0e7")};
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+  background: ${({ $isdark }) => ($isdark ? "#222222" : "#F0F0F0")};
   font-size: 18px;
 `;
 
@@ -269,7 +270,7 @@ const BoxHeading = styled.div`
   p {
     margin: 0;
     font-size: 10px;
-    color: ${({ $isdark }) => ($isdark ? "#999" : "#999")};
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   }
 `;
 
@@ -289,14 +290,14 @@ const PaymentCards = styled.div`
 
 const PaymentCard = styled.div`
   padding: 20px 16px;
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#353535" : "#eae5dc")};
-  background: ${({ $isdark }) => ($isdark ? "#202020" : "#fdfcf9")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#383838" : "#DDDDDD")};
+  background: ${({ $isdark }) => ($isdark ? "#1A1A1A" : "#F5F5F5")};
   transition:
     border 0.3s ease,
     transform 0.3s ease;
 
   &:hover {
-    border-color: #b99a67;
+    border-color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#666666")};
     transform: translateY(-3px);
   }
 `;
@@ -316,7 +317,7 @@ const PaymentLogo = styled.img`
 `;
 
 const ProviderLabel = styled.span`
-  color: #b99a67;
+  color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#666666")};
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -331,7 +332,7 @@ const PaymentNumber = styled.div`
 
 const ProviderDescription = styled.p`
   margin: 0;
-  color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
+  color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   font-size: 10px;
 `;
 
@@ -341,16 +342,18 @@ const CopyButton = styled.button`
   gap: 7px;
   margin-top: 17px;
   padding: 9px 12px;
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#444" : "#e6dfd3")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#444444" : "#CCCCCC")};
   background: transparent;
-  color: #b99a67;
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   font-size: 9px;
   letter-spacing: 1px;
   text-transform: uppercase;
   cursor: pointer;
+  transition: 0.2s ease;
 
   &:hover {
-    border-color: #b99a67;
+    border-color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+    background: ${({ $isdark }) => ($isdark ? "#222222" : "#F0F0F0")};
   }
 `;
 
@@ -363,7 +366,7 @@ const ProductLine = styled.div`
   justify-content: space-between;
   gap: 15px;
   padding: 13px 0;
-  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#303030" : "#f0ece5")};
+  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#EEEEEE")};
 
   &:last-child {
     border-bottom: none;
@@ -377,7 +380,7 @@ const ProductLine = styled.div`
 
   .detail {
     font-size: 10px;
-    color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   }
 
   .price {
@@ -394,7 +397,7 @@ const TotalLine = styled.div`
   gap: 10px;
   padding-top: 20px;
   margin-top: 10px;
-  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#444" : "#ddd")};
+  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#444444" : "#CCCCCC")};
 
   span {
     font-size: 11px;
@@ -403,7 +406,7 @@ const TotalLine = styled.div`
   }
 
   strong {
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
     font-family: "Times New Roman", serif;
     font-size: 25px;
     font-weight: 400;
@@ -417,7 +420,7 @@ const TotalLine = styled.div`
 const FieldLabel = styled.label`
   display: block;
   margin-bottom: 9px;
-  color: ${({ $isdark }) => ($isdark ? "#c8c0b3" : "#777")};
+  color: ${({ $isdark }) => ($isdark ? "#CCCCCC" : "#666666")};
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 1.4px;
@@ -429,20 +432,20 @@ const Input = styled.input`
   box-sizing: border-box;
   padding: 15px 16px;
   margin-bottom: 19px;
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#393939" : "#e8e3db")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#383838" : "#DDDDDD")};
   border-radius: 0;
   outline: none;
-  background: ${({ $isdark }) => ($isdark ? "#222" : "#fbfaf8")};
-  color: inherit;
+  background: ${({ $isdark }) => ($isdark ? "#1A1A1A" : "#F5F5F5")};
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   font-size: 16px;
   transition: border 0.25s ease;
 
   &:focus {
-    border-color: #b99a67;
+    border-color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   }
 
   &::placeholder {
-    color: ${({ $isdark }) => ($isdark ? "#777" : "#aaa")};
+    color: ${({ $isdark }) => ($isdark ? "#888888" : "#999999")};
   }
 `;
 
@@ -451,16 +454,21 @@ const Select = styled.select`
   box-sizing: border-box;
   padding: 15px 16px;
   margin-bottom: 19px;
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#393939" : "#e8e3db")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#383838" : "#DDDDDD")};
   border-radius: 0;
   outline: none;
-  background: ${({ $isdark }) => ($isdark ? "#222" : "#fbfaf8")};
-  color: inherit;
+  background: ${({ $isdark }) => ($isdark ? "#1A1A1A" : "#F5F5F5")};
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   font-size: 16px;
   cursor: pointer;
 
   &:focus {
-    border-color: #b99a67;
+    border-color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+  }
+
+  option {
+    background: ${({ $isdark }) => ($isdark ? "#111111" : "#FFFFFF")};
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   }
 `;
 
@@ -476,9 +484,9 @@ const Button = styled.button`
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 1px solid #b99a67;
-  background: #b99a67;
-  color: #fff;
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+  background: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+  color: ${({ $isdark }) => ($isdark ? "#000000" : "#FFFFFF")};
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -487,8 +495,9 @@ const Button = styled.button`
   transition: 0.3s ease;
 
   &:hover:not(:disabled) {
-    background: #96794d;
-    border-color: #96794d;
+    background: ${({ $isdark }) => ($isdark ? "#000000" : "#FFFFFF")};
+    border-color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   }
 
   &:disabled {
@@ -507,20 +516,20 @@ const Badge = styled.span`
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-
-  background: ${({ status }) =>
+  background: ${({ status, $isdark }) =>
     status === "PAID"
-      ? "#e1efe5"
+      ? $isdark
+        ? "#333333"
+        : "#E5E5E5"
       : status === "PENDING"
-        ? "#f6edda"
-        : "#f5e3e0"};
-
-  color: ${({ status }) =>
-    status === "PAID"
-      ? "#28613c"
-      : status === "PENDING"
-        ? "#8b6727"
-        : "#963d32"};
+        ? $isdark
+          ? "#252525"
+          : "#EEEEEE"
+        : $isdark
+          ? "#1A1A1A"
+          : "#F5F5F5"};
+  color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#444444" : "#DDDDDD")};
 `;
 
 /* ==========================
@@ -542,7 +551,7 @@ const TimelineHeader = styled.div`
   }
 
   span {
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#666666")};
     font-size: 10px;
     letter-spacing: 1px;
   }
@@ -551,7 +560,7 @@ const TimelineHeader = styled.div`
 const ProgressBar = styled.div`
   height: 4px;
   width: 100%;
-  background: ${({ $isdark }) => ($isdark ? "#383838" : "#e9e5dd")};
+  background: ${({ $isdark }) => ($isdark ? "#333333" : "#DDDDDD")};
   margin-bottom: 30px;
   overflow: hidden;
 `;
@@ -559,7 +568,7 @@ const ProgressBar = styled.div`
 const Progress = styled.div`
   height: 100%;
   width: ${({ $percent }) => $percent}%;
-  background: linear-gradient(90deg, #96794d, #d8c29a);
+  background: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   transition: width 0.5s ease;
 `;
 
@@ -586,7 +595,7 @@ const TimelineItem = styled.div`
     left: 16px;
     width: 1px;
     height: calc(100% - 34px);
-    background: ${({ $isdark }) => ($isdark ? "#444" : "#e5dfd4")};
+    background: ${({ $isdark }) => ($isdark ? "#444444" : "#DDDDDD")};
   }
 `;
 
@@ -598,8 +607,21 @@ const TimelineIcon = styled.div`
   place-items: center;
   border-radius: 50%;
   background: ${({ $paid, $isdark }) =>
-    $paid ? "#b99a67" : $isdark ? "#292929" : "#f3f0ea"};
-  color: ${({ $paid }) => ($paid ? "#fff" : "#b99a67")};
+    $paid
+      ? $isdark
+        ? "#FFFFFF"
+        : "#000000"
+      : $isdark
+        ? "#292929"
+        : "#EEEEEE"};
+  color: ${({ $paid, $isdark }) =>
+    $paid
+      ? $isdark
+        ? "#000000"
+        : "#FFFFFF"
+      : $isdark
+        ? "#FFFFFF"
+        : "#555555"};
   font-size: 14px;
   animation: ${({ $active }) => ($active ? pulse : "none")} 2s infinite;
 `;
@@ -625,12 +647,12 @@ const StepInfo = styled.div`
   .amount {
     font-family: "Times New Roman", serif;
     font-size: 19px;
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   }
 
   .description {
     font-size: 10px;
-    color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   }
 `;
 
@@ -644,18 +666,18 @@ const Trust = styled.div`
   gap: 15px;
   margin-top: 22px;
   padding-top: 20px;
-  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#eee9e1")};
+  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#EEEEEE")};
 
   div {
     display: flex;
     align-items: center;
     gap: 7px;
-    color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
     font-size: 9px;
   }
 
   svg {
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   }
 `;
 
@@ -668,11 +690,11 @@ const ErrorBox = styled.div`
   margin: 60px auto;
   padding: 50px 25px;
   text-align: center;
-  background: ${({ $isdark }) => ($isdark ? "#191919" : "#fff")};
-  border: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#ebe7df")};
+  background: ${({ $isdark }) => ($isdark ? "#111111" : "#FFFFFF")};
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#DDDDDD")};
 
   svg {
-    color: #b99a67;
+    color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
     font-size: 35px;
     margin-bottom: 15px;
   }
@@ -685,7 +707,7 @@ const ErrorBox = styled.div`
 
   p {
     font-size: 12px;
-    color: ${({ $isdark }) => ($isdark ? "#999" : "#888")};
+    color: ${({ $isdark }) => ($isdark ? "#AAAAAA" : "#777777")};
   }
 `;
 
@@ -1206,8 +1228,7 @@ export default function PaiementSemiManuel() {
                       <StepInfo $isdark={$isdark}>
                         <div className="title">
                           <strong>Étape {p.step}</strong>
-
-                          <Badge status={p.status}>
+                          <Badge status={p.status} $isdark={isdark}>
                             {paid
                               ? "Payé"
                               : p.status === "PENDING"

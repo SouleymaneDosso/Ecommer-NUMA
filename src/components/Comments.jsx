@@ -16,12 +16,13 @@ import { Link } from "react-router-dom";
    WRAPPER
 ============================= */
 
+
 const Wrapper = styled.section`
   width: 100%;
   margin-top: 4rem;
   padding: 2.5rem 0;
-  border-top: 1px solid #e9e4dc;
-  color: #211f1b;
+  border-top: 1px solid #DDDDDD;
+  color: #000000;
 `;
 
 /* =============================
@@ -43,7 +44,7 @@ const HeaderLeft = styled.div`
 `;
 
 const Eyebrow = styled.span`
-  color: #a58a68;
+  color: #777777;
   font-size: 9px;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -56,10 +57,11 @@ const Heading = styled.h3`
   font-size: clamp(21px, 3vw, 27px);
   font-weight: 400;
   letter-spacing: -.7px;
+  color: #000000;
 `;
 
 const ReviewCount = styled.span`
-  color: #999187;
+  color: #888888;
   font-size: 11px;
 `;
 
@@ -74,8 +76,8 @@ const Summary = styled.div`
   gap: 15px;
   padding: 16px 18px;
   margin-bottom: 18px;
-  background: #faf9f6;
-  border: 1px solid #eee9e0;
+  background: #F5F5F5;
+  border: 1px solid #DDDDDD;
 `;
 
 const SummaryLeft = styled.div`
@@ -85,7 +87,7 @@ const SummaryLeft = styled.div`
 `;
 
 const Average = styled.span`
-  color: #211f1b;
+  color: #000000;
   font-family: Georgia, serif;
   font-size: 29px;
   font-weight: 400;
@@ -97,7 +99,7 @@ const SummaryInfo = styled.div`
   gap: 4px;
 
   span {
-    color: #888176;
+    color: #777777;
     font-size: 10px;
   }
 `;
@@ -105,7 +107,7 @@ const SummaryInfo = styled.div`
 const Stars = styled.div`
   display: flex;
   gap: 3px;
-  color: #b18e5d;
+  color: #000000;
 `;
 
 /* =============================
@@ -114,8 +116,8 @@ const Stars = styled.div`
 
 const CommentsSection = styled.section`
   width: 100%;
-  border: 1px solid #eee9e0;
-  background: #fff;
+  border: 1px solid #DDDDDD;
+  background: #FFFFFF;
 `;
 
 const CommentsTop = styled.div`
@@ -123,10 +125,10 @@ const CommentsTop = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 15px 18px;
-  border-bottom: 1px solid #eeeae4;
+  border-bottom: 1px solid #DDDDDD;
 
   span {
-    color: #777066;
+    color: #666666;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 1px;
@@ -140,14 +142,14 @@ const ScrollArea = styled.div`
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: #d8d2c8 transparent;
+  scrollbar-color: #BBBBBB transparent;
 
   &::-webkit-scrollbar {
     width: 4px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #d8d2c8;
+    background: #BBBBBB;
     border-radius: 10px;
   }
 
@@ -164,7 +166,7 @@ const CommentCard = styled.article`
   display: flex;
   gap: 12px;
   padding: 17px 18px;
-  border-bottom: 1px solid #f0ede8;
+  border-bottom: 1px solid #EEEEEE;
   animation: commentAppear .35s ease both;
 
   @keyframes commentAppear {
@@ -193,10 +195,10 @@ const Avatar = styled.div`
   height: 35px;
   min-width: 35px;
   border-radius: 50%;
-  background: #f1ede6;
+  background: #F0F0F0;
   display: grid;
   place-items: center;
-  color: #927b5b;
+  color: #555555;
 
   svg {
     font-size: 15px;
@@ -216,25 +218,25 @@ const TopRow = styled.div`
 `;
 
 const UserName = styled.span`
-  color: #24221e;
+  color: #000000;
   font-size: 11px;
   font-weight: 600;
 `;
 
 const DateText = styled.span`
-  color: #aaa399;
+  color: #999999;
   font-size: 9px;
 `;
 
 const CommentStars = styled.div`
   display: flex;
   gap: 2px;
-  color: #b18e5d;
+  color: #000000;
 `;
 
 const Message = styled.p`
   margin: 9px 0 0;
-  color: #6c675f;
+  color: #666666;
   font-size: 11px;
   line-height: 1.9;
   overflow-wrap: anywhere;
@@ -247,10 +249,10 @@ const Message = styled.p`
 const EmptyState = styled.div`
   padding: 35px 18px;
   text-align: center;
-  color: #91897e;
+  color: #777777;
 
   svg {
-    color: #b18e5d;
+    color: #666666;
     margin-bottom: 10px;
     font-size: 23px;
   }
@@ -274,9 +276,9 @@ const LoadMore = styled.button`
   gap: 8px;
   padding: 14px;
   border: none;
-  border-top: 1px solid #eeeae4;
-  background: #faf9f6;
-  color: #777066;
+  border-top: 1px solid #DDDDDD;
+  background: #F5F5F5;
+  color: #555555;
   font-family: inherit;
   font-size: 10px;
   font-weight: 600;
@@ -286,8 +288,8 @@ const LoadMore = styled.button`
   transition: .2s;
 
   &:hover {
-    color: #a58a68;
-    background: #f5f3ef;
+    color: #000000;
+    background: #EEEEEE;
   }
 
   svg {
@@ -306,9 +308,9 @@ const FormToggle = styled.button`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid #e9e4dc;
-  background: #fff;
-  color: #25231f;
+  border: 1px solid #DDDDDD;
+  background: #FFFFFF;
+  color: #000000;
   font-family: inherit;
   font-size: 10px;
   font-weight: 600;
@@ -318,8 +320,8 @@ const FormToggle = styled.button`
   transition: .2s;
 
   &:hover {
-    border-color: #a58a68;
-    color: #a58a68;
+    border-color: #000000;
+    background: #F5F5F5;
   }
 
   svg {
@@ -334,8 +336,8 @@ const FormToggle = styled.button`
 const FormContainer = styled.div`
   margin-top: 12px;
   padding: 20px;
-  background: #faf9f6;
-  border: 1px solid #eee9e0;
+  background: #F5F5F5;
+  border: 1px solid #DDDDDD;
   animation: formAppear .3s ease;
 
   @keyframes formAppear {
@@ -358,11 +360,12 @@ const FormHeading = styled.div`
     font-family: Georgia, serif;
     font-size: 17px;
     font-weight: 400;
+    color: #000000;
   }
 
   p {
     margin: 0;
-    color: #91897e;
+    color: #777777;
     font-size: 10px;
     line-height: 1.7;
   }
@@ -380,9 +383,9 @@ const Textarea = styled.textarea`
   min-height: 105px;
   padding: 13px;
   resize: vertical;
-  border: 1px solid #e5dfd5;
-  background: #fff;
-  color: #25231f;
+  border: 1px solid #DDDDDD;
+  background: #FFFFFF;
+  color: #000000;
   font-family: inherit;
   font-size: 16px;
   line-height: 1.7;
@@ -390,12 +393,12 @@ const Textarea = styled.textarea`
   transition: border .2s;
 
   &::placeholder {
-    color: #aaa399;
+    color: #999999;
     font-size: 11px;
   }
 
   &:focus {
-    border-color: #a58a68;
+    border-color: #000000;
   }
 `;
 
@@ -407,7 +410,7 @@ const RatingContainer = styled.div`
 
 const RatingLabel = styled.span`
   font-size: 10px;
-  color: #777066;
+  color: #666666;
 `;
 
 const StarSelector = styled.div`
@@ -420,7 +423,7 @@ const StarButton = styled.button`
   padding: 2px;
   border: none;
   background: transparent;
-  color: #b18e5d;
+  color: #000000;
   cursor: pointer;
   transition: transform .2s;
 
@@ -429,7 +432,7 @@ const StarButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #a58a68;
+    outline: 2px solid #000000;
     outline-offset: 3px;
   }
 `;
@@ -447,7 +450,7 @@ const FormFooter = styled.div`
 `;
 
 const CharacterCount = styled.span`
-  color: #a39c92;
+  color: #888888;
   font-size: 9px;
 `;
 
@@ -458,9 +461,9 @@ const Button = styled.button`
   gap: 8px;
   min-width: 155px;
   padding: 13px 17px;
-  border: 1px solid #171714;
-  background: #171714;
-  color: #fff;
+  border: 1px solid #000000;
+  background: #000000;
+  color: #FFFFFF;
   font-family: inherit;
   font-size: 9px;
   font-weight: 600;
@@ -470,8 +473,9 @@ const Button = styled.button`
   transition: .25s;
 
   &:hover:not(:disabled) {
-    background: #a58a68;
-    border-color: #a58a68;
+    background: #FFFFFF;
+    border-color: #000000;
+    color: #000000;
   }
 
   &:disabled {
@@ -482,18 +486,19 @@ const Button = styled.button`
 
 const AlertMessage = styled.div`
   padding: 12px;
-  background: ${({ $success }) => $success ? "#edf3eb" : "#f8eee8"};
-  border: 1px solid ${({ $success }) => $success ? "#d5e4d0" : "#ead6c9"};
-  color: ${({ $success }) => $success ? "#476343" : "#87543d"};
+  background: ${({ $success }) => $success ? "#F0F0F0" : "#E8E8E8"};
+  border: 1px solid ${({ $success }) => $success ? "#CCCCCC" : "#BBBBBB"};
+  color: #333333;
   font-size: 10px;
   line-height: 1.7;
 
   a {
-    color: inherit;
+    color: #000000;
     font-weight: 600;
     text-decoration: underline;
   }
 `;
+
 
 /* =============================
    COMPONENT
