@@ -84,7 +84,7 @@ const Container = styled.div`
 ===================================================== */
 
 const Intro = styled.header`
-  padding: 105px 5% 65px;
+  padding: 35px 5% 65px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -92,7 +92,7 @@ const Intro = styled.header`
   animation: ${fadeUp} .8s ease both;
 
   @media (max-width: 700px) {
-    padding: 65px 4% 38px;
+    padding: 20px 4% 38px;
     display: block;
   }
 `;
