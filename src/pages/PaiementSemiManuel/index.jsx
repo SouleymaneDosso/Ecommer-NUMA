@@ -42,10 +42,10 @@ const fadeUp = keyframes`
 
 const pulse = keyframes`
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(185,154,103,0.15);
+    box-shadow: 0 0 0 0 rgba(128,128,128,0.15);
   }
   50% {
-    box-shadow: 0 0 0 9px rgba(185,154,103,0);
+    box-shadow: 0 0 0 9px rgba(128,128,128,0);
   }
 `;
 
@@ -55,7 +55,7 @@ const pulse = keyframes`
 
 const Page = styled.main`
   min-height: 100vh;
-  padding: 145px 22px 75px;
+  padding: 30px 22px 75px;
   background: ${({ $isdark }) => ($isdark ? "#000000" : "#FFFFFF")};
   color: ${({ $isdark }) => ($isdark ? "#FFFFFF" : "#000000")};
   font-family: "Inter", system-ui, sans-serif;
@@ -64,7 +64,7 @@ const Page = styled.main`
     color 0.3s ease;
 
   @media (max-width: 768px) {
-    padding: 115px 14px 45px;
+    padding: 20px 14px 45px;
   }
 `;
 
@@ -1146,7 +1146,7 @@ export default function PaiementSemiManuel() {
                         marginTop: -10,
                         marginBottom: 20,
                         fontSize: 10,
-                        color: "#b99a67",
+                        color: $isdark ? "#AAAAAA" : "#666666",
                       }}
                     >
                       Montant attendu :{" "}
@@ -1207,7 +1207,7 @@ export default function PaiementSemiManuel() {
               </TimelineHeader>
 
               <ProgressBar $isdark={$isdark}>
-                <Progress $percent={progressPercent} />
+                <Progress $percent={progressPercent} $isdark={$isdark} />
               </ProgressBar>
 
               <Timeline>
@@ -1228,7 +1228,7 @@ export default function PaiementSemiManuel() {
                       <StepInfo $isdark={$isdark}>
                         <div className="title">
                           <strong>Étape {p.step}</strong>
-                          <Badge status={p.status} >
+                          <Badge status={p.status} $isdark={$isdark}>
                             {paid
                               ? "Payé"
                               : p.status === "PENDING"

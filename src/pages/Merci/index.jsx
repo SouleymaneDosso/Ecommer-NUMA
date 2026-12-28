@@ -45,7 +45,7 @@ const Page = styled.main`
   --strong-line: ${({ $isdark }) => $isdark ? "#3A3A3A" : "#D5D5D5"};
 
   min-height:100vh;
-  padding:55px 24px 90px;
+  padding:30px 24px 90px;
   box-sizing:border-box;
   background:var(--paper);
   color:var(--ink);
@@ -55,7 +55,7 @@ const Page = styled.main`
   * { box-sizing:border-box; }
 
   @media(max-width:700px) {
-    padding:25px 14px 55px;
+    padding:20px 14px 55px;
   }
 `;
 

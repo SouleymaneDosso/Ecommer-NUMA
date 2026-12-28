@@ -98,13 +98,14 @@ const fadeUp = keyframes`
 
 const Page = styled.main`
   min-height: 100vh;
-  padding: 145px 24px 70px;
+  padding: 30px 24px 70px;
   background: ${({ $isdark }) => $isdark ? "#000000" : "#FFFFFF"};
   color: ${({ $isdark }) => $isdark ? "#FFFFFF" : "#000000"};
   font-family: "Inter", system-ui, sans-serif;
   transition: background .3s ease, color .3s ease;
 
-  @media(max-width:768px) { padding:115px 15px 45px; }
+  @media(max-width:768px)
+  { padding: 20px 14px 45px; }
 `;
 
 const Container = styled.div`
