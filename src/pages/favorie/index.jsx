@@ -73,7 +73,7 @@ const Container = styled.div`
 ===================================================== */
 
 const Header = styled.section`
-  padding: 95px 0 65px;
+  padding: 35px 0 65px;
   border-bottom: 1px solid var(--line);
   animation: ${reveal} .7s ease both;
 
@@ -117,7 +117,7 @@ const Header = styled.section`
   }
 
   @media(max-width: 600px) {
-    padding: 65px 0 45px;
+    padding: 20px 0 35px;
 
     h1 {
       letter-spacing: -2.5px;
@@ -147,7 +147,7 @@ const HeaderMeta = styled.div`
 ===================================================== */
 
 const Content = styled.section`
-  
+  padding-top: 55px;
 `;
 
 const Grid = styled.div`
