@@ -11,7 +11,6 @@ import {
   FiX,
   FiSearch,
   FiMenu,
-  FiArrowUpRight,
   FiCheck,
   FiBookmark,
 } from "react-icons/fi";
@@ -20,6 +19,7 @@ import { HiBookmark } from "react-icons/hi2";
 
 import { ThemeContext, PanierContext } from "../../Utils/Context";
 import { useTranslation } from "react-i18next";
+import MegaMenu from "../../components/Header/MegaMenu/MegaMenu";
 
 const HEADER_HEIGHT = 76;
 const TOPBAR_HEIGHT = 50;
@@ -29,45 +29,23 @@ const TOPBAR_HEIGHT = 50;
 ========================= */
 
 const marquee = keyframes`
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 `;
 
 const fadeSlide = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 `;
 
 const menuReveal = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 `;
 
 const successReveal = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 `;
 
 /* =========================
@@ -87,17 +65,14 @@ const TopBar = styled.div`
   justify-content: center;
   overflow: hidden;
 
-  color: ${({ $textColor }) => $textColor || "#fff"};
-  background: ${({ $cartFeedback, $accentColor }) =>
-    $cartFeedback ? $accentColor : "#171717"};
+  color: #fff;
+  background: #000;
 
   font-size: 10px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
 
-  transition:
-    background 0.45s ease,
-    color 0.45s ease;
+  transition: background 0.35s ease;
 
   @media (max-width: 768px) {
     height: 46px;
@@ -128,16 +103,18 @@ const TopBarMessage = styled(Link)`
   align-items: center;
   gap: 9px;
   padding: 0 35px;
+
   color: #fff;
   text-decoration: none;
+
   transition: opacity 0.3s ease;
 
   &:hover {
-    opacity: 0.7;
+    opacity: 0.65;
   }
 
   span {
-    color: #d6b982;
+    color: #fff;
     font-weight: 700;
   }
 
@@ -151,7 +128,7 @@ const TopBarDot = styled.span`
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #d6b982;
+  background: #fff;
   flex-shrink: 0;
 `;
 
@@ -182,6 +159,22 @@ const CartSuccessMessage = styled.div`
     font-size: 9px;
     letter-spacing: 0.8px;
     gap: 8px;
+  }
+`;
+
+const CartViewLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 12px;
+
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
+
+  &:hover {
+    opacity: 0.65;
   }
 `;
 
@@ -236,8 +229,10 @@ const HeaderWrapper = styled.header`
     $transparent
       ? "transparent"
       : $isdark
-        ? "rgba(255,255,255,0.94)"
-        : "rgba(20,20,20,0.94)"};
+        ? "#000"
+        : "#fff"};
+
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
 
   backdrop-filter: ${({ $transparent }) =>
     $transparent ? "none" : "blur(18px)"};
@@ -246,11 +241,11 @@ const HeaderWrapper = styled.header`
     $transparent
       ? "1px solid transparent"
       : $isdark
-        ? "1px solid rgba(0,0,0,0.06)"
-        : "1px solid rgba(255,255,255,0.09)"};
+        ? "1px solid rgba(255,255,255,0.15)"
+        : "1px solid rgba(0,0,0,0.10)"};
 
   box-shadow: ${({ $transparent }) =>
-    $transparent ? "none" : "0 8px 35px rgba(0,0,0,0.045)"};
+    $transparent ? "none" : "0 8px 35px rgba(0,0,0,0.04)"};
 
   @media (max-width: 768px) {
     height: 68px;
@@ -271,7 +266,7 @@ const HeaderInner = styled.div`
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     position: relative;
     display: flex;
     justify-content: space-between;
@@ -282,61 +277,13 @@ const HeaderInner = styled.div`
 `;
 
 /* =========================
-   NAVIGATION DESKTOP
-========================= */
-
-const DesktopNav = styled.nav`
-  display: flex;
-  align-items: center;
-  gap: 27px;
-
-  @media (max-width: 1100px) {
-    gap: 17px;
-  }
-
-  @media (max-width: 900px) {
-    display: none;
-  }
-`;
-
-const NavLink = styled(Link)`
-  position: relative;
-  color: ${({ $isdark }) => ($isdark ? "#202020" : "#fff")};
-  text-decoration: none;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  transition: opacity 0.3s ease;
-  padding: 8px 0;
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 2px;
-    width: 0;
-    height: 1px;
-    background: currentColor;
-    transition: width 0.3s ease;
-  }
-
-  &:hover::after {
-    width: 100%;
-  }
-
-  &:hover {
-    opacity: 0.65;
-  }
-`;
-
-/* =========================
    LOGO
 ========================= */
 
 const Logo = styled(Link)`
-  color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
   text-decoration: none;
+
   font-family: "Times New Roman", serif;
   font-size: 34px;
   font-weight: 500;
@@ -347,7 +294,6 @@ const Logo = styled(Link)`
   @media (max-width: 768px) {
     font-size: 27px;
     letter-spacing: 6px;
-
   }
 `;
 
@@ -370,7 +316,9 @@ const IconButton = styled.button`
   position: relative;
   border: none;
   background: transparent;
-  color: ${({ $isdark }) => ($isdark ? "#202020" : "#fff")};
+
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
+
   cursor: pointer;
   padding: 5px;
 
@@ -386,7 +334,7 @@ const IconButton = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-    opacity: 0.65;
+    opacity: 0.6;
   }
 
   @media (max-width: 768px) {
@@ -404,8 +352,8 @@ const CartCount = styled.span`
   padding: 0 4px;
 
   border-radius: 50px;
-  background: #b89b68;
-  color: #fff;
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
+  color: ${({ $isdark }) => ($isdark ? "#000" : "#fff")};
 
   font-size: 9px;
   font-weight: 700;
@@ -425,6 +373,7 @@ const MobileMenuButton = styled(IconButton)`
     padding: 5px;
   }
 `;
+
 const DesktopOnly = styled.div`
   display: flex;
 
@@ -445,11 +394,14 @@ const SearchPanel = styled.div`
 
   padding: 24px 5%;
 
-  background: ${({ $isdark }) => ($isdark ? "#fff" : "#191919")};
+  background: ${({ $isdark }) => ($isdark ? "#000" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
 
   border-top: 1px solid
     ${({ $isdark }) =>
-      $isdark ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.08)"};
+      $isdark
+        ? "rgba(255,255,255,0.15)"
+        : "rgba(0,0,0,0.10)"};
 
   animation: ${fadeSlide} 0.3s ease both;
 `;
@@ -463,7 +415,9 @@ const SearchForm = styled.form`
 
   border-bottom: 1px solid
     ${({ $isdark }) =>
-      $isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)"};
+      $isdark
+        ? "rgba(255,255,255,0.4)"
+        : "rgba(0,0,0,0.3)"};
 `;
 
 const SearchInput = styled.input`
@@ -474,21 +428,22 @@ const SearchInput = styled.input`
 
   padding: 14px 4px;
 
-  color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
 
   font-size: 16px;
   letter-spacing: 1px;
 
   &::placeholder {
     color: ${({ $isdark }) =>
-      $isdark ? "#888" : "rgba(255,255,255,0.55)"};
+      $isdark ? "rgba(255,255,255,0.55)" : "#888"};
   }
 `;
 
 const SearchSubmit = styled.button`
   border: none;
   background: transparent;
-  color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
 
   font-size: 20px;
   cursor: pointer;
@@ -502,10 +457,10 @@ const SearchSubmit = styled.button`
 const MobileOverlay = styled.div`
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 10002;
 
-  background: ${({ $isdark }) => ($isdark ? "#f8f7f4" : "#171717")};
-  color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
+  background: ${({ $isdark }) => ($isdark ? "#000" : "#fff")};
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
 
   display: ${({ $open }) => ($open ? "flex" : "none")};
   flex-direction: column;
@@ -529,7 +484,7 @@ const MobileLogo = styled.div`
   font-family: "Times New Roman", serif;
   font-size: 27px;
   letter-spacing: 3px;
-  margin-top:14px;
+  margin-top: 14px;
   transform: translateY(5px);
 `;
 
@@ -537,7 +492,7 @@ const MobileClose = styled.button`
   border: none;
   background: transparent;
   color: inherit;
-   margin-top:15px;
+  margin-top: 15px;
   font-size: 25px;
   cursor: pointer;
 `;
@@ -557,7 +512,9 @@ const MenuLink = styled(Link)`
 
   border-bottom: 1px solid
     ${({ $isdark }) =>
-      $isdark ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.15)"};
+      $isdark
+        ? "rgba(255,255,255,0.15)"
+        : "rgba(0,0,0,0.12)"};
 
   color: inherit;
   text-decoration: none;
@@ -568,17 +525,16 @@ const MenuLink = styled(Link)`
 
   animation: ${({ $open }) =>
     $open
-      ? css`
-          ${menuReveal} 0.6s ease both
-        `
+      ? css`${menuReveal} 0.6s ease both`
       : "none"};
 
   &:hover {
     opacity: 0.55;
   }
 
-  svg {
-    font-size: 19px;
+  .menu-arrow {
+    font-family: Arial, sans-serif;
+    font-size: 20px;
   }
 `;
 
@@ -603,47 +559,20 @@ const MobileFooterLink = styled(Link)`
   text-decoration: none;
 `;
 
-/* =========================
-   CONTRASTE COULEUR
-========================= */
-
-const getReadableTextColor = (hexColor) => {
-  if (!hexColor || typeof hexColor !== "string") {
-    return "#ffffff";
-  }
-
-  let hex = hexColor.trim().replace("#", "");
-
-  if (/^[0-9a-fA-F]{3}$/.test(hex)) {
-    hex = hex
-      .split("")
-      .map((char) => char + char)
-      .join("");
-  }
-
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) {
-    return "#ffffff";
-  }
-
-  const red = parseInt(hex.substring(0, 2), 16) / 255;
-  const green = parseInt(hex.substring(2, 4), 16) / 255;
-  const blue = parseInt(hex.substring(4, 6), 16) / 255;
-
-  const linearize = (value) =>
-    value <= 0.04045
-      ? value / 12.92
-      : Math.pow((value + 0.055) / 1.055, 2.4);
-
-  const luminance =
-    0.2126 * linearize(red) +
-    0.7152 * linearize(green) +
-    0.0722 * linearize(blue);
-
-  return luminance > 0.45 ? "#171717" : "#ffffff";
-};
+const MobileThemeButton = styled.button`
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  letter-spacing: inherit;
+  text-transform: inherit;
+`;
 
 /* =========================
-   COMPONENT
+   HEADER COMPONENT
 ========================= */
 
 function Header() {
@@ -655,7 +584,6 @@ function Header() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
 
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -664,15 +592,12 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-
   const [topBarVisible, setTopBarVisible] = useState(true);
+  const [cartFeedback, setCartFeedback] = useState(false);
 
-  // État temporaire de confirmation du panier.
-  const [cartFeedback, setCartFeedback] = useState(null);
-
-  const $isdark = theme === "dark";
-
+  const $isdark = theme === "light";
   const isHome = location.pathname === "/";
+  const isFavoritesPage = location.pathname === "/favoris";
 
   const totalItems = Array.isArray(ajouter)
     ? ajouter.reduce(
@@ -681,10 +606,8 @@ function Header() {
       )
     : 0;
 
-  const isFavoritesPage = location.pathname === "/favoris";
-
   /* =========================
-     HAUTEUR TOP BAR
+     TOP BAR HEIGHT
   ========================= */
 
   useEffect(() => {
@@ -728,32 +651,21 @@ function Header() {
   }, [topBarVisible]);
 
   /* =========================
-     ÉCOUTE AJOUT AU PANIER
+     CART FEEDBACK
   ========================= */
 
   useEffect(() => {
-    let feedbackTimer = null;
+    let feedbackTimer;
 
-    const handleCartAdded = (event) => {
-      const detail = event.detail || {};
-
-      const accentColor =
-        typeof detail.accentColor === "string" &&
-        detail.accentColor.trim()
-          ? detail.accentColor.trim()
-          : "#171717";
-
-      setCartFeedback({
-        accentColor,
-        textColor: getReadableTextColor(accentColor),
-      });
+    const handleCartAdded = () => {
+      setCartFeedback(true);
 
       if (feedbackTimer) {
         window.clearTimeout(feedbackTimer);
       }
 
       feedbackTimer = window.setTimeout(() => {
-        setCartFeedback(null);
+        setCartFeedback(false);
         feedbackTimer = null;
       }, 3500);
     };
@@ -837,7 +749,7 @@ function Header() {
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   /* =========================
      SEARCH
@@ -869,7 +781,7 @@ function Header() {
   };
 
   /* =========================
-     NAVIGATION LINKS
+     NAVIGATION
   ========================= */
 
   const navLinks = [
@@ -883,20 +795,18 @@ function Header() {
 
   return (
     <>
-      {/* =========================
-          TOP BAR
-      ========================= */}
+      {/* TOP BAR */}
 
       {topBarVisible && (
-        <TopBar
-          $cartFeedback={Boolean(cartFeedback)}
-          $accentColor={cartFeedback?.accentColor}
-          $textColor={cartFeedback?.textColor}
-        >
+        <TopBar>
           {cartFeedback ? (
             <CartSuccessMessage key="cart-success">
               <FiCheck />
               <span>Produit ajouté au panier</span>
+
+              <CartViewLink to="/panier">
+                Voir mon panier &gt;
+              </CartViewLink>
             </CartSuccessMessage>
           ) : (
             <TopBarTrack>
@@ -905,21 +815,21 @@ function Header() {
                   <TopBarMessage to="/paiement-3x">
                     <span>NUMA PRIVILEGE</span>
                     Paiement en 3 fois : profitez maintenant, payez à votre rythme
-                    <FiArrowUpRight />
+                    <b>&gt;</b>
                   </TopBarMessage>
 
                   <TopBarDot />
 
                   <TopBarMessage to="/paiement-3x">
                     Paiement à la livraison également disponible
-                    <FiArrowUpRight />
+                    <b>&gt;</b>
                   </TopBarMessage>
 
                   <TopBarDot />
 
                   <TopBarMessage to="/collections">
                     Découvrez nos collections exclusives
-                    <FiArrowUpRight />
+                    <b>&gt;</b>
                   </TopBarMessage>
 
                   <TopBarDot />
@@ -938,9 +848,7 @@ function Header() {
         </TopBar>
       )}
 
-      {/* =========================
-          HEADER PRINCIPAL
-      ========================= */}
+      {/* HEADER PRINCIPAL */}
 
       <HeaderWrapper
         $hidden={hidden}
@@ -949,17 +857,12 @@ function Header() {
         $topBarVisible={topBarVisible}
       >
         <HeaderInner>
-          <DesktopNav>
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                $isdark={$isdark}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </DesktopNav>
+          <DesktopOnly>
+            <MegaMenu
+              isdark={$isdark}
+              navLinks={navLinks}
+            />
+          </DesktopOnly>
 
           <MobileMenuButton
             type="button"
@@ -993,7 +896,7 @@ function Header() {
                 onClick={toggleTheme}
                 aria-label="Changer le thème"
               >
-                {$isdark ? <FiMoon /> : <FiSun />}
+                {$isdark ? <FiSun /> : <FiMoon />}
               </IconButton>
             </DesktopOnly>
 
@@ -1024,8 +927,11 @@ function Header() {
               aria-label="Mon panier"
             >
               <FiShoppingBag />
+
               {totalItems > 0 && (
-                <CartCount>{totalItems}</CartCount>
+                <CartCount $isdark={$isdark}>
+                  {totalItems}
+                </CartCount>
               )}
             </IconButton>
 
@@ -1069,9 +975,7 @@ function Header() {
         )}
       </HeaderWrapper>
 
-      {/* =========================
-          MENU MOBILE
-      ========================= */}
+      {/* MENU MOBILE */}
 
       <MobileOverlay $open={menuOpen} $isdark={$isdark}>
         <MobileMenuHeader>
@@ -1098,7 +1002,7 @@ function Header() {
               }}
             >
               {item.label}
-              <FiArrowUpRight />
+              <span className="menu-arrow">&gt;</span>
             </MenuLink>
           ))}
 
@@ -1108,7 +1012,7 @@ function Header() {
             $open={menuOpen}
           >
             Mes favoris
-            <FiBookmark />
+            <span className="menu-arrow">&gt;</span>
           </MenuLink>
 
           <MenuLink
@@ -1117,7 +1021,7 @@ function Header() {
             $open={menuOpen}
           >
             Mon compte
-            <FiArrowUpRight />
+            <span className="menu-arrow">&gt;</span>
           </MenuLink>
 
           <MenuLink
@@ -1126,7 +1030,7 @@ function Header() {
             $open={menuOpen}
           >
             Espace livreur
-            <FiArrowUpRight />
+            <span className="menu-arrow">&gt;</span>
           </MenuLink>
         </MobileLinks>
 
@@ -1139,23 +1043,12 @@ function Header() {
             Nos moyens de paiement
           </MobileFooterLink>
 
-          <button
+          <MobileThemeButton
             type="button"
             onClick={toggleTheme}
-            style={{
-              border: "none",
-              background: "transparent",
-              color: "inherit",
-              textAlign: "left",
-              padding: 0,
-              font: "inherit",
-              cursor: "pointer",
-              letterSpacing: "inherit",
-              textTransform: "inherit",
-            }}
           >
-            Changer le thème {$isdark ? "sombre" : "clair"}
-          </button>
+            Passer au thème {$isdark ? "clair" : "sombre"}
+          </MobileThemeButton>
         </MobileFooter>
       </MobileOverlay>
     </>
