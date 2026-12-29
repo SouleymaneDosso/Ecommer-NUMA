@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css } from "styled-components";
@@ -14,12 +13,13 @@ import {
   FiArrowUpRight,
   FiCheck,
   FiBookmark,
+  FiChevronDown,
 } from "react-icons/fi";
 
 import { HiBookmark } from "react-icons/hi2";
 
 import { ThemeContext, PanierContext } from "../../Utils/Context";
-import { useTranslation } from "react-i18next";
+import MegaMenu from "../../components/Header/MegaMenu/MegaMenu";
 
 const HEADER_HEIGHT = 76;
 const TOPBAR_HEIGHT = 50;
@@ -29,12 +29,8 @@ const TOPBAR_HEIGHT = 50;
 ========================= */
 
 const marquee = keyframes`
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 `;
 
 const fadeSlide = keyframes`
@@ -137,7 +133,7 @@ const TopBarMessage = styled(Link)`
   }
 
   span {
-    color: #d6b982;
+    color: #fff;
     font-weight: 700;
   }
 
@@ -151,7 +147,7 @@ const TopBarDot = styled.span`
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #d6b982;
+  background: #fff;
   flex-shrink: 0;
 `;
 
@@ -178,6 +174,13 @@ const CartSuccessMessage = styled.div`
     stroke-width: 2.5;
   }
 
+  a {
+    color: inherit;
+    margin-left: 8px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   @media (max-width: 768px) {
     font-size: 9px;
     letter-spacing: 0.8px;
@@ -200,7 +203,6 @@ const CloseTopBar = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 8px;
 
   &:hover {
@@ -271,7 +273,7 @@ const HeaderInner = styled.div`
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     position: relative;
     display: flex;
     justify-content: space-between;
@@ -288,10 +290,10 @@ const HeaderInner = styled.div`
 const DesktopNav = styled.nav`
   display: flex;
   align-items: center;
-  gap: 27px;
+  gap: 22px;
 
   @media (max-width: 1100px) {
-    gap: 17px;
+    gap: 13px;
   }
 
   @media (max-width: 900px) {
@@ -309,6 +311,7 @@ const NavLink = styled(Link)`
   text-transform: uppercase;
   transition: opacity 0.3s ease;
   padding: 8px 0;
+  white-space: nowrap;
 
   &::after {
     content: "";
@@ -347,7 +350,6 @@ const Logo = styled(Link)`
   @media (max-width: 768px) {
     font-size: 27px;
     letter-spacing: 6px;
-
   }
 `;
 
@@ -379,7 +381,6 @@ const IconButton = styled.button`
   justify-content: center;
 
   font-size: 19px;
-
   transition:
     transform 0.3s ease,
     opacity 0.3s ease;
@@ -387,10 +388,6 @@ const IconButton = styled.button`
   &:hover {
     transform: translateY(-2px);
     opacity: 0.65;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 19px;
   }
 `;
 
@@ -404,7 +401,7 @@ const CartCount = styled.span`
   padding: 0 4px;
 
   border-radius: 50px;
-  background: #b89b68;
+  background: #171717;
   color: #fff;
 
   font-size: 9px;
@@ -425,6 +422,7 @@ const MobileMenuButton = styled(IconButton)`
     padding: 5px;
   }
 `;
+
 const DesktopOnly = styled.div`
   display: flex;
 
@@ -442,7 +440,6 @@ const SearchPanel = styled.div`
   top: 100%;
   left: 0;
   width: 100%;
-
   padding: 24px 5%;
 
   background: ${({ $isdark }) => ($isdark ? "#fff" : "#191919")};
@@ -462,8 +459,7 @@ const SearchForm = styled.form`
   align-items: center;
 
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)"};
+    ${({ $isdark }) => ($isdark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.4)")};
 `;
 
 const SearchInput = styled.input`
@@ -471,17 +467,14 @@ const SearchInput = styled.input`
   border: none;
   outline: none;
   background: transparent;
-
   padding: 14px 4px;
 
   color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
-
   font-size: 16px;
   letter-spacing: 1px;
 
   &::placeholder {
-    color: ${({ $isdark }) =>
-      $isdark ? "#888" : "rgba(255,255,255,0.55)"};
+    color: ${({ $isdark }) => ($isdark ? "#888" : "rgba(255,255,255,0.55)")};
   }
 `;
 
@@ -489,7 +482,6 @@ const SearchSubmit = styled.button`
   border: none;
   background: transparent;
   color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
-
   font-size: 20px;
   cursor: pointer;
   padding: 8px;
@@ -502,9 +494,9 @@ const SearchSubmit = styled.button`
 const MobileOverlay = styled.div`
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 10002;
 
-  background: ${({ $isdark }) => ($isdark ? "#f8f7f4" : "#171717")};
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#171717")};
   color: ${({ $isdark }) => ($isdark ? "#171717" : "#fff")};
 
   display: ${({ $open }) => ($open ? "flex" : "none")};
@@ -522,14 +514,14 @@ const MobileMenuHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 65px;
+  margin-bottom: 45px;
 `;
 
 const MobileLogo = styled.div`
   font-family: "Times New Roman", serif;
   font-size: 27px;
   letter-spacing: 3px;
-  margin-top:14px;
+  margin-top: 14px;
   transform: translateY(5px);
 `;
 
@@ -537,7 +529,7 @@ const MobileClose = styled.button`
   border: none;
   background: transparent;
   color: inherit;
-   margin-top:15px;
+  margin-top: 15px;
   font-size: 25px;
   cursor: pointer;
 `;
@@ -582,8 +574,73 @@ const MenuLink = styled(Link)`
   }
 `;
 
-const Linked = styled(Link)`
-color: white;
+/* Déclencheurs des rubriques Homme / Femme / Collections */
+
+const MobileAccordionButton = styled.button`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 19px 0;
+
+  border: none;
+  border-bottom: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.15)"};
+
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  font-family: "Times New Roman", serif;
+  font-size: clamp(25px, 7vw, 38px);
+  letter-spacing: 1px;
+
+  svg {
+    font-size: 19px;
+    transition: transform 0.25s ease;
+    transform: ${({ $expanded }) =>
+      $expanded ? "rotate(180deg)" : "rotate(0deg)"};
+  }
+`;
+
+const MobileSubmenu = styled.div`
+  display: ${({ $expanded }) => ($expanded ? "flex" : "none")};
+  flex-direction: column;
+  gap: 0;
+
+  padding: 8px 0 15px 16px;
+
+  border-bottom: 1px solid
+    ${({ $isdark }) =>
+      $isdark ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.15)"};
+
+  animation: ${fadeSlide} 0.25s ease both;
+`;
+
+const MobileSubmenuLink = styled(Link)`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px 0;
+
+  color: inherit;
+  opacity: 0.78;
+  text-decoration: none;
+
+  font-size: 15px;
+  letter-spacing: 1px;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  svg {
+    font-size: 14px;
+  }
 `;
 
 const MobileFooter = styled.div`
@@ -634,9 +691,7 @@ const getReadableTextColor = (hexColor) => {
   const blue = parseInt(hex.substring(4, 6), 16) / 255;
 
   const linearize = (value) =>
-    value <= 0.04045
-      ? value / 12.92
-      : Math.pow((value + 0.055) / 1.055, 2.4);
+    value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
 
   const luminance =
     0.2126 * linearize(red) +
@@ -647,7 +702,37 @@ const getReadableTextColor = (hexColor) => {
 };
 
 /* =========================
-   COMPONENT
+   DONNÉES DU MENU MOBILE
+========================= */
+
+const mobileMenuData = {
+  Homme: [
+    { label: "Toutes les pièces", path: "/homme?categorie=tout&section=homme" },
+    { label: "Hauts", path: "/homme?categorie=haut&section=homme" },
+    { label: "Bas", path: "/homme?categorie=bas&section=homme" },
+    { label: "Chaussures", path: "/homme?categorie=chaussure&section=homme" },
+  ],
+
+  Femme: [
+    { label: "Toutes les pièces", path: "/femme?categorie=tout&section=femme" },
+    { label: "Hauts", path: "/femme?categorie=haut&section=femme" },
+    { label: "Bas", path: "/femme?categorie=bas&section=femme" },
+    { label: "Robes", path: "/femme?categorie=robe&section=femme" },
+    { label: "Chaussures", path: "/femme?categorie=chaussure&section=femme" },
+  ],
+
+  Collections: [
+    { label: "Nouveautés Homme", path: "/homme?collection=new" },
+    { label: "Nouveautés Femme", path: "/femme?collection=new" },
+    { label: "Promotions Homme", path: "/homme?collection=promo" },
+    { label: "Promotions Femme", path: "/femme?collection=promo" },
+    { label: "Essentiels Homme", path: "/homme" },
+    { label: "Essentiels Femme", path: "/femme" },
+  ],
+};
+
+/* =========================
+   COMPONENT HEADER
 ========================= */
 
 function Header() {
@@ -659,33 +744,27 @@ function Header() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
 
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(null);
+
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
 
   const [topBarVisible, setTopBarVisible] = useState(true);
-
-  // État temporaire de confirmation du panier.
   const [cartFeedback, setCartFeedback] = useState(null);
 
   const $isdark = theme === "dark";
-
   const isHome = location.pathname === "/";
+  const isFavoritesPage = location.pathname === "/favoris";
 
   const totalItems = Array.isArray(ajouter)
-    ? ajouter.reduce(
-        (acc, item) => acc + (Number(item.quantite) || 0),
-        0
-      )
+    ? ajouter.reduce((acc, item) => acc + (Number(item.quantite) || 0), 0)
     : 0;
-
-  const isFavoritesPage = location.pathname === "/favoris";
 
   /* =========================
      HAUTEUR TOP BAR
@@ -694,28 +773,27 @@ function Header() {
   useEffect(() => {
     const root = document.documentElement;
 
-    const previousDesktopValue =
-      root.style.getPropertyValue("--numa-topbar-height");
+    const previousDesktopValue = root.style.getPropertyValue(
+      "--numa-topbar-height",
+    );
 
-    const previousMobileValue =
-      root.style.getPropertyValue("--numa-topbar-height-mobile");
+    const previousMobileValue = root.style.getPropertyValue(
+      "--numa-topbar-height-mobile",
+    );
 
     root.style.setProperty(
       "--numa-topbar-height",
-      topBarVisible ? "50px" : "0px"
+      topBarVisible ? "50px" : "0px",
     );
 
     root.style.setProperty(
       "--numa-topbar-height-mobile",
-      topBarVisible ? "46px" : "0px"
+      topBarVisible ? "46px" : "0px",
     );
 
     return () => {
       if (previousDesktopValue) {
-        root.style.setProperty(
-          "--numa-topbar-height",
-          previousDesktopValue
-        );
+        root.style.setProperty("--numa-topbar-height", previousDesktopValue);
       } else {
         root.style.removeProperty("--numa-topbar-height");
       }
@@ -723,7 +801,7 @@ function Header() {
       if (previousMobileValue) {
         root.style.setProperty(
           "--numa-topbar-height-mobile",
-          previousMobileValue
+          previousMobileValue,
         );
       } else {
         root.style.removeProperty("--numa-topbar-height-mobile");
@@ -742,8 +820,7 @@ function Header() {
       const detail = event.detail || {};
 
       const accentColor =
-        typeof detail.accentColor === "string" &&
-        detail.accentColor.trim()
+        typeof detail.accentColor === "string" && detail.accentColor.trim()
           ? detail.accentColor.trim()
           : "#171717";
 
@@ -835,16 +912,17 @@ function Header() {
   }, [menuOpen]);
 
   /* =========================
-     CLOSE ON ROUTE CHANGE
+     FERMETURE APRÈS NAVIGATION
   ========================= */
 
   useEffect(() => {
     setMenuOpen(false);
+    setMobileExpanded(null);
     setSearchOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   /* =========================
-     SEARCH
+     RECHERCHE
   ========================= */
 
   const handleSearch = (e) => {
@@ -857,30 +935,39 @@ function Header() {
     navigate(`/search?q=${encodeURIComponent(value)}`);
     setSearchValue("");
     setSearchOpen(false);
+    setMenuOpen(false);
   };
 
   /* =========================
-     THEME
+     THÈME
   ========================= */
 
   const toggleTheme = () => {
     const changeTheme =
-      themeContext?.themeToglle ??
-      themeContext?.ToggleTheme ??
-      (() => {});
+      themeContext?.themeToglle ?? themeContext?.ToggleTheme ?? (() => {});
 
     changeTheme();
   };
 
   /* =========================
-     NAVIGATION LINKS
+     MENU MOBILE ACCORDÉON
   ========================= */
 
-  const navLinks = [
+  const toggleMobileSection = (section) => {
+    setMobileExpanded((previous) => (previous === section ? null : section));
+  };
+
+  const closeMobileMenu = () => {
+    setMenuOpen(false);
+    setMobileExpanded(null);
+  };
+
+  /* =========================
+     LIENS DIRECTS
+  ========================= */
+
+  const directMobileLinks = [
     { label: "Accueil", path: "/" },
-    { label: "Homme", path: "/homme" },
-    { label: "Femme", path: "/femme" },
-    { label: "Collections", path: "/collections" },
     { label: "Nouveautés", path: "/new" },
     { label: "Promotions", path: "/promo" },
   ];
@@ -900,8 +987,9 @@ function Header() {
           {cartFeedback ? (
             <CartSuccessMessage key="cart-success">
               <FiCheck />
-              <span>Produit ajouté au panier.
-                <Linked to="/panier">Voir panier</Linked>
+              <span>
+                Produit ajouté au panier.
+                <Link to="/panier">Voir panier</Link>
               </span>
             </CartSuccessMessage>
           ) : (
@@ -910,7 +998,8 @@ function Header() {
                 <TopBarGroup key={group}>
                   <TopBarMessage to="/paiement-3x">
                     <span>NUMA PRIVILEGE</span>
-                    Paiement en 3 fois : profitez maintenant, payez à votre rythme
+                    Paiement en 3 fois : profitez maintenant, payez à votre
+                    rythme
                     <FiArrowUpRight />
                   </TopBarMessage>
 
@@ -955,17 +1044,26 @@ function Header() {
         $topBarVisible={topBarVisible}
       >
         <HeaderInner>
+          {/* NAVIGATION DESKTOP */}
+
           <DesktopNav>
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                $isdark={$isdark}
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            <NavLink to="/" $isdark={$isdark}>
+              Accueil
+            </NavLink>
+
+            {/* Le MegaMenu gère Homme, Femme et Collections */}
+            <MegaMenu />
+
+            <NavLink to="/new" $isdark={$isdark}>
+              Nouveautés
+            </NavLink>
+
+            <NavLink to="/promo" $isdark={$isdark}>
+              Promotions
+            </NavLink>
           </DesktopNav>
+
+          {/* BOUTON MENU MOBILE */}
 
           <MobileMenuButton
             type="button"
@@ -976,9 +1074,13 @@ function Header() {
             <FiMenu />
           </MobileMenuButton>
 
+          {/* LOGO */}
+
           <Logo to="/" $isdark={$isdark}>
             NUMA
           </Logo>
+
+          {/* ACTIONS */}
 
           <HeaderActions>
             <DesktopOnly>
@@ -1030,9 +1132,7 @@ function Header() {
               aria-label="Mon panier"
             >
               <FiShoppingBag />
-              {totalItems > 0 && (
-                <CartCount>{totalItems}</CartCount>
-              )}
+              {totalItems > 0 && <CartCount>{totalItems}</CartCount>}
             </IconButton>
 
             <MobileMenuButton
@@ -1050,10 +1150,7 @@ function Header() {
 
         {searchOpen && (
           <SearchPanel $isdark={$isdark}>
-            <SearchForm
-              onSubmit={handleSearch}
-              $isdark={$isdark}
-            >
+            <SearchForm onSubmit={handleSearch} $isdark={$isdark}>
               <SearchInput
                 type="search"
                 placeholder="Que recherchez-vous ?"
@@ -1085,7 +1182,7 @@ function Header() {
 
           <MobileClose
             type="button"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMobileMenu}
             aria-label="Fermer le menu"
           >
             <FiX />
@@ -1093,55 +1190,116 @@ function Header() {
         </MobileMenuHeader>
 
         <MobileLinks>
-          {navLinks.map((item, index) => (
-            <MenuLink
-              key={item.path}
-              to={item.path}
-              $isdark={$isdark}
-              $open={menuOpen}
-              style={{
-                animationDelay: `${index * 0.07}s`,
-              }}
-            >
-              {item.label}
-              <FiArrowUpRight />
-            </MenuLink>
+          {/* ACCUEIL */}
+
+          <MenuLink
+            to="/"
+            $isdark={$isdark}
+            $open={menuOpen}
+            onClick={closeMobileMenu}
+          >
+            Accueil
+            <FiArrowUpRight />
+          </MenuLink>
+
+          {/* RUBRIQUES AVEC SOUS-MENUS */}
+
+          {Object.entries(mobileMenuData).map(([section, links], index) => (
+            <React.Fragment key={section}>
+              <MobileAccordionButton
+                type="button"
+                $isdark={$isdark}
+                $expanded={mobileExpanded === section}
+                onClick={() => toggleMobileSection(section)}
+                aria-expanded={mobileExpanded === section}
+              >
+                {section}
+                <FiChevronDown />
+              </MobileAccordionButton>
+
+              <MobileSubmenu
+                $isdark={$isdark}
+                $expanded={mobileExpanded === section}
+              >
+                {links.map((link) => (
+                  <MobileSubmenuLink
+                    key={link.path}
+                    to={link.path}
+                    onClick={closeMobileMenu}
+                  >
+                    {link.label}
+                    <FiArrowUpRight />
+                  </MobileSubmenuLink>
+                ))}
+              </MobileSubmenu>
+            </React.Fragment>
           ))}
+
+          {/* LIENS DIRECTS */}
+
+          {directMobileLinks
+            .filter((item) => item.label !== "Accueil")
+            .map((item, index) => (
+              <MenuLink
+                key={item.path}
+                to={item.path}
+                $isdark={$isdark}
+                $open={menuOpen}
+                style={{
+                  animationDelay: `${(index + 4) * 0.07}s`,
+                }}
+                onClick={closeMobileMenu}
+              >
+                {item.label}
+                <FiArrowUpRight />
+              </MenuLink>
+            ))}
+
+          {/* FAVORIS */}
 
           <MenuLink
             to="/favoris"
             $isdark={$isdark}
             $open={menuOpen}
+            onClick={closeMobileMenu}
           >
             Mes favoris
             <FiBookmark />
           </MenuLink>
 
+          {/* COMPTE */}
+
           <MenuLink
             to="/compte"
             $isdark={$isdark}
             $open={menuOpen}
+            onClick={closeMobileMenu}
           >
             Mon compte
             <FiArrowUpRight />
           </MenuLink>
 
+          {/* ESPACE LIVREUR */}
+
           <MenuLink
             to="/admin-livreur"
             $isdark={$isdark}
             $open={menuOpen}
+            onClick={closeMobileMenu}
           >
             Espace livreur
             <FiArrowUpRight />
           </MenuLink>
         </MobileLinks>
 
+        {/* PIED DU MENU */}
+
         <MobileFooter>
-          <MobileFooterLink to="/apropo">
+          <MobileFooterLink to="/apropo" onClick={closeMobileMenu}>
             À propos de NUMA
           </MobileFooterLink>
 
-          <MobileFooterLink to="/paiement-3x">
+          <MobileFooterLink to="/paiement-3x" onClick={closeMobileMenu}>
             Nos moyens de paiement
           </MobileFooterLink>
 
