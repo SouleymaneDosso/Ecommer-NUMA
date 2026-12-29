@@ -748,7 +748,7 @@ function Header() {
 
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(null);
@@ -855,62 +855,79 @@ function Header() {
      SCROLL HEADER
   ========================= */
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+  const lastScrollYRef = useRef(0);
 
-      setScrolled(currentScrollY > 20);
+useEffect(() => {
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY;
 
-      if (currentScrollY < 80) {
-        setHidden(false);
-      } else if (currentScrollY > lastScrollY) {
-        setHidden(true);
-      } else {
-        setHidden(false);
-      }
+    setScrolled(currentScrollY > 20);
 
-      setLastScrollY(currentScrollY);
-    };
+    if (currentScrollY < 80) {
+      setHidden(false);
+    } else if (currentScrollY > lastScrollYRef.current) {
+      setHidden(true);
+    } else {
+      setHidden(false);
+    }
 
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
+    lastScrollYRef.current = currentScrollY;
+  };
+
+  window.addEventListener("scroll", handleScroll, {
+    passive: true,
+  });
+
+  return () => {
+    window.removeEventListener("scroll", handleScroll);
+  };
+}, []);
+
+ /* =========================
+   MOBILE SCROLL LOCK
+========================= */
+
+const savedScrollY = useRef(0);
+
+useEffect(() => {
+  if (!menuOpen) return;
+
+  savedScrollY.current = window.scrollY;
+
+  const body = document.body;
+  const html = document.documentElement;
+
+  const previousBodyStyles = {
+    position: body.style.position,
+    top: body.style.top,
+    left: body.style.left,
+    right: body.style.right,
+    width: body.style.width,
+    overflow: body.style.overflow,
+  };
+
+  const previousHtmlOverflow = html.style.overflow;
+
+  body.style.position = "fixed";
+  body.style.top = `-${savedScrollY.current}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+  body.style.overflow = "hidden";
+
+  html.style.overflow = "hidden";
+
+  return () => {
+    Object.assign(body.style, previousBodyStyles);
+    html.style.overflow = previousHtmlOverflow;
+
+    window.scrollTo({
+      top: savedScrollY.current,
+      left: 0,
+      behavior: "instant",
     });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [lastScrollY]);
-
-  /* =========================
-     MOBILE SCROLL LOCK
-  ========================= */
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const scrollY = window.scrollY;
-
-    const previousBodyStyle = {
-      position: document.body.style.position,
-      top: document.body.style.top,
-      left: document.body.style.left,
-      right: document.body.style.right,
-      width: document.body.style.width,
-      overflow: document.body.style.overflow,
-    };
-
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = "0";
-    document.body.style.right = "0";
-    document.body.style.width = "100%";
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      Object.assign(document.body.style, previousBodyStyle);
-      window.scrollTo(0, scrollY);
-    };
-  }, [menuOpen]);
+  };
+}, [menuOpen]);
 
   /* =========================
      FERMETURE APRÈS NAVIGATION
