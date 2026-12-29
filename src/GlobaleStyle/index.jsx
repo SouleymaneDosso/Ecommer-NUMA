@@ -14,10 +14,10 @@ const StyledGlobalStyle = createGlobalStyle`
     font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
 
-  html {
-    scroll-behavior: smooth;
-    overflow-x: hidden;
-  }
+ html {
+  scroll-behavior: auto;
+  overflow-x: hidden;
+}
 
   body {
     min-height: 100vh;
