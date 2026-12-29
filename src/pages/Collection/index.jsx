@@ -1,15 +1,34 @@
-import {
-  useState,
-  useEffect,
-  Fragment,
-  useRef,
-  useMemo,
-  useCallback,
-} from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 
 import styled, { keyframes } from "styled-components";
 import { FiArrowUpRight } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+
+/* =====================================================
+   CONFIGURATION
+===================================================== */
+
+const API_URL = import.meta.env.VITE_API_URL || "";
+
+const getMediaUrl = (url) => {
+  if (!url || typeof url !== "string") return "";
+  if (/^https?:\/\//i.test(url)) return url;
+
+  return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+};
+
+const normalize = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .trim();
+
+const VALID_GENRES = ["tout", "homme", "femme"];
+
+const VALID_CATEGORIES = ["tout", "haut", "bas", "robe", "chaussure"];
+
+const VALID_COLLECTIONS = ["all", "new", "promo"];
+
+const VALID_SORTS = ["default", "asc", "desc"];
 
 /* =====================================================
    ANIMATIONS
@@ -156,11 +175,13 @@ const GalleryTop = styled.div`
   padding: 35px 3% 25px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 15px;
   animation: ${fadeUp} 0.8s ease both;
 
   @media (max-width: 700px) {
     padding: 25px 3% 18px;
+    flex-wrap: wrap;
   }
 `;
 
@@ -169,6 +190,102 @@ const GalleryLabel = styled.span`
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 2.5px;
+  text-transform: uppercase;
+`;
+
+/* =====================================================
+   FILTERS
+===================================================== */
+
+const Filters = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 3% 25px;
+
+  @media (max-width: 700px) {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 3% 20px;
+  }
+`;
+
+const FilterSelect = styled.select`
+  min-width: 130px;
+  max-width: 190px;
+  padding: 10px 28px 10px 10px;
+  border: 1px solid #dedede;
+  border-radius: 0;
+  outline: none;
+  background: #fff;
+  color: #080808;
+  font-size: 9px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:focus {
+    border-color: #080808;
+  }
+
+  @media (max-width: 600px) {
+    min-width: 0;
+    flex: 1 1 calc(50% - 8px);
+    max-width: none;
+    font-size: 8px;
+  }
+`;
+
+const SearchInput = styled.input`
+  min-width: 150px;
+  max-width: 210px;
+  padding: 10px;
+  border: 1px solid #dedede;
+  border-radius: 0;
+  outline: none;
+  background: #fff;
+  color: #080808;
+  font-size: 16px;
+
+  &:focus {
+    border-color: #080808;
+  }
+
+  @media (max-width: 600px) {
+    min-width: 100%;
+    max-width: none;
+    order: 2;
+  }
+`;
+
+const ResetButton = styled.button`
+  padding: 10px 12px;
+  border: 1px solid #080808;
+  background: #080808;
+  color: #fff;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #fff;
+    color: #080808;
+  }
+
+  @media (max-width: 600px) {
+    flex: 1;
+  }
+`;
+
+const ResultCount = styled.div`
+  padding: 0 3% 20px;
+  color: #777;
+  font-size: 9px;
+  letter-spacing: 1px;
   text-transform: uppercase;
 `;
 
@@ -527,11 +644,18 @@ const Skeleton = styled.div`
 
 export default function Collection() {
   const navigate = useNavigate();
-  const API_URL = import.meta.env.VITE_API_URL || "";
+  const location = useLocation();
 
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Filtres
+  const [genre, setGenre] = useState("tout");
+  const [category, setCategory] = useState("tout");
+  const [collection, setCollection] = useState("all");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("default");
 
   const [heroProgress, setHeroProgress] = useState(0);
   const [productProgress, setProductProgress] = useState({});
@@ -545,18 +669,179 @@ export default function Collection() {
   const carouselRefs = useRef({});
 
   /* =====================================================
+     SYNCHRONISATION URL -> FILTRES
+  ===================================================== */
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+
+    const requestedGenre = normalize(params.get("genre"));
+    const requestedCategory = normalize(params.get("categorie"));
+    const requestedCollection = normalize(params.get("collection"));
+    const requestedSearch = params.get("recherche") || "";
+    const requestedSort = normalize(params.get("tri"));
+
+    setGenre(VALID_GENRES.includes(requestedGenre) ? requestedGenre : "tout");
+
+    setCategory(
+      VALID_CATEGORIES.includes(requestedCategory) ? requestedCategory : "tout",
+    );
+
+    setCollection(
+      VALID_COLLECTIONS.includes(requestedCollection)
+        ? requestedCollection
+        : "all",
+    );
+
+    setSearch(requestedSearch);
+
+    setSort(VALID_SORTS.includes(requestedSort) ? requestedSort : "default");
+  }, [location.search]);
+
+  /* =====================================================
+     SYNCHRONISATION FILTRES -> URL
+  ===================================================== */
+
+  const updateUrlFilters = useCallback(
+    (nextFilters) => {
+      const params = new URLSearchParams(location.search);
+
+      params.set("section", "collection");
+
+      if (nextFilters.genre && nextFilters.genre !== "tout") {
+        params.set("genre", nextFilters.genre);
+      } else {
+        params.delete("genre");
+      }
+
+      if (nextFilters.category && nextFilters.category !== "tout") {
+        params.set("categorie", nextFilters.category);
+      } else {
+        params.delete("categorie");
+      }
+
+      if (nextFilters.collection && nextFilters.collection !== "all") {
+        params.set("collection", nextFilters.collection);
+      } else {
+        params.delete("collection");
+      }
+
+      if (nextFilters.search?.trim()) {
+        params.set("recherche", nextFilters.search.trim());
+      } else {
+        params.delete("recherche");
+      }
+
+      if (nextFilters.sort && nextFilters.sort !== "default") {
+        params.set("tri", nextFilters.sort);
+      } else {
+        params.delete("tri");
+      }
+
+      const query = params.toString();
+
+      navigate(
+        {
+          pathname: location.pathname,
+          search: query ? `?${query}` : "",
+        },
+        { replace: true },
+      );
+    },
+    [location.pathname, location.search, navigate],
+  );
+
+  const changeGenre = (value) => {
+    const next = VALID_GENRES.includes(value) ? value : "tout";
+
+    setGenre(next);
+
+    updateUrlFilters({
+      genre: next,
+      category,
+      collection,
+      search,
+      sort,
+    });
+  };
+
+  const changeCategory = (value) => {
+    const next = VALID_CATEGORIES.includes(value) ? value : "tout";
+
+    setCategory(next);
+
+    updateUrlFilters({
+      genre,
+      category: next,
+      collection,
+      search,
+      sort,
+    });
+  };
+
+  const changeCollection = (value) => {
+    const next = VALID_COLLECTIONS.includes(value) ? value : "all";
+
+    setCollection(next);
+
+    updateUrlFilters({
+      genre,
+      category,
+      collection: next,
+      search,
+      sort,
+    });
+  };
+
+  const changeSearch = (value) => {
+    setSearch(value);
+
+    updateUrlFilters({
+      genre,
+      category,
+      collection,
+      search: value,
+      sort,
+    });
+  };
+
+  const changeSort = (value) => {
+    const next = VALID_SORTS.includes(value) ? value : "default";
+
+    setSort(next);
+
+    updateUrlFilters({
+      genre,
+      category,
+      collection,
+      search,
+      sort: next,
+    });
+  };
+
+  const resetFilters = () => {
+    setGenre("tout");
+    setCategory("tout");
+    setCollection("all");
+    setSearch("");
+    setSort("default");
+
+    updateUrlFilters({
+      genre: "tout",
+      category: "tout",
+      collection: "all",
+      search: "",
+      sort: "default",
+    });
+  };
+
+  /* =====================================================
      MEDIA URL
   ===================================================== */
 
-  const getImageUrl = useCallback(
-    (url) => {
-      if (!url) return "";
-      if (url.startsWith("http")) return url;
-
-      return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
-    },
-    [API_URL],
-  );
+  const getImageUrl = useCallback((url) => {
+    return getMediaUrl(url);
+  }, []);
 
   /* =====================================================
      FETCH PRODUCTS + VIDEOS
@@ -631,7 +916,7 @@ export default function Collection() {
     return () => {
       mounted = false;
     };
-  }, [API_URL]);
+  }, []);
 
   /* =====================================================
      CAMPAIGN IMAGES
@@ -650,6 +935,55 @@ export default function Collection() {
 
     return campaignImages[0] || null;
   }, [campaignImages]);
+
+  /* =====================================================
+     FILTRAGE DES PRODUITS
+  ===================================================== */
+
+  const filteredProducts = useMemo(() => {
+    let result = [...products];
+
+    // Genre
+    if (genre !== "tout") {
+      result = result.filter((product) => normalize(product.genre) === genre);
+    }
+
+    // Catégorie
+    if (category !== "tout") {
+      result = result.filter(
+        (product) => normalize(product.categorie) === category,
+      );
+    }
+
+    // Collection
+    if (collection === "new") {
+      result = result.filter((product) => normalize(product.badge) === "new");
+    }
+
+    if (collection === "promo") {
+      result = result.filter((product) => normalize(product.badge) === "promo");
+    }
+
+    // Recherche
+    if (search.trim()) {
+      const query = normalize(search);
+
+      result = result.filter((product) =>
+        normalize(product.title).includes(query),
+      );
+    }
+
+    // Tri
+    if (sort === "asc") {
+      result.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    }
+
+    if (sort === "desc") {
+      result.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    }
+
+    return result;
+  }, [products, genre, category, collection, search, sort]);
 
   /* =====================================================
      VIDEOS ASSOCIATED WITH PRODUCTS
@@ -862,17 +1196,92 @@ export default function Collection() {
           <GalleryLabel>Maison NUMA</GalleryLabel>
         </GalleryTop>
 
+        {/* FILTERS */}
+
+        <Filters>
+          <FilterSelect
+            aria-label="Filtrer par genre"
+            value={genre}
+            onChange={(event) => changeGenre(event.target.value)}
+          >
+            <option value="tout">Tous les genres</option>
+            <option value="homme">Homme</option>
+            <option value="femme">Femme</option>
+          </FilterSelect>
+
+          <FilterSelect
+            aria-label="Filtrer par catégorie"
+            value={category}
+            onChange={(event) => changeCategory(event.target.value)}
+          >
+            <option value="tout">Toutes les catégories</option>
+            <option value="haut">Hauts</option>
+            <option value="bas">Bas</option>
+            <option value="robe">Robes</option>
+            <option value="chaussure">Chaussures</option>
+          </FilterSelect>
+
+          <FilterSelect
+            aria-label="Filtrer par collection"
+            value={collection}
+            onChange={(event) => changeCollection(event.target.value)}
+          >
+            <option value="all">Toutes les pièces</option>
+            <option value="new">Nouveautés</option>
+            <option value="promo">Promotions</option>
+          </FilterSelect>
+
+          <FilterSelect
+            aria-label="Trier les produits"
+            value={sort}
+            onChange={(event) => changeSort(event.target.value)}
+          >
+            <option value="default">Ordre par défaut</option>
+            <option value="asc">Prix croissant</option>
+            <option value="desc">Prix décroissant</option>
+          </FilterSelect>
+
+          <SearchInput
+            type="search"
+            placeholder="Rechercher une pièce..."
+            aria-label="Rechercher un produit"
+            value={search}
+            onChange={(event) => changeSearch(event.target.value)}
+          />
+
+          <ResetButton onClick={resetFilters}>Tout effacer</ResetButton>
+        </Filters>
+
+        {products.length > 0 && (
+          <ResultCount>
+            {filteredProducts.length} pièce
+            {filteredProducts.length > 1 ? "s" : ""} disponible
+            {filteredProducts.length > 1 ? "s" : ""}
+          </ResultCount>
+        )}
+
         {products.length === 0 ? (
           <EmptyState>
             <h2>Aucune pièce disponible.</h2>
             <p>La collection sera bientôt disponible.</p>
           </EmptyState>
+        ) : filteredProducts.length === 0 ? (
+          <EmptyState>
+            <h2>Aucun résultat.</h2>
+            <p>
+              Aucune pièce ne correspond à ces filtres. Essayez de modifier
+              votre sélection.
+            </p>
+            <ResetButton onClick={resetFilters}>
+              Réinitialiser les filtres
+            </ResetButton>
+          </EmptyState>
         ) : (
           <>
-            {/* PRODUITS : GRILLE INDÉPENDANTE */}
+            {/* PRODUITS */}
 
             <Grid>
-              {products.map((product) => (
+              {filteredProducts.map((product) => (
                 <ProductCard
                   key={product._id}
                   onClick={() => navigate(`/produit/${product._id}`)}
@@ -927,9 +1336,11 @@ export default function Collection() {
                   )}
                 </ProductCard>
               ))}
+
+             
             </Grid>
 
-            {/* VIDÉO : SECTION INDÉPENDANTE */}
+            {/* VIDEO */}
 
             {activeVideo && !videoError && (
               <VideoSection>
@@ -968,8 +1379,6 @@ export default function Collection() {
                 <VideoProgressFill $progress={videoProgress} />
               </VideoProgress>
             )}
-
-            {/* IMAGE ÉDITORIALE */}
           </>
         )}
       </Container>

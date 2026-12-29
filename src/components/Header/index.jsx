@@ -721,14 +721,15 @@ const mobileMenuData = {
     { label: "Chaussures", path: "/femme?categorie=chaussure&section=femme" },
   ],
 
-  Collections: [
-    { label: "Nouveautés Homme", path: "/homme?collection=new" },
-    { label: "Nouveautés Femme", path: "/femme?collection=new" },
-    { label: "Promotions Homme", path: "/homme?collection=promo" },
-    { label: "Promotions Femme", path: "/femme?collection=promo" },
-    { label: "Essentiels Homme", path: "/homme" },
-    { label: "Essentiels Femme", path: "/femme" },
-  ],
+ Collections: [
+  { label: "Toutes les collections", path: "/collections?section=collection" },
+  { label: "Nouveautés Homme", path: "/collections?genre=homme&collection=new&section=collection" },
+  { label: "Nouveautés Femme", path: "/collections?genre=femme&collection=new&section=collection" },
+  { label: "Promotions Homme", path: "/collections?genre=homme&collection=promo&section=collection" },
+  { label: "Promotions Femme", path: "/collections?genre=femme&collection=promo&section=collection" },
+  { label: "Essentiels Homme", path: "/collections?genre=homme&section=collection" },
+  { label: "Essentiels Femme", path: "/collections?genre=femme&section=collection" },
+],
 };
 
 /* =========================

@@ -1798,7 +1798,7 @@ export default function HomePremium() {
               {
                 icon: <FaUndo />,
                 title: "Accompagnement",
-                text: "Notre équipe reste disponible pour vous guider avant et après votre commande.",
+                text: "Notre équipe reste disponible pour vous guider avant et après votre commande 24/24.",
               },
             ].map((item, index) => (
               <Reveal key={item.title} delay={index * 0.12}>

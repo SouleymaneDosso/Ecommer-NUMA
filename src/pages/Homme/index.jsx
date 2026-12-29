@@ -20,7 +20,7 @@ import {
   FiCheck,
 } from "react-icons/fi";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ThemeContext } from "../../Utils/Context";
 import Boutonsfavoris from "../../components/Boutonsfavoris";
 
@@ -509,6 +509,7 @@ const FilterPanel = styled.div`
   color: ${({ $isdark }) => ($isdark ? "#fff" : "#111")};
 
   animation: ${fadeIn} 0.25s ease;
+
   @media (max-width: 600px) {
     width: min(100%, 100%);
   }
@@ -689,7 +690,6 @@ const PanelFooter = styled.div`
   gap: 10px;
 
   padding: 12px 20px;
-
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 
   background: ${({ $isdark }) => ($isdark ? "#141414" : "#fff")};
@@ -872,6 +872,7 @@ const ModalButton = styled.button`
 
 export default function Homme() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
@@ -900,6 +901,44 @@ export default function Homme() {
   const [videoError, setVideoError] = useState(false);
 
   /* =======================================================
+     SYNCHRONISATION AVEC LES PARAMÈTRES DE L'URL
+
+     Exemples :
+     /homme?categorie=haut&section=homme
+     /homme?categorie=bas&section=homme
+     /homme?collection=new
+     /homme?collection=promo
+  ======================================================= */
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+
+    const categorieParam = params.get("categorie");
+    const collectionParam = params.get("collection");
+
+    const validCategories = ["tout", "haut", "bas", "robe", "chaussure"];
+
+    const validCollections = ["all", "new", "promo"];
+
+    const nextFilter = validCategories.includes(categorieParam)
+      ? categorieParam
+      : "tout";
+
+    const nextCollection = validCollections.includes(collectionParam)
+      ? collectionParam
+      : "all";
+
+    setFilter(nextFilter);
+    setCollectionView(nextCollection);
+
+    // On repart sur un affichage propre à chaque navigation du Header.
+    setSort("default");
+    setSearch("");
+    setLimit(12);
+    setShowFilters(false);
+  }, [location.search]);
+
+  /* =======================================================
      FETCH PRODUITS + VIDÉOS
   ======================================================= */
 
@@ -926,11 +965,8 @@ export default function Homme() {
       if (p.status === "fulfilled") {
         const data = Array.isArray(p.value) ? p.value : [];
 
-        // Tous les produits sont conservés pour retrouver
-        // les produits associés aux vidéos.
         setAllProducts(data);
 
-        // Produits visibles dans la collection Homme.
         const valid = data.filter(
           (product) =>
             product.images?.length &&
@@ -1216,6 +1252,10 @@ export default function Homme() {
         (p) => p.categorie?.toLowerCase().trim() === "bas",
       ).length,
 
+      robe: collectionProducts.filter(
+        (p) => p.categorie?.toLowerCase().trim() === "robe",
+      ).length,
+
       chaussure: collectionProducts.filter(
         (p) => p.categorie?.toLowerCase().trim() === "chaussure",
       ).length,
@@ -1227,6 +1267,7 @@ export default function Homme() {
     { value: "tout", label: "Toutes les pièces" },
     { value: "haut", label: "Hauts" },
     { value: "bas", label: "Bas" },
+    { value: "robe", label: "Robes" },
     { value: "chaussure", label: "Chaussures" },
   ];
 
@@ -1682,7 +1723,7 @@ export default function Homme() {
                     }}
                   >
                     <span>{category.label}</span>
-                    <small>{categoryCounts[category.value]} pièces</small>
+                    <small>{categoryCounts[category.value] || 0} pièces</small>
                   </CategoryItem>
                 ))}
               </CategoryList>
