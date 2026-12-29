@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState,useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css } from "styled-components";
 
@@ -921,11 +921,7 @@ useEffect(() => {
     Object.assign(body.style, previousBodyStyles);
     html.style.overflow = previousHtmlOverflow;
 
-    window.scrollTo({
-      top: savedScrollY.current,
-      left: 0,
-      behavior: "instant",
-    });
+   window.scrollTo(0, savedScrollY.current);
   };
 }, [menuOpen]);
 
