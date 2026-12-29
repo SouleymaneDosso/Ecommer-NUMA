@@ -533,7 +533,6 @@ createRoot(document.getElementById("root")).render(
       <GlobalNotifications />
       <ToggleTheme>
         <Panier>
-          <GlobalStyle />
           <SEO />
           <Avantpremiere />
           <Routes>
