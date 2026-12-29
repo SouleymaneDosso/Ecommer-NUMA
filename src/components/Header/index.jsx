@@ -921,7 +921,11 @@ useEffect(() => {
     Object.assign(body.style, previousBodyStyles);
     html.style.overflow = previousHtmlOverflow;
 
-   window.scrollTo(0, savedScrollY.current);
+    window.scrollTo({
+      top: savedScrollY.current,
+      left: 0,
+      behavior: "instant",
+    });
   };
 }, [menuOpen]);
 
