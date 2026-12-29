@@ -468,7 +468,7 @@ const PublicLayout = ({ children }) => {
           right: 20,
         }}
       />
-      <ScrollToTop />
+      
       <GlobalStyle heroPage={heroPage} />
       <Header />
       <main>{children}</main>
@@ -528,6 +528,7 @@ const SEO = () => {
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Router>
+      <ScrollToTop />
       <VisitorTracking />
       <GlobalNotifications />
       <ToggleTheme>
