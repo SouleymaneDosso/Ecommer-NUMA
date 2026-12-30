@@ -14,6 +14,7 @@ import { ThemeContext } from "../../Utils/Context";
 import {
   motion,
   AnimatePresence,
+  useScroll,
   useReducedMotion,
 } from "motion/react";
 
@@ -66,17 +67,8 @@ const Page = styled.main`
   background: var(--paper);
   color: var(--ink);
   width: 100%;
-  height: 100svh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  overscroll-behavior-y: contain;
-  scrollbar-width: none;
+  overflow: hidden;
   transition: background .35s, color .35s;
-  &::-webkit-scrollbar { display: none; }
-  > section { scroll-snap-align: start; scroll-snap-stop: always; }
-  @media (prefers-reduced-motion: reduce) { scroll-behavior: auto; }
   * { box-sizing: border-box; }
   img { max-width: 100%; }
   @media (prefers-reduced-motion: reduce) {
@@ -132,8 +124,6 @@ const SectionHeading = styled.div`
 
 const Section = styled.section`
   padding: 115px 0;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   @media (max-width: 700px) { padding: 75px 0; }
 `;
 
@@ -171,8 +161,6 @@ function Reveal({ children, delay = 0, y = 65, className }) {
 /* ---------------------------------- HERO ---------------------------------- */
 
 const Hero = styled.section`
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   position: relative;
   width: 100%;
   height: 90svh;
@@ -197,26 +185,19 @@ const Hero = styled.section`
 
 /* -------------------------- HOMME / FEMME -------------------------- */
 
-/*
- * La section extérieure fournit la distance de scroll.
- * Le panneau intérieur reste toujours à 100svh.
- * Chaque image occupe une portion égale de la progression.
- */
 const UniverseExperience = styled.section`
   position: relative;
   height: 100svh;
-  min-height: 560px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   background: #111;
 `;
 
 const UniverseSticky = styled.div`
-  position: relative;
+  position: sticky;
+  top: 0;
   height: 100svh;
+  min-height: 520px;
   overflow: hidden;
   background: #111;
-  isolation: isolate;
 `;
 
 const UniverseImageLink = styled(Link)`
@@ -231,8 +212,11 @@ const UniverseImageLink = styled(Link)`
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, rgba(0,0,0,.42), transparent 48%),
-      linear-gradient(90deg, rgba(0,0,0,.18), transparent 55%);
+    background: linear-gradient(
+      0deg,
+      rgba(0,0,0,.35),
+      transparent 45%
+    );
     pointer-events: none;
   }
 `;
@@ -271,7 +255,11 @@ const UniverseNavigation = styled.div`
     text-align: left;
     transition: color .35s;
   }
-  button.active { color: white; }
+
+  button.active {
+    color: white;
+  }
+
   button::before {
     content: "";
     position: absolute;
@@ -281,28 +269,16 @@ const UniverseNavigation = styled.div`
     width: 1px;
     background: rgba(255,255,255,.25);
   }
-  button.active::before { width: 2px; background: white; }
-`;
 
-const UniverseCounter = styled.div`
-  position: absolute;
-  z-index: 5;
-  right: 4.5%;
-  bottom: 38px;
-  color: rgba(255,255,255,.9);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 10px;
-  letter-spacing: 2px;
-  span { width: 48px; height: 1px; background: rgba(255,255,255,.55); }
+  button.active::before {
+    width: 2px;
+    background: white;
+  }
 `;
 
 /* ------------------------------ COLLECTION ------------------------------ */
 
 const CollectionExperience = styled.section`
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   position: relative;
   padding: 100px 0 105px;
   overflow: hidden;
@@ -394,8 +370,6 @@ const Campaign = styled.section`
 /* --------------------------------- VIDEOS -------------------------------- */
 
 const VideoSection = styled.section`
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   width: 100%; padding: 0; margin: 0; overflow: hidden;
   .video-shell { position: relative; width: 100%; height: 100svh; min-height: 500px; overflow: hidden; background: #171715; }
   video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -423,8 +397,6 @@ const VideoSection = styled.section`
 /* ------------------------------ BEST SELLERS ----------------------------- */
 
 const BestsellerSection = styled.section`
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   width: 100%;
   background: ${({ $dark }) => ($dark ? "black" : "#fff")};
   .best-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
@@ -477,7 +449,6 @@ export default function HomePremium() {
 
   const [slide, setSlide] = useState(0);
   const [universe, setUniverse] = useState("homme");
-  const [universeFrameIndex, setUniverseFrameIndex] = useState(0);
   const [collectionIndex, setCollectionIndex] = useState(0);
   const [videoGenre, setVideoGenre] = useState("homme");
   const [videoIndex, setVideoIndex] = useState(0);
@@ -487,6 +458,7 @@ export default function HomePremium() {
   const { theme } = useContext(ThemeContext);
   const isDark = theme === "light";
   const videoRef = useRef(null);
+  const universeRef = useRef(null);
   const collectionRailRef = useRef(null);
   const reduceMotion = useReducedMotion();
 
@@ -556,42 +528,16 @@ export default function HomePremium() {
     [products]
   );
 
-  /*
-   * Une frame par produit, dans l'ordre Homme puis Femme.
-   * On utilise la première photo de chaque produit, comme dans les cartes
-   * de la boutique. Le scroll parcourt toutes ces frames.
-   */
-  const universeFrames = useMemo(() => {
-    const makeFrames = (list, genre) =>
-      list
-        .filter((product) => product?.images?.[0]?.url)
-        .map((product) => ({
-          genre,
-          product,
-          image: media(product.images[0].url),
-          alt: `${product.title || "Collection"} ${genre} NUMA`,
-        }));
-
-    return [
-      ...makeFrames(menProducts, "homme"),
-      ...makeFrames(womenProducts, "femme"),
-    ];
-  }, [menProducts, womenProducts]);
-
-  const menFrameCount = useMemo(
-    () => universeFrames.filter((frame) => frame.genre === "homme").length,
-    [universeFrames]
-  );
-
-  const activeUniverseFrame =
-    universeFrames[Math.min(universeFrameIndex, Math.max(0, universeFrames.length - 1))];
-
   const focusProducts = useMemo(() => {
     const ids = new Set(bestSellers.map((p) => String(p._id)));
     return products
       .filter((p) => !isPreorder(p) && p.images?.[0]?.url && !ids.has(String(p._id)))
       .slice(0, 8);
   }, [products, bestSellers]);
+
+  const universeProducts = universe === "homme" ? menProducts : womenProducts;
+  const universeProduct = universeProducts[0];
+  const universeImage = media(universeProduct?.images?.[0]?.url);
 
   const activeCollectionProduct = focusProducts[collectionIndex] || focusProducts[0];
   const collectionColor = getGarmentColor(activeCollectionProduct);
@@ -617,16 +563,40 @@ export default function HomePremium() {
   const activeVideos = videosByGenre[videoGenre] || [];
   const activeVideo = activeVideos[videoIndex];
 
-  /* ---------------- UNIVERS HOMME / FEMME ---------------- */
-  const universeSteps = Math.max(1, universeFrames.length);
 
-  const selectUniverse = (value) => {
-    const firstIndex = universeFrames.findIndex((frame) => frame.genre === value);
-    if (firstIndex >= 0) {
-      setUniverse(value);
-      setUniverseFrameIndex(firstIndex);
-    }
-  };
+/* ---------------- SCROLL HOMME / FEMME ---------------- */
+
+const { scrollYProgress: universeProgress } = useScroll({
+  target: universeRef,
+  offset: ["start start", "end end"],
+});
+
+useEffect(() => {
+  return universeProgress.on("change", (value) => {
+    setUniverse(value >= 0.2 ? "femme" : "homme");
+  });
+}, [universeProgress]);
+
+const selectUniverse = (value) => {
+  setUniverse(value);
+
+  const section = universeRef.current;
+  if (!section) return;
+
+  const top =
+    window.scrollY + section.getBoundingClientRect().top;
+
+  // Position correspondant au changement d'univers
+  const target =
+    value === "homme"
+      ? top + 2
+      : top + window.innerHeight * 0.15;
+
+  window.scrollTo({
+    top: target,
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
+};
 
   /* Slider Hero */
   useEffect(() => {
@@ -747,62 +717,58 @@ export default function HomePremium() {
         </Container>
       </section>
 
-      {/* UNIVERS HOMME / FEMME */}
-      <UniverseExperience $steps={universeSteps}>
-        <UniverseSticky>
-          {activeUniverseFrame ? (
-            <AnimatePresence mode="wait">
-              <UniverseImageLink
-                key={`${activeUniverseFrame.genre}-${activeUniverseFrame.product._id}-${universeFrameIndex}`}
-                to={activeUniverseFrame.genre === "homme" ? "/homme" : "/femme"}
-                aria-label={
-                  activeUniverseFrame.genre === "homme"
-                    ? "Découvrir la collection Homme"
-                    : "Découvrir la collection Femme"
-                }
-              >
-                <UniverseImage
-                  src={activeUniverseFrame.image}
-                  alt={activeUniverseFrame.alt}
-                  initial={reduceMotion ? false : { opacity: 0, scale: 1.035 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduceMotion ? 0 : .45, ease: "easeOut" }}
-                />
-              </UniverseImageLink>
-            </AnimatePresence>
-          ) : (
-            <div style={{ position: "absolute", inset: 0, background: "#171717" }} />
-          )}
+     {/* UNIVERS HOMME / FEMME */}
 
-          <UniverseNavigation>
-            <button
-              className={universe === "homme" ? "active" : ""}
-              onClick={() => selectUniverse("homme")}
-              aria-label="Afficher Homme"
-              aria-pressed={universe === "homme"}
-            >
-              HOMME
-            </button>
-            <button
-              className={universe === "femme" ? "active" : ""}
-              onClick={() => selectUniverse("femme")}
-              aria-label="Afficher Femme"
-              aria-pressed={universe === "femme"}
-            >
-              FEMME
-            </button>
-          </UniverseNavigation>
+<UniverseExperience ref={universeRef}>
+  <UniverseSticky>
 
-          {universeFrames.length > 0 && (
-            <UniverseCounter>
-              {String(universeFrameIndex + 1).padStart(2, "0")}
-              <span />
-              {String(universeFrames.length).padStart(2, "0")}
-            </UniverseCounter>
-          )}
-        </UniverseSticky>
-      </UniverseExperience>
+    <AnimatePresence mode="wait">
+      {universeImage && (
+        <UniverseImageLink
+          key={universe}
+          to={universe === "homme" ? "/homme" : "/femme"}
+          aria-label={
+            universe === "homme"
+              ? "Découvrir la collection Homme"
+              : "Découvrir la collection Femme"
+          }
+        >
+          <UniverseImage
+            src={universeImage}
+            alt={
+              universe === "homme"
+                ? "Collection Homme NUMA"
+                : "Collection Femme NUMA"
+            }
+            initial={{ opacity: 0, scale: 1.035 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+          />
+        </UniverseImageLink>
+      )}
+    </AnimatePresence>
+
+    <UniverseNavigation>
+      <button
+        className={universe === "homme" ? "active" : ""}
+        onClick={() => selectUniverse("homme")}
+        aria-label="Afficher Homme"
+      >
+        HOMME
+      </button>
+
+      <button
+        className={universe === "femme" ? "active" : ""}
+        onClick={() => selectUniverse("femme")}
+        aria-label="Afficher Femme"
+      >
+        FEMME
+      </button>
+    </UniverseNavigation>
+
+  </UniverseSticky>
+</UniverseExperience>
 
       {/* COLLECTION : SNAP HORIZONTAL, IMAGE ACTIVE SURÉLEVÉE */}
       <CollectionExperience $color={collectionColor}>
@@ -846,7 +812,7 @@ export default function HomePremium() {
         )}
       </CollectionExperience>
 
-      {/* PROMOTIONS */}
+      {/* PROMOTIONS : FOND SELON LE VÊTEMENT PROMOTIONNEL */}
       <Campaign $color={getGarmentColor(promotionProduct)}>
         <motion.div
           className="visual"
