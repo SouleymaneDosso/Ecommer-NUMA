@@ -131,6 +131,10 @@ function GlobalNotifications() {
   };
 
   useEffect(() => {
+  window.history.scrollRestoration = "manual";
+}, []);
+
+  useEffect(() => {
     const handleNouveauMessage = (data) => {
       if (!data?.commandeId || !data?.nouveauMessage) {
         return;
