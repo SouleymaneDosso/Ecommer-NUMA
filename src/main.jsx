@@ -129,10 +129,7 @@ function GlobalNotifications() {
       // Le son est optionnel : on ne bloque jamais la notification.
     }
   };
-
-  useEffect(() => {
-  window.history.scrollRestoration = "manual";
-}, []);
+  
 
   useEffect(() => {
     const handleNouveauMessage = (data) => {
