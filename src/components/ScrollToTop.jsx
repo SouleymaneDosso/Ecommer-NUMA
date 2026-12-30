@@ -1,40 +1,42 @@
-import { useLayoutEffect, useEffect, useRef } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
 
-// Stockage des positions de scroll par page
-const scrollPositions = new Map();
+import { useLayoutEffect, useRef } from "react";
+import {
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
+
+const positions = new Map();
 
 export default function ScrollToTop() {
   const location = useLocation();
   const navigationType = useNavigationType();
+
   const currentKey = useRef(location.key);
 
-  // Enregistrer continuellement la position de la page actuelle
-  useEffect(() => {
-    const saveScrollPosition = () => {
-      scrollPositions.set(currentKey.current, window.scrollY);
-    };
-
-    window.addEventListener("scroll", saveScrollPosition, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("scroll", saveScrollPosition);
-    };
-  }, []);
-
   useLayoutEffect(() => {
-    // Mémoriser la nouvelle page active
-    currentKey.current = location.key;
-
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
 
+    const savePosition = () => {
+      positions.set(currentKey.current, window.scrollY);
+    };
+
+    // Sauvegarder la position avant de quitter la page
+    window.addEventListener("pagehide", savePosition);
+
+    return () => {
+      savePosition();
+      window.removeEventListener("pagehide", savePosition);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    currentKey.current = location.key;
+
     if (navigationType === "POP") {
-      // Retour ou navigation avant : restaurer l'ancienne position
-      const savedPosition = scrollPositions.get(location.key) ?? 0;
+      // Retour ou suivant : retrouver la position précédente
+      const savedPosition = positions.get(location.key) ?? 0;
 
       requestAnimationFrame(() => {
         window.scrollTo({
@@ -44,8 +46,8 @@ export default function ScrollToTop() {
         });
       });
     } else {
-      // Nouvelle navigation : commencer en haut
-      scrollPositions.set(location.key, 0);
+      // Nouvelle navigation : toujours commencer en haut
+      positions.set(location.key, 0);
 
       window.scrollTo({
         top: 0,
