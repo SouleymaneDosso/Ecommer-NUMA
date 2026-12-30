@@ -573,7 +573,7 @@ const { scrollYProgress: universeProgress } = useScroll({
 
 useEffect(() => {
   return universeProgress.on("change", (value) => {
-    setUniverse(value >= 0.2 ? "femme" : "homme");
+    setUniverse(value >= 0.1 ? "femme" : "homme");
   });
 }, [universeProgress]);
 
