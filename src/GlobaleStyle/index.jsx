@@ -16,12 +16,12 @@ const StyledGlobalStyle = createGlobalStyle`
 
 html {
   scroll-behavior: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-  body {
-    min-height: 100vh;
-    overflow-x: hidden;
+body {
+  min-height: 100vh;
+  overflow-x: clip;
 
     /* Le décalage suit automatiquement l'état du bandeau */
     padding-top: ${({ $hero }) =>
