@@ -187,7 +187,7 @@ const Hero = styled.section`
 
 const UniverseExperience = styled.section`
   position: relative;
-  height: 200svh;
+  height: 100svh;
   background: #111;
 `;
 
@@ -198,6 +198,27 @@ const UniverseSticky = styled.div`
   min-height: 520px;
   overflow: hidden;
   background: #111;
+`;
+
+const UniverseImageLink = styled(Link)`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  cursor: pointer;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      0deg,
+      rgba(0,0,0,.35),
+      transparent 45%
+    );
+    pointer-events: none;
+  }
 `;
 
 const UniverseImage = styled(motion.img)`
@@ -220,6 +241,7 @@ const UniverseNavigation = styled.div`
   flex-direction: column;
   gap: 27px;
   padding-left: 25px;
+
   button {
     position: relative;
     border: 0;
@@ -233,7 +255,11 @@ const UniverseNavigation = styled.div`
     text-align: left;
     transition: color .35s;
   }
-  button.active { color: white; }
+
+  button.active {
+    color: white;
+  }
+
   button::before {
     content: "";
     position: absolute;
@@ -243,7 +269,11 @@ const UniverseNavigation = styled.div`
     width: 1px;
     background: rgba(255,255,255,.25);
   }
-  button.active::before { width: 2px; background: white; }
+
+  button.active::before {
+    width: 2px;
+    background: white;
+  }
 `;
 
 /* ------------------------------ COLLECTION ------------------------------ */
@@ -533,28 +563,40 @@ export default function HomePremium() {
   const activeVideos = videosByGenre[videoGenre] || [];
   const activeVideo = activeVideos[videoIndex];
 
-  /* Le scroll de la section Homme/Femme fait basculer l'univers à mi-parcours */
-  const { scrollYProgress: universeProgress } = useScroll({
-    target: universeRef,
-    offset: ["start start", "end end"],
+
+/* ---------------- SCROLL HOMME / FEMME ---------------- */
+
+const { scrollYProgress: universeProgress } = useScroll({
+  target: universeRef,
+  offset: ["start start", "end end"],
+});
+
+useEffect(() => {
+  return universeProgress.on("change", (value) => {
+    setUniverse(value >= 0.5 ? "femme" : "homme");
   });
+}, [universeProgress]);
 
-  useEffect(() => {
-    return universeProgress.on("change", (value) => {
-      setUniverse(value >= 0.5 ? "femme" : "homme");
-    });
-  }, [universeProgress]);
+const selectUniverse = (value) => {
+  setUniverse(value);
 
-  const selectUniverse = (value) => {
-    setUniverse(value);
-    const section = universeRef.current;
-    if (!section) return;
-    const top = window.scrollY + section.getBoundingClientRect().top;
-    const target = value === "homme"
+  const section = universeRef.current;
+  if (!section) return;
+
+  const top =
+    window.scrollY + section.getBoundingClientRect().top;
+
+  // Position correspondant au changement d'univers
+  const target =
+    value === "homme"
       ? top + 2
-      : top + window.innerHeight * 0.98;
-    window.scrollTo({ top: target, behavior: reduceMotion ? "auto" : "smooth" });
-  };
+      : top + window.innerHeight * 0.15;
+
+  window.scrollTo({
+    top: target,
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
+};
 
   /* Slider Hero */
   useEffect(() => {
@@ -675,28 +717,58 @@ export default function HomePremium() {
         </Container>
       </section>
 
-      {/* UNIVERS HOMME / FEMME : UNE SEULE SECTION IMMERSIVE */}
-      <UniverseExperience ref={universeRef}>
-        <UniverseSticky>
-          <AnimatePresence mode="wait">
-            {universeImage && (
-              <UniverseImage
-                key={`${universe}-${universeImage}`}
-                src={universeImage}
-                alt={universe}
-                initial={{ opacity: 0, scale: 1.035 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: .7 }}
-              />
-            )}
-          </AnimatePresence>
-          <UniverseNavigation>
-            <button className={universe === "homme" ? "active" : ""} onClick={() => selectUniverse("homme")}>HOMME</button>
-            <button className={universe === "femme" ? "active" : ""} onClick={() => selectUniverse("femme")}>FEMME</button>
-          </UniverseNavigation>
-        </UniverseSticky>
-      </UniverseExperience>
+     {/* UNIVERS HOMME / FEMME */}
+
+<UniverseExperience ref={universeRef}>
+  <UniverseSticky>
+
+    <AnimatePresence mode="wait">
+      {universeImage && (
+        <UniverseImageLink
+          key={universe}
+          to={universe === "homme" ? "/homme" : "/femme"}
+          aria-label={
+            universe === "homme"
+              ? "Découvrir la collection Homme"
+              : "Découvrir la collection Femme"
+          }
+        >
+          <UniverseImage
+            src={universeImage}
+            alt={
+              universe === "homme"
+                ? "Collection Homme NUMA"
+                : "Collection Femme NUMA"
+            }
+            initial={{ opacity: 0, scale: 1.035 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+          />
+        </UniverseImageLink>
+      )}
+    </AnimatePresence>
+
+    <UniverseNavigation>
+      <button
+        className={universe === "homme" ? "active" : ""}
+        onClick={() => selectUniverse("homme")}
+        aria-label="Afficher Homme"
+      >
+        HOMME
+      </button>
+
+      <button
+        className={universe === "femme" ? "active" : ""}
+        onClick={() => selectUniverse("femme")}
+        aria-label="Afficher Femme"
+      >
+        FEMME
+      </button>
+    </UniverseNavigation>
+
+  </UniverseSticky>
+</UniverseExperience>
 
       {/* COLLECTION : SNAP HORIZONTAL, IMAGE ACTIVE SURÉLEVÉE */}
       <CollectionExperience $color={collectionColor}>
