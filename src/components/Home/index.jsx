@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useContext, useRef } from "react";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -10,154 +10,73 @@ import {
   VolumeX,
 } from "lucide-react";
 import { FaWhatsapp, FaTruck, FaShieldAlt, FaUndo } from "react-icons/fa";
-
 import { ThemeContext } from "../../Utils/Context";
-
 import {
   motion,
   AnimatePresence,
   useScroll,
-  useTransform,
-  useMotionValue,
-  useSpring,
   useReducedMotion,
 } from "motion/react";
-
-/* =====================================================
-   CONFIGURATION
-===================================================== */
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
 const media = (url) => {
   if (!url) return "";
-
   return url.startsWith("http")
     ? url
     : `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
 const isPreorder = (p) => p?.precommande === true && p?.disponible === false;
+const genreOf = (g) => String(g || "").trim().toLowerCase();
 
-const genreOf = (g) =>
-  String(g || "")
-    .trim()
-    .toLowerCase();
+const getGarmentColor = (product) => {
+  const raw = String(
+    product?.couleur ||
+      product?.color ||
+      product?.couleurs?.[0] ||
+      product?.couleurPrincipale ||
+      ""
+  ).toLowerCase();
 
-/* =====================================================
-   COMPOSANTS ANIMATION
-===================================================== */
+  const colors = [
+    ["noir", "#080808"], ["black", "#080808"],
+    ["blanc", "#e9e7e2"], ["white", "#e9e7e2"],
+    ["bleu", "#183c70"], ["blue", "#183c70"],
+    ["rouge", "#a8202b"], ["red", "#a8202b"],
+    ["vert", "#315a43"], ["green", "#315a43"],
+    ["beige", "#b9a68a"], ["marron", "#654333"],
+    ["brown", "#654333"], ["gris", "#777777"],
+    ["grey", "#777777"], ["gray", "#777777"],
+    ["rose", "#c77e91"], ["jaune", "#c5a12e"],
+    ["orange", "#c66b28"], ["violet", "#674779"],
+  ];
 
-function Reveal({ children, delay = 0, y = 65, className, once = true }) {
-  const reduceMotion = useReducedMotion();
+  return colors.find(([name]) => raw.includes(name))?.[1] || "#242424";
+};
 
-  return (
-    <motion.div
-      className={className}
-      initial={reduceMotion ? false : { opacity: 0, y, filter: "blur(8px)" }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-        filter: "blur(0px)",
-      }}
-      viewport={{ once, amount: 0.15 }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.9,
-        delay: reduceMotion ? 0 : delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function TiltCard({ children, className, style }) {
-  const reduceMotion = useReducedMotion();
-
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), {
-    stiffness: 180,
-    damping: 20,
-  });
-
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), {
-    stiffness: 180,
-    damping: 20,
-  });
-
-  const handleMove = (event) => {
-    if (reduceMotion) return;
-
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    x.set((event.clientX - rect.left) / rect.width - 0.5);
-    y.set((event.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const reset = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.div
-      className={className}
-      style={{
-        ...style,
-        rotateX: reduceMotion ? 0 : rotateX,
-        rotateY: reduceMotion ? 0 : rotateY,
-        transformPerspective: 1000,
-        transformStyle: "preserve-3d",
-      }}
-      onMouseMove={handleMove}
-      onMouseLeave={reset}
-      whileHover={reduceMotion ? undefined : { scale: 1.015 }}
-      transition={{ duration: 0.3 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* =====================================================
-   DESIGN SYSTEM
-===================================================== */
+/* ----------------------------- DESIGN SYSTEM ----------------------------- */
 
 const Page = styled.main`
-  --paper: ${({ $dark }) => ($dark ? "#000000" : "#FFFFFF")};
-  --surface: ${({ $dark }) => ($dark ? "#111111" : "#FFFFFF")};
-  --ink: ${({ $dark }) => ($dark ? "#FFFFFF" : "#000000")};
-  --muted: ${({ $dark }) => ($dark ? "#AAAAAA" : "#666666")};
-  --line: ${({ $dark }) => ($dark ? "#333333" : "#DDDDDD")};
-  --accent: ${({ $dark }) => ($dark ? "#FFFFFF" : "#000000")};
-
+  --paper: ${({ $dark }) => ($dark ? "#000" : "#fff")};
+  --surface: ${({ $dark }) => ($dark ? "#111" : "#fff")};
+  --ink: ${({ $dark }) => ($dark ? "#fff" : "#000")};
+  --muted: ${({ $dark }) => ($dark ? "#aaa" : "#666")};
+  --line: ${({ $dark }) => ($dark ? "#333" : "#ddd")};
+  --accent: ${({ $dark }) => ($dark ? "#fff" : "#000")};
   background: var(--paper);
   color: var(--ink);
   width: 100%;
   overflow: hidden;
-  transition:
-    background 0.35s,
-    color 0.35s;
-
-  * {
-    box-sizing: border-box;
-  }
-
-  img {
-    max-width: 100%;
-  }
-
+  transition: background .35s, color .35s;
+  * { box-sizing: border-box; }
+  img { max-width: 100%; }
   @media (prefers-reduced-motion: reduce) {
-    * ,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       scroll-behavior: auto !important;
-      animation-duration: 0.01ms !important;
+      animation-duration: .01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: .01ms !important;
     }
   }
 `;
@@ -165,10 +84,7 @@ const Page = styled.main`
 const Container = styled.div`
   width: min(1440px, 91%);
   margin: auto;
-
-  @media (max-width: 600px) {
-    width: 90%;
-  }
+  @media (max-width: 600px) { width: 90%; }
 `;
 
 const Eyebrow = styled.div`
@@ -180,13 +96,7 @@ const Eyebrow = styled.div`
   font-weight: 800;
   letter-spacing: 3px;
   text-transform: uppercase;
-
-  &::before {
-    content: "";
-    width: 24px;
-    height: 1px;
-    background: currentColor;
-  }
+  &::before { content: ""; width: 24px; height: 1px; background: currentColor; }
 `;
 
 const SectionHeading = styled.div`
@@ -195,7 +105,6 @@ const SectionHeading = styled.div`
   align-items: flex-end;
   gap: 25px;
   margin-bottom: 42px;
-
   h2 {
     font-family: Georgia, serif;
     font-size: clamp(34px, 5vw, 66px);
@@ -205,31 +114,17 @@ const SectionHeading = styled.div`
     margin: 16px 0 0;
     max-width: 700px;
   }
-
-  p {
-    max-width: 330px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.9;
-    margin: 0;
-  }
-
+  p { max-width: 330px; color: var(--muted); font-size: 13px; line-height: 1.9; margin: 0; }
   @media (max-width: 700px) {
     display: block;
     margin-bottom: 28px;
-
-    p {
-      margin-top: 15px;
-    }
+    p { margin-top: 15px; }
   }
 `;
 
 const Section = styled.section`
   padding: 115px 0;
-
-  @media (max-width: 700px) {
-    padding: 75px 0;
-  }
+  @media (max-width: 700px) { padding: 75px 0; }
 `;
 
 const TextLink = styled(Link)`
@@ -244,16 +139,26 @@ const TextLink = styled(Link)`
   letter-spacing: 1.6px;
   border-bottom: 1px solid var(--accent);
   padding-bottom: 9px;
-  transition: gap 0.3s;
-
-  &:hover {
-    gap: 23px;
-  }
+  transition: gap .3s;
+  &:hover { gap: 23px; }
 `;
 
-/* =====================================================
-   HERO CINÉMATIQUE
-===================================================== */
+function Reveal({ children, delay = 0, y = 65, className }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y, filter: "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: reduceMotion ? 0 : .9, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------------------------------- HERO ---------------------------------- */
 
 const Hero = styled.section`
   position: relative;
@@ -264,779 +169,247 @@ const Hero = styled.section`
   overflow: hidden;
   background: #25231f;
   isolation: isolate;
-
-  .hero-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-    display: block;
-  }
-
+  .hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
   .hero-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 75%),
-      linear-gradient(0deg, rgba(0, 0, 0, 0.35), transparent 50%);
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,.45), transparent 75%), linear-gradient(0deg, rgba(0,0,0,.35), transparent 50%);
   }
-
-  .hero-content {
-    position: absolute;
-    z-index: 3;
-    left: 8%;
-    bottom: 16%;
-    max-width: 680px;
-    color: white;
-  }
-
-  .hero-content small {
-    display: block;
-    letter-spacing: 4px;
-    font-size: 10px;
-    text-transform: uppercase;
-    margin-bottom: 25px;
-  }
-
-  .hero-content h1 {
-    font-family: Georgia, serif;
-    font-size: clamp(55px, 8vw, 112px);
-    line-height: 0.92;
-    font-weight: 400;
-    letter-spacing: -5px;
-    margin: 0;
-  }
-
-  .hero-content p {
-    font-size: 13px;
-    letter-spacing: 1px;
-    line-height: 1.8;
-    margin-top: 25px;
-    color: rgba(255, 255, 255, 0.8);
-  }
-
   .hero-counter {
-    position: absolute;
-    right: 4.5%;
-    bottom: 45px;
-    z-index: 4;
-    color: white;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 11px;
-    letter-spacing: 2px;
+    position: absolute; right: 4.5%; bottom: 45px; z-index: 4; color: white;
+    display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: 2px;
   }
-
-  .hero-counter span {
-    display: block;
-    width: 70px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.6);
-  }
-
-  .hero-progress {
-    position: absolute;
-    z-index: 4;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    background: var(--accent);
-    transform-origin: left;
-  }
-
-  @media (max-width: 700px) {
-    height: 85svh;
-    min-height: 520px;
-
-    .hero-image {
-      object-fit: cover;
-      object-position: center center;
-    }
-
-    .hero-content {
-      left: 7%;
-      right: 7%;
-      bottom: 17%;
-    }
-
-    .hero-content h1 {
-      letter-spacing: -2px;
-    }
-  }
+  .hero-counter span { display: block; width: 70px; height: 1px; background: rgba(255,255,255,.6); }
+  .hero-progress { position: absolute; z-index: 4; left: 0; bottom: 0; height: 3px; background: white; transform-origin: left; }
+  @media (max-width: 700px) { height: 85svh; min-height: 520px; }
 `;
 
-/* =====================================================
-   INTRODUCTION
-===================================================== */
+/* -------------------------- HOMME / FEMME -------------------------- */
 
-const Intro = styled.section`
-  padding: 105px 0 115px;
-  text-align: center;
-
-  .number {
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: var(--accent);
-  }
-
-  h2 {
-    font-family: Georgia, serif;
-    font-size: clamp(38px, 6vw, 78px);
-    line-height: 1.12;
-    font-weight: 400;
-    letter-spacing: -3px;
-    max-width: 970px;
-    margin: 30px auto;
-  }
-
-  h2 em {
-    color: var(--accent);
-  }
-
-  p {
-    max-width: 510px;
-    margin: auto;
-    color: var(--muted);
-    line-height: 2;
-    font-size: 13px;
-  }
-
-  @media (max-width: 600px) {
-    padding: 75px 0;
-
-    h2 {
-      letter-spacing: -1.5px;
-    }
-  }
-`;
-
-/* =====================================================
-   UNIVERS HOMME / FEMME
-===================================================== */
-
-const UniverseGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-
-  @media (max-width: 700px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const UniverseCard = styled(Link)`
-  display: block;
+const UniverseExperience = styled.section`
   position: relative;
-  height: 680px;
+  height: 200svh;
+  background: #111;
+`;
+
+const UniverseSticky = styled.div`
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 520px;
   overflow: hidden;
-  background: #292723;
-  color: white;
-  text-decoration: none;
-  transform-style: preserve-3d;
-
-  img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  &:hover img {
-    transform: scale(1.09);
-  }
-
-  .shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.68), transparent 65%);
-  }
-
-  .top {
-    position: absolute;
-    top: 24px;
-    left: 25px;
-    font-size: 10px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-  }
-
-  .bottom {
-    position: absolute;
-    bottom: 35px;
-    left: 35px;
-    right: 35px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  h3 {
-    font-family: Georgia, serif;
-    font-size: clamp(55px, 7vw, 95px);
-    font-weight: 400;
-    letter-spacing: -4px;
-    margin: 0;
-    line-height: 1;
-  }
-
-  .arrow {
-    width: 50px;
-    height: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    transition: 0.4s;
-  }
-
-  &:hover .arrow {
-    background: white;
-    color: #191919;
-    transform: rotate(45deg);
-  }
-
-  @media (max-width: 700px) {
-    height: 540px;
-
-    .bottom {
-      left: 22px;
-      right: 22px;
-      bottom: 25px;
-    }
-
-    h3 {
-      font-size: 65px;
-    }
-  }
+  background: #111;
 `;
 
-/* =====================================================
-   PRODUITS — DÉFILEMENT HORIZONTAL
-===================================================== */
-
-const ProductRail = styled.div`
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 8px 0 25px;
-  cursor: grab;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) transparent;
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  .product-track {
-    display: flex;
-    gap: 20px;
-    width: max-content;
-    padding-right: 5%;
-  }
-`;
-
-const ProductCard = styled.article`
-  width: clamp(240px, 25vw, 330px);
-  flex-shrink: 0;
-  min-width: 0;
-
-  .photo {
-    display: block;
-    position: relative;
-    width: 100%;
-    height: 410px;
-    overflow: hidden;
-    background: #e6e1d8;
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  &:hover img {
-    transform: scale(1.08);
-  }
-
-  .tag {
-    position: absolute;
-    top: 13px;
-    left: 13px;
-    z-index: 2;
-    background: var(--paper);
-    color: var(--ink);
-    padding: 8px 10px;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
-
-  .details {
-    padding-top: 16px;
-  }
-
-  .category {
-    color: var(--accent);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-
-  h3 {
-    margin: 9px 0;
-    font-family: Georgia, serif;
-    font-size: 18px;
-    font-weight: 400;
-  }
-
-  .price {
-    color: var(--muted);
-    font-size: 12px;
-  }
-
-  @media (max-width: 700px) {
-    width: 72vw;
-
-    .photo {
-      height: 330px;
-    }
-  }
-
-  @media (max-width: 390px) {
-    .photo {
-      height: 285px;
-    }
-  }
-`;
-
-const ProductPhotoLink = styled(Link)`
+const UniverseImage = styled(motion.img)`
   position: absolute;
   inset: 0;
-  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 `;
 
-const ProductArrow = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 37px;
-  height: 37px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  color: var(--ink);
-  text-decoration: none;
-  transition: 0.3s;
+const UniverseNavigation = styled.div`
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 27px;
+  padding-left: 25px;
+  button {
+    position: relative;
+    border: 0;
+    padding: 8px 0 8px 20px;
+    background: transparent;
+    color: rgba(255,255,255,.48);
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: color .35s;
+  }
+  button.active { color: white; }
+  button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 1px;
+    background: rgba(255,255,255,.25);
+  }
+  button.active::before { width: 2px; background: white; }
+`;
 
-  &:hover {
-    background: var(--ink);
-    color: var(--paper);
+/* ------------------------------ COLLECTION ------------------------------ */
+
+const CollectionExperience = styled.section`
+  position: relative;
+  padding: 100px 0 105px;
+  overflow: hidden;
+  background: ${({ $color }) => $color};
+  color: white;
+  transition: background .65s ease;
+  .collection-heading { width: 90%; margin: 0 auto 45px; }
+  .collection-heading h2 {
+    font-family: Georgia, serif; font-weight: 400;
+    font-size: clamp(42px, 7vw, 85px); line-height: .95;
+    letter-spacing: -3px; margin: 20px 0;
+  }
+  .collection-rail {
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 65px 0 90px; cursor: grab;
+    overscroll-behavior-x: contain;
+  }
+  .collection-rail::-webkit-scrollbar { display: none; }
+  .collection-track {
+    display: flex; align-items: center; width: max-content;
+    gap: 18px; padding: 0 12vw;
+  }
+  .collection-item {
+    flex: 0 0 clamp(220px, 29vw, 370px);
+    height: clamp(350px, 48vw, 590px);
+    position: relative; scroll-snap-align: center;
+    cursor: pointer; transform: scale(.78) translateY(30px);
+    opacity: .55; z-index: 1;
+    transition: transform .65s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .5s;
+    filter: saturate(.8);
+  }
+  .collection-item.active {
+    transform: scale(1.1) translateY(-24px);
+    opacity: 1; z-index: 3; filter: saturate(1);
+  }
+  .collection-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    box-shadow: 0 35px 65px rgba(0,0,0,.38);
+    user-select: none; -webkit-user-drag: none;
+  }
+  .collection-info { text-align: center; margin: 5px auto 0; padding: 0 20px; }
+  .collection-info h3 { font: 400 22px Georgia, serif; margin: 0 0 10px; }
+  .collection-info p { font-size: 12px; letter-spacing: 1px; margin: 0 0 22px; }
+  .collection-info a { color: white; border-color: rgba(255,255,255,.8); }
+  @media(max-width: 650px) {
+    padding: 75px 0;
+    .collection-track { padding: 0 20vw; gap: 12px; }
+    .collection-item { flex-basis: 65vw; height: 420px; }
+    .collection-item.active { transform: scale(1.07) translateY(-15px); }
   }
 `;
 
-const ProductMeta = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-`;
-
-/* =====================================================
-   CAMPAGNE
-===================================================== */
+/* -------------------------------- CAMPAIGN ------------------------------- */
 
 const Campaign = styled.section`
   min-height: 650px;
   position: relative;
-  background: #24221f;
+  background: ${({ $color }) => $color || "#24221f"};
   color: white;
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-
-  .visual {
-    position: relative;
-    width: 100%;
-    min-height: 650px;
-    overflow: hidden;
-  }
-
+  transition: background .7s ease;
+  .visual { position: relative; width: 100%; min-height: 650px; overflow: hidden; }
   .visual img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center; display: block;
+    transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
   }
-
-  &:hover .visual img {
-    transform: scale(1.07);
-  }
-
-  .copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 80px 12%;
-  }
-
-  .copy small {
-    color: #c5a984;
-    letter-spacing: 3px;
-    font-size: 10px;
-    text-transform: uppercase;
-  }
-
-  h2 {
-    font-family: Georgia, serif;
-    font-size: clamp(45px, 6vw, 85px);
-    line-height: 0.99;
-    letter-spacing: -3px;
-    font-weight: 400;
-    margin: 30px 0;
-  }
-
-  p {
-    color: rgba(255, 255, 255, 0.65);
-    line-height: 2;
-    font-size: 13px;
-    max-width: 400px;
-  }
-
+  &:hover .visual img { transform: scale(1.05); }
+  .copy { display: flex; flex-direction: column; justify-content: center; padding: 80px 12%; }
+  .copy small { color: rgba(255,255,255,.75); letter-spacing: 3px; font-size: 10px; text-transform: uppercase; }
+  h2 { font-family: Georgia,serif; font-size: clamp(45px,6vw,85px); line-height: .99; letter-spacing: -3px; font-weight: 400; margin: 30px 0; }
+  p { color: rgba(255,255,255,.75); line-height: 2; font-size: 13px; max-width: 400px; }
   a {
-    margin-top: 30px;
-    display: inline-flex;
-    align-items: center;
-    gap: 20px;
-    width: fit-content;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #c5a984;
-    color: white;
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 10px;
-    font-weight: 800;
+    margin-top: 30px; display: inline-flex; align-items: center; gap: 20px;
+    width: fit-content; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.8);
+    color: white; text-decoration: none; text-transform: uppercase;
+    letter-spacing: 2px; font-size: 10px; font-weight: 800;
   }
-
-  @media (max-width: 750px) {
+  @media(max-width: 750px) {
     grid-template-columns: 1fr;
-
-    .visual {
-      height: 500px;
-      min-height: 500px;
-    }
-
-    .copy {
-      padding: 60px 8%;
-    }
+    .visual { height: 500px; min-height: 500px; }
+    .copy { padding: 60px 8%; }
   }
 `;
 
-/* =====================================================
-   VIDÉOS
-===================================================== */
+/* --------------------------------- VIDEOS -------------------------------- */
 
 const VideoSection = styled.section`
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  overflow: hidden;
-
-  .video-shell {
-    position: relative;
-    width: 100%;
-    height: 100svh;
-    min-height: 500px;
-    overflow: hidden;
-    background: #171715;
+  width: 100%; padding: 0; margin: 0; overflow: hidden;
+  .video-shell { position: relative; width: 100%; height: 100svh; min-height: 500px; overflow: hidden; background: #171715; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .controls { position: absolute; z-index: 2; left: 25px; right: 25px; bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+  .controls button {
+    border: 1px solid rgba(255,255,255,.6); background: rgba(0,0,0,.28);
+    backdrop-filter: blur(12px); color: white; width: 46px; height: 46px;
+    border-radius: 50%; display: grid; place-items: center; cursor: pointer; transition: .3s;
   }
-
-  video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .controls {
-    position: absolute;
-    z-index: 2;
-    left: 25px;
-    right: 25px;
-    bottom: 25px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  button {
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    background: rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(12px);
-    color: white;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    transition: 0.3s;
-  }
-
-button:hover {
-  background: #FFFFFF;
-  color: #000000;
-}
-
-  .video-title {
-    color: var(--ink);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding: 25px 5%;
-  }
-
-  h3 {
-    font-family: Georgia, serif;
-    font-weight: 400;
-    font-size: clamp(27px, 4vw, 45px);
-    margin: 0;
-  }
-
-  .genres {
-    display: flex;
-    gap: 18px;
-  }
-
+  .controls button:hover { background: white; color: black; }
+  .video-title { color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 25px 5%; }
+  h3 { font-family: Georgia,serif; font-weight: 400; font-size: clamp(27px,4vw,45px); margin: 0; }
+  .genres { display: flex; gap: 18px; }
   .genres button {
-    width: auto;
-    height: auto;
-    border: none;
-    border-radius: 0;
-    color: var(--muted);
-    background: none;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    width: auto; height: auto; border: none; border-radius: 0; color: var(--muted);
+    background: none; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
   }
-
-  .genres button.active {
-    color: var(--accent);
-    border-bottom: 1px solid var(--accent);
-  }
-
-  @media (max-width: 650px) {
-    .video-shell {
-      height: 100svh;
-      min-height: 450px;
-    }
-
-    .video-title {
-      align-items: flex-start;
-      flex-direction: column;
-    }
+  .genres button.active { color: var(--accent); border-bottom: 1px solid var(--accent); }
+  @media(max-width:650px) {
+    .video-shell { height: 100svh; min-height: 450px; }
+    .video-title { align-items: flex-start; flex-direction: column; }
   }
 `;
 
-/* =====================================================
-   BEST SELLERS
-===================================================== */
+/* ------------------------------ BEST SELLERS ----------------------------- */
 
 const BestsellerSection = styled.section`
   width: 100%;
-  background: ${({ $dark }) => ($dark ? "black" : "#FFFFFF")};
-
-  .best-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-  }
-
-  .best-main {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 680px;
-    overflow: hidden;
-  }
-
-  .best-main img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1s;
-  }
-
-  .best-main:hover img {
-    transform: scale(1.07);
-  }
-
-  .best-copy {
-    padding: 60px 8%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .best-copy h2 {
-    font-family: Georgia, serif;
-    font-weight: 400;
-    font-size: clamp(43px, 5vw, 75px);
-    line-height: 1;
-    letter-spacing: -3px;
-  }
-
-  .best-copy p {
-    color: var(--muted);
-    line-height: 2;
-    font-size: 13px;
-    max-width: 400px;
-  }
-
-  .mini-list {
-    display: flex;
-    flex-direction: column;
-    gap: 17px;
-    margin-top: 45px;
-  }
-
-  .mini {
-    display: flex;
-    align-items: center;
-    gap: 17px;
-    text-decoration: none;
-    color: var(--ink);
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 15px;
-  }
-
-  .mini img {
-    width: 76px;
-    height: 88px;
-    object-fit: cover;
-  }
-
-  .mini strong {
-    font-family: Georgia, serif;
-    font-size: 17px;
-    font-weight: 400;
-  }
-
-  .mini small {
-    display: block;
-    margin-top: 8px;
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  @media (max-width: 800px) {
-    .best-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .best-main {
-      height: 550px;
-    }
-
-    .best-copy {
-      padding: 45px 7%;
-    }
-  }
+  background: ${({ $dark }) => ($dark ? "black" : "#fff")};
+  .best-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .best-main { position: relative; display: block; width: 100%; height: 680px; overflow: hidden; }
+  .best-main img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s; }
+  .best-main:hover img { transform: scale(1.05); }
+  .best-copy { padding: 60px 8%; display: flex; flex-direction: column; justify-content: center; }
+  .best-copy h2 { font-family: Georgia,serif; font-weight: 400; font-size: clamp(43px,5vw,75px); line-height: 1; letter-spacing: -3px; }
+  .best-copy p { color: var(--muted); line-height: 2; font-size: 13px; max-width: 400px; }
+  .mini-list { display: flex; flex-direction: column; gap: 17px; margin-top: 45px; }
+  .mini { display: flex; align-items: center; gap: 17px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+  .mini img { width: 76px; height: 88px; object-fit: cover; }
+  .mini strong { font-family: Georgia,serif; font-size: 17px; font-weight: 400; }
+  .mini small { display: block; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  @media(max-width:800px) { .best-grid { grid-template-columns: 1fr; } .best-main { height: 550px; } .best-copy { padding: 45px 7%; } }
 `;
 
-/* =====================================================
-   SERVICES
-===================================================== */
+/* -------------------------------- SERVICES ------------------------------- */
 
 const Benefits = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-
-  article {
-    padding: 40px 30px;
-    border-right: 1px solid var(--line);
-  }
-
-  article:last-child {
-    border: none;
-  }
-
-  .icon {
-    color: var(--accent);
-    font-size: 23px;
-  }
-
-  h3 {
-    font-family: Georgia, serif;
-    font-size: 22px;
-    font-weight: 400;
-    margin: 22px 0 10px;
-  }
-
-  p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.9;
-    max-width: 270px;
-  }
-
-  @media (max-width: 750px) {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  article { padding: 40px 30px; border-right: 1px solid var(--line); }
+  article:last-child { border: none; }
+  .icon { color: var(--accent); font-size: 23px; }
+  h3 { font-family: Georgia,serif; font-size: 22px; font-weight: 400; margin: 22px 0 10px; }
+  p { color: var(--muted); font-size: 12px; line-height: 1.9; max-width: 270px; }
+  @media(max-width:750px) {
     grid-template-columns: 1fr;
-
-    article {
-      border-right: none;
-      border-bottom: 1px solid var(--line);
-      padding: 30px 10px;
-    }
+    article { border-right: none; border-bottom: 1px solid var(--line); padding: 30px 10px; }
   }
 `;
-
-/* =====================================================
-   WHATSAPP
-===================================================== */
 
 const WhatsApp = styled.a`
-  position: fixed;
-  z-index: 9999;
-  right: 25px;
-  bottom: 25px;
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  background: #20c76a;
-  color: white;
-  border-radius: 50%;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-  font-size: 25px;
-  text-decoration: none;
-  transition: transform 0.3s;
-
-  &:hover {
-    transform: translateY(-5px) scale(1.05);
-  }
+  position: fixed; z-index: 9999; right: 25px; bottom: 25px;
+  width: 54px; height: 54px; display: grid; place-items: center;
+  background: #20c76a; color: white; border-radius: 50%;
+  box-shadow: 0 8px 30px rgba(0,0,0,.2); font-size: 25px;
+  text-decoration: none; transition: transform .3s;
+  &:hover { transform: translateY(-5px) scale(1.05); }
 `;
 
-/* =====================================================
-   COMPOSANT PRINCIPAL
-===================================================== */
+/* ================================ COMPONENT ================================ */
 
 export default function HomePremium() {
   const [products, setProducts] = useState([]);
@@ -1045,6 +418,8 @@ export default function HomePremium() {
   const [precommandeDisponible, setPrecommandeDisponible] = useState(false);
 
   const [slide, setSlide] = useState(0);
+  const [universe, setUniverse] = useState("homme");
+  const [collectionIndex, setCollectionIndex] = useState(0);
   const [videoGenre, setVideoGenre] = useState("homme");
   const [videoIndex, setVideoIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -1052,22 +427,12 @@ export default function HomePremium() {
 
   const { theme } = useContext(ThemeContext);
   const isDark = theme === "light";
-
   const videoRef = useRef(null);
-  const productRailRef = useRef(null);
-
+  const universeRef = useRef(null);
+  const collectionRailRef = useRef(null);
   const reduceMotion = useReducedMotion();
 
-  /* PARALLAX GLOBAL DU HERO */
-
-  const { scrollYProgress } = useScroll();
-
-  const heroY = useTransform(scrollYProgress, [0, 0.35], [0, 170]);
-
-  const heroScale = useTransform(scrollYProgress, [0, 0.3], [1, 1]);
-
-  /* FETCH */
-
+  /* Fetch des données */
   useEffect(() => {
     let mounted = true;
 
@@ -1077,17 +442,14 @@ export default function HomePremium() {
           if (!r.ok) throw new Error("Produits");
           return r.json();
         }),
-
         fetch(`${API_URL}/api/videos/produits`).then((r) => {
           if (!r.ok) throw new Error("Vidéos");
           return r.json();
         }),
-
         fetch(`${API_URL}/api/produits/best-sellers`).then((r) => {
           if (!r.ok) throw new Error("Best sellers");
           return r.json();
         }),
-
         fetch(`${API_URL}/api/precommandes/modeles`).then((r) => {
           if (!r.ok) throw new Error("Précommandes");
           return r.json();
@@ -1095,134 +457,143 @@ export default function HomePremium() {
       ]);
 
       if (!mounted) return;
-
       const [p, v, b, pre] = requests;
 
-      if (p.status === "fulfilled") {
-        setProducts(Array.isArray(p.value) ? p.value : []);
-      }
-
+      if (p.status === "fulfilled") setProducts(Array.isArray(p.value) ? p.value : []);
       if (v.status === "fulfilled") {
-        setVideos(
-          Array.isArray(v.value?.videos)
-            ? v.value.videos.filter((x) => x?.url && x?.produitId)
-            : [],
-        );
+        setVideos(Array.isArray(v.value?.videos) ? v.value.videos.filter((x) => x?.url && x?.produitId) : []);
       }
-
       if (b.status === "fulfilled") {
         setBestSellers(
           (Array.isArray(b.value) ? b.value : [])
-            .filter(
-              (x) =>
-                x.bestSeller === true &&
-                x.disponible === true &&
-                !isPreorder(x) &&
-                x.images?.[0]?.url,
-            )
-            .slice(0, 5),
+            .filter((x) => x.bestSeller === true && x.disponible === true && !isPreorder(x) && x.images?.[0]?.url)
+            .slice(0, 5)
         );
       }
-
       if (pre.status === "fulfilled") {
         const data = pre.value;
-
-        const models = Array.isArray(data)
-          ? data
-          : data.modeles || data.data || [];
-
+        const models = Array.isArray(data) ? data : data.modeles || data.data || [];
         setPrecommandeDisponible(models.length > 0);
       }
     };
 
     load().catch(console.error);
-
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
-  /* DONNÉES */
-
+  /* Données calculées */
   const heroProducts = useMemo(
     () => products.filter((p) => p.hero && p.images?.[0]?.url),
-    [products],
+    [products]
   );
-
   const heroProduct = heroProducts[slide] || heroProducts[0];
-
   const heroImage = media(heroProduct?.images?.[0]?.url);
 
   const menProducts = useMemo(
-    () =>
-      products.filter(
-        (p) =>
-          genreOf(p.genre) === "homme" && !isPreorder(p) && p.images?.[0]?.url,
-      ),
-    [products],
+    () => products.filter((p) => genreOf(p.genre) === "homme" && !isPreorder(p) && p.images?.[0]?.url),
+    [products]
   );
-
   const womenProducts = useMemo(
-    () =>
-      products.filter(
-        (p) =>
-          genreOf(p.genre) === "femme" && !isPreorder(p) && p.images?.[0]?.url,
-      ),
-    [products],
+    () => products.filter((p) => genreOf(p.genre) === "femme" && !isPreorder(p) && p.images?.[0]?.url),
+    [products]
   );
 
   const focusProducts = useMemo(() => {
     const ids = new Set(bestSellers.map((p) => String(p._id)));
-
     return products
-      .filter(
-        (p) => !isPreorder(p) && p.images?.[0]?.url && !ids.has(String(p._id)),
-      )
+      .filter((p) => !isPreorder(p) && p.images?.[0]?.url && !ids.has(String(p._id)))
       .slice(0, 8);
   }, [products, bestSellers]);
 
+  const universeProducts = universe === "homme" ? menProducts : womenProducts;
+  const universeProduct = universeProducts[0];
+  const universeImage = media(universeProduct?.images?.[0]?.url);
+
+  const activeCollectionProduct = focusProducts[collectionIndex] || focusProducts[0];
+  const collectionColor = getGarmentColor(activeCollectionProduct);
+  const promotionProduct = products.find(
+    (p) => p?.promotion === true && p?.disponible === true && !isPreorder(p) && p.images?.[0]?.url
+  ) || focusProducts[0];
+
   const videosByGenre = useMemo(() => {
     const result = { homme: [], femme: [] };
-
     videos.forEach((video) => {
-      const id =
-        typeof video.produitId === "object"
-          ? String(video.produitId?._id || video.produitId?.id || "")
-          : String(video.produitId || "");
-
+      const id = typeof video.produitId === "object"
+        ? String(video.produitId?._id || video.produitId?.id || "")
+        : String(video.produitId || "");
       const product = products.find((p) => String(p._id) === id);
-
       const genre = genreOf(product?.genre);
-
       if (product && result[genre]) {
-        result[genre].push({
-          ...video,
-          produit: product,
-          videoUrl: media(video.url),
-        });
+        result[genre].push({ ...video, produit: product, videoUrl: media(video.url) });
       }
     });
-
     return result;
   }, [videos, products]);
 
   const activeVideos = videosByGenre[videoGenre] || [];
   const activeVideo = activeVideos[videoIndex];
 
-  /* SLIDER HERO */
+  /* Le scroll de la section Homme/Femme fait basculer l'univers à mi-parcours */
+  const { scrollYProgress: universeProgress } = useScroll({
+    target: universeRef,
+    offset: ["start start", "end end"],
+  });
 
   useEffect(() => {
+    return universeProgress.on("change", (value) => {
+      setUniverse(value >= 0.5 ? "femme" : "homme");
+    });
+  }, [universeProgress]);
+
+  const selectUniverse = (value) => {
+    setUniverse(value);
+    const section = universeRef.current;
+    if (!section) return;
+    const top = window.scrollY + section.getBoundingClientRect().top;
+    const target = value === "homme"
+      ? top + 2
+      : top + window.innerHeight * 0.98;
+    window.scrollTo({ top: target, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
+  /* Slider Hero */
+  useEffect(() => {
     if (heroProducts.length <= 1) return;
-
-    const timer = setInterval(() => {
-      setSlide((i) => (i + 1) % heroProducts.length);
-    }, 6500);
-
+    const timer = setInterval(() => setSlide((i) => (i + 1) % heroProducts.length), 6500);
     return () => clearInterval(timer);
   }, [heroProducts.length]);
 
-  /* VIDÉOS */
+  /* Navigation collection : centre l'image sélectionnée */
+  const selectCollectionProduct = (index) => {
+    setCollectionIndex(index);
+    const rail = collectionRailRef.current;
+    const item = rail?.querySelectorAll(".collection-item")[index];
+    item?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  };
 
+  const handleCollectionScroll = () => {
+    const rail = collectionRailRef.current;
+    if (!rail) return;
+    const items = Array.from(rail.querySelectorAll(".collection-item"));
+    const center = rail.getBoundingClientRect().left + rail.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+    items.forEach((item, index) => {
+      const rect = item.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - center);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+    setCollectionIndex((current) => current === closestIndex ? current : closestIndex);
+  };
+
+  /* Vidéos */
   useEffect(() => {
     setVideoIndex(0);
     setPlaying(true);
@@ -1231,54 +602,32 @@ export default function HomePremium() {
 
   useEffect(() => {
     const video = videoRef.current;
-
     if (!video || !activeVideo) return;
-
     video.load();
-
-    video
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
+    video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [activeVideo?._id, activeVideo?.url]);
 
   const togglePlay = () => {
     const video = videoRef.current;
-
     if (!video) return;
-
-    if (video.paused) {
-      video
-        .play()
-        .then(() => setPlaying(true))
-        .catch(() => {});
-    } else {
-      video.pause();
-      setPlaying(false);
-    }
+    if (video.paused) video.play().then(() => setPlaying(true)).catch(() => {});
+    else { video.pause(); setPlaying(false); }
   };
 
   const toggleMute = () => {
     const video = videoRef.current;
-
     if (!video) return;
-
     video.muted = !video.muted;
     setMuted(video.muted);
   };
 
   const nextVideo = () => {
-    if (activeVideos.length > 1) {
-      setVideoIndex((i) => (i + 1) % activeVideos.length);
-    }
+    if (activeVideos.length > 1) setVideoIndex((i) => (i + 1) % activeVideos.length);
   };
-
-  /* RENDER */
 
   return (
     <Page $dark={isDark}>
-      {/* HERO CINÉMATIQUE */}
-
+      {/* HERO */}
       <Hero>
         <AnimatePresence mode="wait">
           {heroImage && (
@@ -1290,28 +639,16 @@ export default function HomePremium() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: .8 }}
             />
           )}
         </AnimatePresence>
-
         <div className="hero-overlay" />
-
-        <motion.div
-          className="hero-content"
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-        ></motion.div>
-
         {heroProducts.length > 1 && (
           <div className="hero-counter">
-            {String(slide + 1).padStart(2, "0")}
-            <span />
-            {String(heroProducts.length).padStart(2, "0")}
+            {String(slide + 1).padStart(2, "0")}<span />{String(heroProducts.length).padStart(2, "0")}
           </div>
         )}
-
         <motion.div
           className="hero-progress"
           key={slide}
@@ -1322,246 +659,123 @@ export default function HomePremium() {
       </Hero>
 
       {/* INTRODUCTION */}
-
-      <Intro>
+      <section style={{ padding: "105px 0 115px", textAlign: "center" }}>
         <Container>
-          <Reveal>
-            <div className="number">01 — NOTRE VISION</div>
-          </Reveal>
-
-          <Reveal delay={0.15}>
-            <h2>
+          <Reveal><div style={{ fontSize: 10, letterSpacing: 3 }}>01 — NOTRE VISION</div></Reveal>
+          <Reveal delay={.15}>
+            <h2 style={{ fontFamily: "Georgia,serif", fontSize: "clamp(38px,6vw,78px)", lineHeight: 1.12, fontWeight: 400, letterSpacing: -3, maxWidth: 970, margin: "30px auto" }}>
               Le style n'est pas une tendance. C'est une <em>signature.</em>
             </h2>
           </Reveal>
-
-          <Reveal delay={0.3}>
-            <p>
-              NUMA célèbre une mode contemporaine, expressive et intemporelle.
-              Des pièces sélectionnées pour celles et ceux qui savent que chaque
-              détail compte.
+          <Reveal delay={.3}>
+            <p style={{ maxWidth: 510, margin: "auto", color: "var(--muted)", lineHeight: 2, fontSize: 13 }}>
+              NUMA célèbre une mode contemporaine, expressive et intemporelle. Des pièces sélectionnées pour celles et ceux qui savent que chaque détail compte.
             </p>
           </Reveal>
         </Container>
-      </Intro>
+      </section>
 
-      {/* UNIVERS HOMME / FEMME */}
+      {/* UNIVERS HOMME / FEMME : UNE SEULE SECTION IMMERSIVE */}
+      <UniverseExperience ref={universeRef}>
+        <UniverseSticky>
+          <AnimatePresence mode="wait">
+            {universeImage && (
+              <UniverseImage
+                key={`${universe}-${universeImage}`}
+                src={universeImage}
+                alt={universe}
+                initial={{ opacity: 0, scale: 1.035 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: .7 }}
+              />
+            )}
+          </AnimatePresence>
+          <UniverseNavigation>
+            <button className={universe === "homme" ? "active" : ""} onClick={() => selectUniverse("homme")}>HOMME</button>
+            <button className={universe === "femme" ? "active" : ""} onClick={() => selectUniverse("femme")}>FEMME</button>
+          </UniverseNavigation>
+        </UniverseSticky>
+      </UniverseExperience>
 
-      <UniverseGrid>
-        {[
-          {
-            title: "Homme",
-            genre: "homme",
-            items: menProducts,
-            label: "01 / MENSWEAR",
-          },
-          {
-            title: "Femme",
-            genre: "femme",
-            items: womenProducts,
-            label: "02 / WOMENSWEAR",
-          },
-        ].map((item, index) => (
-          <TiltCard key={item.genre} className="universe-tilt">
-            <UniverseCard to={`/${item.genre}`}>
-              {item.items[0]?.images?.[0]?.url && (
-                <motion.img
-                  src={media(item.items[0].images[0].url)}
-                  alt={`Collection ${item.title}`}
-                  loading="lazy"
-                  initial={{ scale: 1.12 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 1.5,
-                    delay: index * 0.15,
-                  }}
-                />
-              )}
-
-              <div className="shade" />
-
-              <div className="top">{item.label}</div>
-
-              <div className="bottom">
-                <h3>{item.title}</h3>
-
-                <span className="arrow">
-                  <ArrowUpRight size={23} />
-                </span>
-              </div>
-            </UniverseCard>
-          </TiltCard>
-        ))}
-      </UniverseGrid>
-
-      {/* SÉLECTION PRODUITS */}
-
-      <Section>
-        <Container>
-          <Reveal>
-            <SectionHeading>
-              <div>
-                <Eyebrow>LA SÉLECTION NUMA</Eyebrow>
-
-                <h2>
-                  Des pièces.
-                  <br />
-                  Du caractère.
-                </h2>
-              </div>
-
-              <p>
-                Une sélection de créations qui conjuguent silhouette, matière et
-                personnalité.
-              </p>
-            </SectionHeading>
-          </Reveal>
-        </Container>
+      {/* COLLECTION : SNAP HORIZONTAL, IMAGE ACTIVE SURÉLEVÉE */}
+      <CollectionExperience $color={collectionColor}>
+        <div className="collection-heading">
+          <Eyebrow>LA SÉLECTION NUMA</Eyebrow>
+          <h2>Des pièces.<br />Du caractère.</h2>
+        </div>
 
         {focusProducts.length > 0 ? (
-          <ProductRail ref={productRailRef}>
-            <motion.div
-              className="product-track"
-              drag={reduceMotion ? false : "x"}
-              dragConstraints={productRailRef}
-              dragElastic={0.08}
-              dragTransition={{
-                bounceStiffness: 200,
-                bounceDamping: 30,
-              }}
-            >
+          <div className="collection-rail" ref={collectionRailRef} onScroll={handleCollectionScroll}>
+            <div className="collection-track">
               {focusProducts.map((product, index) => (
-                <Reveal key={product._id} delay={index * 0.07} y={45}>
-                  <TiltCard>
-                    <ProductCard>
-                      <div className="photo">
-                        <ProductPhotoLink
-                          to={`/produit/${product._id}`}
-                          aria-label={`Découvrir ${product.title}`}
-                        />
-
-                        <img
-                          src={media(product.images?.[0]?.url)}
-                          alt={product.title}
-                          loading="lazy"
-                        />
-
-                        {index === 0 && <span className="tag">Sélection</span>}
-                      </div>
-
-                      <div className="details">
-                        <div className="category">
-                          {genreOf(product.genre) === "femme"
-                            ? "Femme"
-                            : "Homme"}
-                        </div>
-
-                        <ProductMeta>
-                          <div>
-                            <h3>{product.title}</h3>
-
-                            <span className="price">
-                              {Number(product.price || 0).toLocaleString(
-                                "fr-FR",
-                              )}{" "}
-                              FCFA
-                            </span>
-                          </div>
-
-                          <ProductArrow
-                            to={`/produit/${product._id}`}
-                            aria-label={`Voir ${product.title}`}
-                          >
-                            <ArrowUpRight size={17} />
-                          </ProductArrow>
-                        </ProductMeta>
-                      </div>
-                    </ProductCard>
-                  </TiltCard>
-                </Reveal>
+                <div
+                  key={product._id}
+                  className={`collection-item ${collectionIndex === index ? "active" : ""}`}
+                  onClick={() => selectCollectionProduct(index)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") selectCollectionProduct(index);
+                  }}
+                  aria-label={`Sélectionner ${product.title}`}
+                >
+                  <img src={media(product.images?.[0]?.url)} alt={product.title} loading="lazy" draggable="false" />
+                </div>
               ))}
-            </motion.div>
-          </ProductRail>
+            </div>
+          </div>
         ) : (
-          <Container>
-            <p>Aucun produit disponible actuellement.</p>
-          </Container>
+          <Container><p>Aucun produit disponible actuellement.</p></Container>
         )}
 
-        <Container>
-          <div
-            style={{
-              textAlign: "center",
-              marginTop: 35,
-            }}
-          >
-            <TextLink to="/collections">
-              Voir toute la collection <ArrowRight size={16} />
+        {activeCollectionProduct && (
+          <div className="collection-info">
+            <h3>{activeCollectionProduct.title}</h3>
+            <p>{Number(activeCollectionProduct.price || 0).toLocaleString("fr-FR")} FCFA</p>
+            <TextLink to={`/produit/${activeCollectionProduct._id}`}>
+              Découvrir <ArrowRight size={16} />
             </TextLink>
           </div>
-        </Container>
-      </Section>
+        )}
+      </CollectionExperience>
 
-      {/* CAMPAGNE */}
-
-      <Campaign>
+      {/* PROMOTIONS : FOND SELON LE VÊTEMENT PROMOTIONNEL */}
+      <Campaign $color={getGarmentColor(promotionProduct)}>
         <motion.div
           className="visual"
           initial={{ clipPath: "inset(0 100% 0 0)" }}
           whileInView={{ clipPath: "inset(0 0% 0 0)" }}
           viewport={{ once: true }}
-          transition={{
-            duration: 1.3,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
         >
-          {focusProducts[0]?.images?.[0]?.url && (
+          {promotionProduct?.images?.[0]?.url && (
             <motion.img
-              src={media(focusProducts[0].images[0].url)}
-              alt="Campagne NUMA"
+              src={media(promotionProduct.images[0].url)}
+              alt={promotionProduct.title || "Campagne NUMA"}
               loading="lazy"
-              initial={{ scale: 1.2 }}
+              initial={{ scale: 1.15 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1.5 }}
             />
           )}
         </motion.div>
-
         <Reveal className="copy" y={45}>
           <small>03 — L'ESPRIT NUMA</small>
-
           <h2>Nos promotions</h2>
-
           <p>Découvrez nos offres et promotions sur une sélection de pièces.</p>
-
-          <Link to="/promo">
-            Explorer les promotions <ArrowRight size={17} />
-          </Link>
+          <Link to="/promo">Explorer les promotions <ArrowRight size={17} /></Link>
         </Reveal>
       </Campaign>
 
       {/* VIDÉOS */}
-
       <VideoSection>
         <Container>
           <Reveal>
             <SectionHeading>
-              <div>
-                <Eyebrow>NUMA EN MOUVEMENT</Eyebrow>
-
-                <h2>
-                  Une autre façon
-                  <br />
-                  de voir la mode.
-                </h2>
-              </div>
-
-              <p>
-                Découvrez nos créations autrement, à travers nos vidéos et nos
-                campagnes.
-              </p>
+              <div><Eyebrow>NUMA EN MOUVEMENT</Eyebrow><h2>Une autre façon<br />de voir la mode.</h2></div>
+              <p>Découvrez nos créations autrement, à travers nos vidéos et nos campagnes.</p>
             </SectionHeading>
           </Reveal>
         </Container>
@@ -1573,8 +787,8 @@ export default function HomePremium() {
               className="video-shell"
               initial={reduceMotion ? false : { opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.7 }}
+              exit={{ opacity: 0, scale: .98 }}
+              transition={{ duration: .7 }}
             >
               <video
                 ref={videoRef}
@@ -1588,67 +802,32 @@ export default function HomePremium() {
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
               />
-
               <div className="controls">
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                  }}
-                >
-                  <button onClick={togglePlay} aria-label="Lecture ou pause">
-                    {playing ? <Pause size={18} /> : <Play size={18} />}
-                  </button>
-
-                  <button onClick={toggleMute} aria-label="Son">
-                    {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-                  </button>
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button onClick={togglePlay} aria-label="Lecture ou pause">{playing ? <Pause size={18} /> : <Play size={18} />}</button>
+                  <button onClick={toggleMute} aria-label="Son">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
                 </div>
-
-                {activeVideos.length > 1 && (
-                  <button onClick={nextVideo} aria-label="Vidéo suivante">
-                    <ArrowRight size={19} />
-                  </button>
-                )}
+                {activeVideos.length > 1 && <button onClick={nextVideo} aria-label="Vidéo suivante"><ArrowRight size={19} /></button>}
               </div>
             </motion.div>
           </AnimatePresence>
         ) : (
-          <div
-            style={{
-              padding: 80,
-              textAlign: "center",
-              background: "var(--surface)",
-              color: "var(--muted)",
-            }}
-          >
+          <div style={{ padding: 80, textAlign: "center", background: "var(--surface)", color: "var(--muted)" }}>
             Les vidéos de cet univers arrivent bientôt.
           </div>
         )}
 
         <div className="video-title">
-          <div>
-            <Eyebrow>COLLECTION {videoGenre.toUpperCase()}</Eyebrow>
-
-            <h3>{activeVideo?.produit?.title || "L'univers NUMA"}</h3>
-          </div>
-
+          <div><Eyebrow>COLLECTION {videoGenre.toUpperCase()}</Eyebrow><h3>{activeVideo?.produit?.title || "L'univers NUMA"}</h3></div>
           <div className="genres">
             {["homme", "femme"].map((genre) => (
-              <button
-                key={genre}
-                className={videoGenre === genre ? "active" : ""}
-                onClick={() => setVideoGenre(genre)}
-              >
-                {genre}
-              </button>
+              <button key={genre} className={videoGenre === genre ? "active" : ""} onClick={() => setVideoGenre(genre)}>{genre}</button>
             ))}
           </div>
         </div>
       </VideoSection>
 
       {/* BEST SELLERS */}
-
       {bestSellers.length > 0 && (
         <BestsellerSection $dark={isDark}>
           <div className="best-grid">
@@ -1657,60 +836,29 @@ export default function HomePremium() {
                 src={media(bestSellers[0].images?.[0]?.url)}
                 alt={bestSellers[0].title}
                 loading="lazy"
-                initial={{ scale: 1.15 }}
+                initial={{ scale: 1.12 }}
                 whileInView={{ scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.5 }}
               />
             </Link>
-
             <Reveal className="best-copy" y={55}>
               <Eyebrow>LES PLUS APPRÉCIÉS</Eyebrow>
-
               <h2>Les incontournables NUMA.</h2>
-
-              <p>
-                Les pièces qui séduisent, inspirent et deviennent rapidement
-                indispensables.
-              </p>
-
-              <TextLink to="/new">
-                Découvrir les nouveautés <ArrowRight size={16} />
-              </TextLink>
-
+              <p>Les pièces qui séduisent, inspirent et deviennent rapidement indispensables.</p>
+              <TextLink to="/new">Découvrir les nouveautés <ArrowRight size={16} /></TextLink>
               <div className="mini-list">
                 {bestSellers.slice(0, 4).map((product, index) => (
                   <motion.div
                     key={product._id}
-                    initial={{
-                      opacity: 0,
-                      x: 35,
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      x: 0,
-                    }}
+                    initial={{ opacity: 0, x: 35 }}
+                    whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{
-                      delay: index * 0.12,
-                    }}
+                    transition={{ delay: index * .12 }}
                   >
                     <Link className="mini" to={`/produit/${product._id}`}>
-                      <img
-                        src={media(product.images?.[0]?.url)}
-                        alt={product.title}
-                        loading="lazy"
-                      />
-
-                      <div>
-                        <strong>{product.title}</strong>
-
-                        <small>
-                          {Number(product.price || 0).toLocaleString("fr-FR")}{" "}
-                          FCFA
-                        </small>
-                      </div>
-
+                      <img src={media(product.images?.[0]?.url)} alt={product.title} loading="lazy" />
+                      <div><strong>{product.title}</strong><small>{Number(product.price || 0).toLocaleString("fr-FR")} FCFA</small></div>
                       <ArrowUpRight size={18} />
                     </Link>
                   </motion.div>
@@ -1722,39 +870,20 @@ export default function HomePremium() {
       )}
 
       {/* PRÉCOMMANDES */}
-
       {precommandeDisponible && (
         <Section>
           <Container>
-            <Campaign>
-              <motion.div
-                className="visual"
-                initial={{ opacity: 0, scale: 1.08 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.2 }}
-              >
+            <Campaign $color={getGarmentColor(heroProduct)}>
+              <div className="visual">
                 {heroProduct?.images?.[0]?.url && (
-                  <img
-                    src={media(heroProduct.images[0].url)}
-                    alt="Précommandes NUMA"
-                  />
+                  <img src={media(heroProduct.images[0].url)} alt="Précommandes NUMA" loading="lazy" />
                 )}
-              </motion.div>
-
+              </div>
               <Reveal className="copy">
                 <small>ÉDITIONS À VENIR</small>
-
                 <h2>Les prochaines pièces se préparent.</h2>
-
-                <p>
-                  Accédez à nos modèles disponibles en précommande et soyez
-                  parmi les premiers à les découvrir.
-                </p>
-
-                <Link to="/precommande">
-                  Découvrir les précommandes <ArrowRight size={17} />
-                </Link>
+                <p>Accédez à nos modèles disponibles en précommande et soyez parmi les premiers à les découvrir.</p>
+                <Link to="/precommande">Découvrir les précommandes <ArrowRight size={17} /></Link>
               </Reveal>
             </Campaign>
           </Container>
@@ -1762,54 +891,24 @@ export default function HomePremium() {
       )}
 
       {/* SERVICES */}
-
       <Section>
         <Container>
           <Reveal>
             <SectionHeading>
-              <div>
-                <Eyebrow>LA SIGNATURE NUMA</Eyebrow>
-
-                <h2>
-                  Une expérience
-                  <br />à la hauteur de vos attentes.
-                </h2>
-              </div>
-
-              <p>
-                Bien plus qu'une collection, une expérience pensée pour vous
-                accompagner à chaque étape.
-              </p>
+              <div><Eyebrow>LA SIGNATURE NUMA</Eyebrow><h2>Une expérience<br />à la hauteur de vos attentes.</h2></div>
+              <p>Bien plus qu'une collection, une expérience pensée pour vous accompagner à chaque étape.</p>
             </SectionHeading>
           </Reveal>
-
           <Benefits>
             {[
-              {
-                icon: <FaTruck />,
-                title: "Livraison",
-                text: "Vos commandes sont préparées avec soin et expédiées dans les meilleures conditions.",
-              },
-              {
-                icon: <FaShieldAlt />,
-                title: "Paiement sécurisé",
-                text: "Profitez d'une expérience d'achat sécurisée et d'un parcours simple.",
-              },
-              {
-                icon: <FaUndo />,
-                title: "Accompagnement",
-                text: "Notre équipe reste disponible pour vous guider avant et après votre commande 24/24.",
-              },
+              { icon: <FaTruck />, title: "Livraison", text: "Vos commandes sont préparées avec soin et expédiées dans les meilleures conditions." },
+              { icon: <FaShieldAlt />, title: "Paiement sécurisé", text: "Profitez d'une expérience d'achat sécurisée et d'un parcours simple." },
+              { icon: <FaUndo />, title: "Accompagnement", text: "Notre équipe reste disponible pour vous guider avant et après votre commande 24/24." },
             ].map((item, index) => (
-              <Reveal key={item.title} delay={index * 0.12}>
-                <motion.article
-                  whileHover={reduceMotion ? undefined : { y: -8 }}
-                  transition={{ duration: 0.3 }}
-                >
+              <Reveal key={item.title} delay={index * .12}>
+                <motion.article whileHover={reduceMotion ? undefined : { y: -8 }} transition={{ duration: .3 }}>
                   <div className="icon">{item.icon}</div>
-
                   <h3>{item.title}</h3>
-
                   <p>{item.text}</p>
                 </motion.article>
               </Reveal>
@@ -1819,15 +918,10 @@ export default function HomePremium() {
       </Section>
 
       {/* WHATSAPP */}
-
       <motion.div
-        initial={{ opacity: 0, scale: 0.5 }}
+        initial={{ opacity: 0, scale: .5 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{
-          delay: 1,
-          type: "spring",
-          stiffness: 200,
-        }}
+        transition={{ delay: 1, type: "spring", stiffness: 200 }}
       >
         <WhatsApp
           href="https://wa.me/2250700247693"
