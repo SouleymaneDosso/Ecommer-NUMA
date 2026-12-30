@@ -6,6 +6,10 @@ export default function ScrollToTop() {
   const { pathname } = useLocation();
 
   useLayoutEffect(() => {
+    // Désactiver la restauration automatique du navigateur
+    window.history.scrollRestoration = "manual";
+
+    // Revenir immédiatement en haut à chaque changement de page
     window.scrollTo({
       top: 0,
       left: 0,
