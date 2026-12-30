@@ -1,35 +1,30 @@
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+
+const scrollPositions = new Map();
 
 export default function ScrollToTop() {
   const location = useLocation();
   const navigationType = useNavigationType();
 
-  // Mémoriser la position de chaque page visitée
-  const positions = useRef(new Map());
-
   useLayoutEffect(() => {
-    // Désactiver la restauration automatique du navigateur
     window.history.scrollRestoration = "manual";
 
-    const currentKey = location.key;
+    const key = location.key;
 
     if (navigationType === "POP") {
-      // Retour précédent ou suivant : restaurer la position
-      const savedPosition = positions.current.get(currentKey);
+      const savedY = scrollPositions.get(key) ?? 0;
 
-      const targetPosition = savedPosition ?? 0;
-
-      window.scrollTo(0, targetPosition);
+      requestAnimationFrame(() => {
+        window.scrollTo(0, savedY);
+      });
     } else {
-      // Nouvelle navigation : commencer en haut
       window.scrollTo(0, 0);
     }
 
-    // Sauvegarder la position de cette page avant de la quitter
     return () => {
-      positions.current.set(currentKey, window.scrollY);
+      scrollPositions.set(key, window.scrollY);
     };
   }, [location.key, navigationType]);
 

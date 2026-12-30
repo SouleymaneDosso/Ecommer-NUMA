@@ -883,15 +883,27 @@ useEffect(() => {
   };
 }, []);
 
- /* =========================
+useEffect(() => {
+  lastScrollYRef.current = 0;
+  setHidden(false);
+  setScrolled(false);
+}, [location.key]);
+
+/* =========================
    MOBILE SCROLL LOCK
 ========================= */
 
 const savedScrollY = useRef(0);
+const latestLocationKey = useRef(location.key);
+
+// Toujours connaître la route actuellement affichée
+latestLocationKey.current = location.key;
 
 useEffect(() => {
   if (!menuOpen) return;
 
+  // Mémoriser la route et la position à l'ouverture
+  const openedOnLocationKey = location.key;
   savedScrollY.current = window.scrollY;
 
   const body = document.body;
@@ -918,16 +930,22 @@ useEffect(() => {
   html.style.overflow = "hidden";
 
   return () => {
+    // Toujours libérer le scroll
     Object.assign(body.style, previousBodyStyles);
     html.style.overflow = previousHtmlOverflow;
 
-    window.scrollTo({
-      top: savedScrollY.current,
-      left: 0,
-      behavior: "instant",
-    });
+    // Restaurer uniquement si on est toujours sur la même page
+    // Si une navigation a eu lieu, ScrollToTop gère le déplacement.
+    if (latestLocationKey.current === openedOnLocationKey) {
+      window.scrollTo({
+        top: savedScrollY.current,
+        left: 0,
+        behavior: "auto",
+      });
+    }
   };
 }, [menuOpen]);
+
 
   /* =========================
      FERMETURE APRÈS NAVIGATION

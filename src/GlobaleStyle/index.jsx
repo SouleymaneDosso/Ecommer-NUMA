@@ -37,9 +37,8 @@ html {
     color: ${({ $isDark }) => ($isDark ? "#f8fafc" : "#111")};
 
     transition:
-      background 0.45s ease,
-      color 0.35s ease,
-      padding-top 0.3s ease;
+  background 0.45s ease,
+  color 0.35s ease;
 
     @media (max-width: 768px) {
       padding-top: ${({ $hero }) =>
