@@ -1,11 +1,9 @@
-
 import { useLayoutEffect, useRef } from "react";
-import {
-  useLocation,
-  useNavigationType,
-} from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 const STORAGE_KEY = "numa_scroll_positions";
+const RESTORE_TIMEOUT_MS = 10000;
+const USER_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"];
 
 function readPositions() {
   try {
@@ -55,10 +53,7 @@ export default function ScrollToTop() {
       writePositions(positions.current);
     };
 
-    window.addEventListener("scroll", savePosition, {
-      passive: true,
-    });
-
+    window.addEventListener("scroll", savePosition, { passive: true });
     window.addEventListener("pagehide", savePosition);
 
     return () => {
@@ -70,182 +65,61 @@ export default function ScrollToTop() {
   // Gestion des changements de page.
   useLayoutEffect(() => {
     const newKey = location.key;
-    const previousKey = currentKey.current;
+    if (currentKey.current === newKey) return;
 
-    if (previousKey === newKey) return;
-
-    // Sauvegarde de la page quittée.
-    if (previousKey) {
-      positions.current[previousKey] = window.scrollY;
-      writePositions(positions.current);
-    }
-
+    // Ne pas relire window.scrollY ici pour la page quittée : le DOM est
+    // déjà celui de la nouvelle page. L'écouteur "scroll" l'a enregistrée.
     currentKey.current = newKey;
 
-    // Nouvelle navigation : toujours commencer en haut.
-    if (navigationType !== "POP") {
+    // Retour / avance : position enregistrée. Nouvelle navigation : haut.
+    const savedY =
+      navigationType === "POP" ? Number(positions.current[newKey]) || 0 : 0;
+
+    if (savedY <= 0) {
       restoring.current = false;
-
-      positions.current[newKey] = 0;
-      writePositions(positions.current);
-
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "auto",
-      });
-
-      return;
-    }
-
-    // Retour / avance : récupérer la position de cette entrée.
-    const latestPositions = readPositions();
-    positions.current = latestPositions;
-
-    const savedY = Math.max(
-      0,
-      Number(latestPositions[newKey]) || 0
-    );
-
-    if (savedY === 0) {
-      restoring.current = false;
-
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "auto",
-      });
-
+      window.scrollTo(0, 0);
       return;
     }
 
     restoring.current = true;
 
-    let frameId = null;
-    let resizeObserver = null;
-    let mutationObserver = null;
-    let cancelled = false;
-    let stableFrames = 0;
+    const deadline = performance.now() + RESTORE_TIMEOUT_MS;
+    let frameId;
     let previousHeight = -1;
-    let attempts = 0;
+    let stableFrames = 0;
 
-    const cleanup = () => {
-      cancelled = true;
-
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId);
-        frameId = null;
-      }
-
-      resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
-
-      window.removeEventListener("resize", scheduleRestore);
-      window.removeEventListener("load", scheduleRestore, true);
-    };
-
-    const finishRestore = () => {
-      if (cancelled) return;
-
-      const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-
-      const targetY = Math.min(savedY, maxScroll);
-
-      window.scrollTo({
-        top: targetY,
-        left: 0,
-        behavior: "auto",
-      });
-
-      positions.current[newKey] = targetY;
-      writePositions(positions.current);
-
+    // Arrête la restauration (terminée, ou l'utilisateur reprend la main).
+    const stop = () => {
+      cancelAnimationFrame(frameId);
+      USER_EVENTS.forEach((e) => window.removeEventListener(e, stop));
       restoring.current = false;
-      cleanup();
     };
 
-    const checkRestore = () => {
-      if (cancelled) return;
-
-      attempts++;
-
-      const loadingElement = document.querySelector(
-        '[data-scroll-ready="false"]'
-      );
-
+    // Attend que la page soit chargée, assez haute et stable.
+    const check = () => {
       const height = document.documentElement.scrollHeight;
-      const maxScroll = Math.max(
-        0,
-        height - window.innerHeight
-      );
+      const ready =
+        !document.querySelector('[data-scroll-ready="false"]') &&
+        height - window.innerHeight >= savedY;
 
-      // On attend que les données nécessaires soient chargées.
-      if (loadingElement) {
-        stableFrames = 0;
-      } else if (maxScroll >= savedY) {
-        // On attend quelques images pour laisser la mise en page se stabiliser.
-        if (height === previousHeight) {
-          stableFrames++;
-        } else {
-          stableFrames = 0;
-          previousHeight = height;
-        }
+      stableFrames = ready && height === previousHeight ? stableFrames + 1 : 0;
+      previousHeight = height;
 
-        if (stableFrames >= 4) {
-          finishRestore();
-          return;
-        }
-      } else {
-        stableFrames = 0;
-        previousHeight = height;
-      }
-
-      // Sécurité : ne jamais rester bloqué indéfiniment.
-      if (attempts >= 300) {
-        finishRestore();
+      if (stableFrames >= 4 || performance.now() > deadline) {
+        window.scrollTo(0, savedY);
+        stop();
         return;
       }
 
-      // Nouvelle vérification, même si aucun observateur ne se déclenche.
-      frameId = requestAnimationFrame(checkRestore);
+      frameId = requestAnimationFrame(check);
     };
 
-    function scheduleRestore() {
-      if (cancelled || frameId !== null) return;
+    USER_EVENTS.forEach((e) =>
+      window.addEventListener(e, stop, { passive: true })
+    );
+    frameId = requestAnimationFrame(check);
 
-      frameId = requestAnimationFrame(checkRestore);
-    }
-
-    if ("ResizeObserver" in window) {
-      resizeObserver = new ResizeObserver(scheduleRestore);
-
-      resizeObserver.observe(document.documentElement);
-
-      if (document.body) {
-        resizeObserver.observe(document.body);
-      }
-    }
-
-    if ("MutationObserver" in window) {
-      mutationObserver = new MutationObserver(scheduleRestore);
-
-      mutationObserver.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["data-scroll-ready"],
-      });
-    }
-
-    window.addEventListener("resize", scheduleRestore);
-    window.addEventListener("load", scheduleRestore, true);
-
-    scheduleRestore();
-
-    return cleanup;
+    return stop;
   }, [location.key, navigationType]);
 
   return null;
