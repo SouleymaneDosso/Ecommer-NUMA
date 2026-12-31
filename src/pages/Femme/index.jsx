@@ -1,4 +1,3 @@
-
 import {
   useState,
   useEffect,
@@ -39,15 +38,11 @@ const media = (url) => {
 };
 
 const genreOf = (genre) =>
-  String(genre || "").toLowerCase().trim();
+  String(genre || "")
+    .toLowerCase()
+    .trim();
 
-const VALID_CATEGORIES = [
-  "tout",
-  "haut",
-  "bas",
-  "robe",
-  "chaussure",
-];
+const VALID_CATEGORIES = ["tout", "haut", "bas", "robe", "chaussure"];
 
 const VALID_COLLECTIONS = ["all", "new", "promo"];
 
@@ -100,8 +95,7 @@ const CollectionHeader = styled.header`
     $isdark ? "rgba(10,10,10,.96)" : "rgba(255,255,255,.96)"};
   backdrop-filter: blur(16px);
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.07)")};
 
   @media (max-width: 600px) {
     min-height: 48px;
@@ -233,8 +227,7 @@ const CollectionInfo = styled.div`
   gap: 15px;
   padding: 22px 4% 16px;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
 
   @media (max-width: 600px) {
     padding: 16px 13px 12px;
@@ -504,8 +497,7 @@ const PanelHeader = styled.div`
   align-items: center;
   padding: 22px;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
 
   span {
     display: block;
@@ -603,8 +595,7 @@ const CategoryItem = styled.button`
   padding: 13px 0;
   border: none;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
   background: transparent;
   color: inherit;
   text-align: left;
@@ -633,8 +624,7 @@ const SortOption = styled.button`
   padding: 13px 0;
   border: none;
   border-bottom: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)")};
   background: transparent;
   color: inherit;
   text-align: left;
@@ -656,21 +646,14 @@ const PanelFooter = styled.div`
   gap: 10px;
   padding: 16px 22px;
   border-top: 1px solid
-    ${({ $isdark }) =>
-      $isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)"};
+    ${({ $isdark }) => ($isdark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)")};
 `;
 
 const FooterButton = styled.button`
   padding: 13px 8px;
   border: 1px solid
     ${({ $primary, $isdark }) =>
-      $primary
-        ? $isdark
-          ? "#fff"
-          : "#111"
-        : $isdark
-          ? "#444"
-          : "#ddd"};
+      $primary ? ($isdark ? "#fff" : "#111") : $isdark ? "#444" : "#ddd"};
   background: ${({ $primary, $isdark }) =>
     $primary ? ($isdark ? "#fff" : "#111") : "transparent"};
   color: ${({ $primary, $isdark }) =>
@@ -831,6 +814,26 @@ const ModalButton = styled.button`
   cursor: pointer;
 `;
 
+const getFemmeStorageKey = (pathname, search) =>
+  `numa_femme_state:${pathname}${search}`;
+
+const readFemmeState = (key) => {
+  try {
+    const saved = sessionStorage.getItem(key);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveFemmeState = (key, state) => {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(state));
+  } catch (error) {
+    console.warn("Sauvegarde de la liste Femme impossible :", error);
+  }
+};
+
 /* =========================================================
    COMPOSANT FEMME
 ========================================================= */
@@ -838,6 +841,10 @@ const ModalButton = styled.button`
 export default function Femme() {
   const navigate = useNavigate();
   const location = useLocation();
+  const listStateKey = getFemmeStorageKey(location.pathname, location.search);
+
+  const savedListState = useRef(readFemmeState(listStateKey));
+  const initialSearch = useRef(location.search);
 
   const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
@@ -850,13 +857,25 @@ export default function Femme() {
   const [favorites, setFavorites] = useState([]);
   const [imageIndexes, setImageIndexes] = useState({});
 
-  const [filter, setFilter] = useState("tout");
-  const [sort, setSort] = useState("default");
-  const [search, setSearch] = useState("");
-  const [collectionView, setCollectionView] = useState("all");
+  const [filter, setFilter] = useState(
+    () => savedListState.current?.filter ?? "tout",
+  );
 
+  const [sort, setSort] = useState(
+    () => savedListState.current?.sort ?? "default",
+  );
+
+  const [search, setSearch] = useState(
+    () => savedListState.current?.search ?? "",
+  );
+
+  const [collectionView, setCollectionView] = useState(
+    () => savedListState.current?.collectionView ?? "all",
+  );
+
+  const [limit, setLimit] = useState(() => savedListState.current?.limit ?? 12);
   const [loading, setLoading] = useState(true);
-  const [limit, setLimit] = useState(12);
+
   const [showModal, setShowModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -864,26 +883,23 @@ export default function Femme() {
   const [videoIndex, setVideoIndex] = useState(0);
   const [videoError, setVideoError] = useState(false);
 
-  /* =======================================================
-     SYNCHRONISATION DES FILTRES AVEC L'URL
-
-     Exemples :
-     /femme?categorie=robe&section=femme
-     /femme?categorie=haut&section=femme
-     /femme?collection=new&section=femme
-     /femme?collection=promo&section=femme
-  ======================================================= */
-
   useEffect(() => {
+    // Ne pas écraser les états restaurés au premier affichage.
+    if (initialSearch.current === location.search) {
+      return;
+    }
+
+    initialSearch.current = location.search;
+
     const params = new URLSearchParams(location.search);
 
-    const urlCategory = (
-      params.get("categorie") || "tout"
-    ).toLowerCase().trim();
+    const urlCategory = (params.get("categorie") || "tout")
+      .toLowerCase()
+      .trim();
 
-    const urlCollection = (
-      params.get("collection") || "all"
-    ).toLowerCase().trim();
+    const urlCollection = (params.get("collection") || "all")
+      .toLowerCase()
+      .trim();
 
     const nextCategory = VALID_CATEGORIES.includes(urlCategory)
       ? urlCategory
@@ -895,14 +911,21 @@ export default function Femme() {
 
     setFilter(nextCategory);
     setCollectionView(nextCollection);
-
-    // On repart sur les premiers produits à chaque changement d'URL.
-    setLimit(12);
-
-    // On évite de conserver un ancien tri ou une ancienne recherche.
     setSort("default");
     setSearch("");
+    setLimit(12);
+    setShowFilters(false);
   }, [location.search]);
+
+  useEffect(() => {
+    saveFemmeState(listStateKey, {
+      filter,
+      sort,
+      search,
+      collectionView,
+      limit,
+    });
+  }, [listStateKey, filter, sort, search, collectionView, limit]);
 
   /* =======================================================
      MISE À JOUR DE L'URL DEPUIS LES FILTRES
@@ -994,9 +1017,7 @@ export default function Femme() {
 
       if (v.status === "fulfilled") {
         const receivedVideos = Array.isArray(v.value?.videos)
-          ? v.value.videos.filter(
-              (video) => video?.url && video?.produitId,
-            )
+          ? v.value.videos.filter((video) => video?.url && video?.produitId)
           : [];
 
         setVideos(receivedVideos);
@@ -1026,16 +1047,10 @@ export default function Femme() {
       .map((video) => {
         const id =
           typeof video.produitId === "object"
-            ? String(
-                video.produitId?._id ||
-                  video.produitId?.id ||
-                  "",
-              )
+            ? String(video.produitId?._id || video.produitId?.id || "")
             : String(video.produitId || "");
 
-        const product = allProducts.find(
-          (p) => String(p._id) === id,
-        );
+        const product = allProducts.find((p) => String(p._id) === id);
 
         if (!product || genreOf(product.genre) !== "femme") {
           return null;
@@ -1057,9 +1072,7 @@ export default function Femme() {
 
   const nextVideo = () => {
     if (videosByGenre.length > 1) {
-      setVideoIndex(
-        (previous) => (previous + 1) % videosByGenre.length,
-      );
+      setVideoIndex((previous) => (previous + 1) % videosByGenre.length);
     }
   };
 
@@ -1084,65 +1097,44 @@ export default function Femme() {
      SCROLL LOCK FILTRES
   ======================================================= */
 
-  useEffect(() => {
-    if (!showFilters) return;
+ useEffect(() => {
+  if (!showFilters) return;
 
-    const scrollY = window.scrollY;
-    const body = document.body;
-    const html = document.documentElement;
+  const body = document.body;
+  const html = document.documentElement;
 
-    const previousBodyStyle = {
-      position: body.style.position,
-      top: body.style.top,
-      left: body.style.left,
-      right: body.style.right,
-      width: body.style.width,
-      overflow: body.style.overflow,
-    };
+  const previousBodyOverflow = body.style.overflow;
+  const previousHtmlOverflow = html.style.overflow;
 
-    const previousHtmlOverflow = html.style.overflow;
+  body.style.overflow = "hidden";
+  html.style.overflow = "hidden";
 
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-    body.style.overflow = "hidden";
-    html.style.overflow = "hidden";
+  const handleEscape = (e) => {
+    if (e.key === "Escape") {
+      setShowFilters(false);
+    }
+  };
 
-    const handleEscape = (e) => {
-      if (e.key === "Escape") {
-        setShowFilters(false);
-      }
-    };
+  window.addEventListener("keydown", handleEscape);
 
-    window.addEventListener("keydown", handleEscape);
-
-    return () => {
-      Object.assign(body.style, previousBodyStyle);
-      html.style.overflow = previousHtmlOverflow;
-      window.scrollTo(0, scrollY);
-      window.removeEventListener("keydown", handleEscape);
-    };
-  }, [showFilters]);
+  return () => {
+    body.style.overflow = previousBodyOverflow;
+    html.style.overflow = previousHtmlOverflow;
+    window.removeEventListener("keydown", handleEscape);
+  };
+}, [showFilters]);
 
   /* =======================================================
      STOCK
   ======================================================= */
 
   const calculStock = (stockParVariation = {}) => {
-    return Object.values(stockParVariation).reduce(
-      (total, tailles) => {
-        return (
-          total +
-          Object.values(tailles || {}).reduce(
-            (v, n) => v + Number(n || 0),
-            0,
-          )
-        );
-      },
-      0,
-    );
+    return Object.values(stockParVariation).reduce((total, tailles) => {
+      return (
+        total +
+        Object.values(tailles || {}).reduce((v, n) => v + Number(n || 0), 0)
+      );
+    }, 0);
   };
 
   /* =======================================================
@@ -1195,9 +1187,7 @@ export default function Femme() {
 
       if (res.ok) {
         if (data.active) {
-          setFavorites((prev) =>
-            prev.includes(id) ? prev : [...prev, id],
-          );
+          setFavorites((prev) => (prev.includes(id) ? prev : [...prev, id]));
         } else {
           setFavorites((prev) => prev.filter((f) => f !== id));
         }
@@ -1222,8 +1212,7 @@ export default function Femme() {
           if (!product.images?.length) return;
 
           updated[product._id] =
-            ((prev[product._id] || 0) + 1) %
-            product.images.length;
+            ((prev[product._id] || 0) + 1) % product.images.length;
         });
 
         return updated;
@@ -1329,9 +1318,7 @@ export default function Femme() {
   ======================================================= */
 
   const changeCollection = (view) => {
-    const nextView = VALID_COLLECTIONS.includes(view)
-      ? view
-      : "all";
+    const nextView = VALID_COLLECTIONS.includes(view) ? view : "all";
 
     setCollectionView(nextView);
     setFilter("tout");
@@ -1431,6 +1418,18 @@ export default function Femme() {
      AFFICHAGE PRODUIT
   ======================================================= */
 
+  const openProduct = (productId) => {
+    saveFemmeState(listStateKey, {
+      filter,
+      sort,
+      search,
+      collectionView,
+      limit,
+    });
+
+    navigate(`/produit/${productId}`);
+  };
+
   const renderProduct = (p, index) => {
     const isFav = favorites.includes(p._id);
     const totalStock = calculStock(p.stockParVariation);
@@ -1456,7 +1455,7 @@ export default function Femme() {
         style={{
           animationDelay: `${Math.min(index * 0.035, 0.3)}s`,
         }}
-        onClick={() => navigate(`/produit/${p._id}`)}
+        onClick={() => openProduct(p._id)}
       >
         <ImageWrapper $isdark={$isdark}>
           {p.images.map((img, imageIndex) => (
@@ -1472,9 +1471,7 @@ export default function Femme() {
 
           {p.badge && <Badge>{p.badge}</Badge>}
 
-          {hasDiscount && (
-            <DiscountBadge>-{reduction}%</DiscountBadge>
-          )}
+          {hasDiscount && <DiscountBadge>-{reduction}%</DiscountBadge>}
 
           <Boutonsfavoris
             active={isFav}
@@ -1497,9 +1494,7 @@ export default function Femme() {
             </ProductPrice>
 
             {hasDiscount && (
-              <OldPrice>
-                {prixAvant.toLocaleString("fr-FR")} FCFA
-              </OldPrice>
+              <OldPrice>{prixAvant.toLocaleString("fr-FR")} FCFA</OldPrice>
             )}
           </PriceRow>
 
@@ -1564,9 +1559,7 @@ export default function Femme() {
             }}
           />
         ) : (
-          <VideoFallback $isdark={$isdark}>
-            Collection Femme
-          </VideoFallback>
+          <VideoFallback $isdark={$isdark}>Collection Femme</VideoFallback>
         )}
       </VideoHero>
 
@@ -1585,9 +1578,7 @@ export default function Femme() {
           <span>Les essentiels de la saison</span>
         </CollectionTitle>
 
-        <ResultCount>
-          {allFilteredProducts.length} pièces
-        </ResultCount>
+        <ResultCount>{allFilteredProducts.length} pièces</ResultCount>
       </CollectionInfo>
 
       {/* FILTRES ACTIFS */}
@@ -1608,30 +1599,21 @@ export default function Femme() {
           )}
 
           {filter !== "tout" && (
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={() => changeCategory("tout")}
-            >
+            <ActiveTag $isdark={$isdark} onClick={() => changeCategory("tout")}>
               {categories.find((c) => c.value === filter)?.label}
               <FiX />
             </ActiveTag>
           )}
 
           {sort !== "default" && (
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={() => setSort("default")}
-            >
+            <ActiveTag $isdark={$isdark} onClick={() => setSort("default")}>
               {sortOptions.find((s) => s.value === sort)?.label}
               <FiX />
             </ActiveTag>
           )}
 
           {search.trim() && (
-            <ActiveTag
-              $isdark={$isdark}
-              onClick={() => setSearch("")}
-            >
+            <ActiveTag $isdark={$isdark} onClick={() => setSearch("")}>
               {search}
               <FiX />
             </ActiveTag>
@@ -1651,9 +1633,7 @@ export default function Femme() {
             <EmptyState>
               <FiShoppingBag />
               <h3>Aucune pièce trouvée</h3>
-              <p>
-                Essayez une autre catégorie ou une autre recherche.
-              </p>
+              <p>Essayez une autre catégorie ou une autre recherche.</p>
             </EmptyState>
           ) : (
             filteredProducts.map((p, index) => (
@@ -1667,15 +1647,12 @@ export default function Femme() {
                     $isdark={$isdark}
                     style={{ gridColumn: "1 / -1" }}
                     onClick={() =>
-                      editorialProduct &&
-                      navigate(`/produit/${editorialProduct._id}`)
+                      editorialProduct && openProduct(editorialProduct._id)
                     }
                   >
                     <img
                       src={media(editorialImage)}
-                      alt={
-                        editorialProduct?.title || "Collection Femme"
-                      }
+                      alt={editorialProduct?.title || "Collection Femme"}
                       loading="lazy"
                     />
 
@@ -1766,9 +1743,7 @@ export default function Femme() {
                     onClick={() => changeCategory(category.value)}
                   >
                     <span>{category.label}</span>
-                    <small>
-                      {categoryCounts[category.value]} pièces
-                    </small>
+                    <small>{categoryCounts[category.value]} pièces</small>
                   </CategoryItem>
                 ))}
               </CategoryList>
@@ -1797,10 +1772,7 @@ export default function Femme() {
             </PanelBody>
 
             <PanelFooter $isdark={$isdark}>
-              <FooterButton
-                $isdark={$isdark}
-                onClick={resetFilters}
-              >
+              <FooterButton $isdark={$isdark} onClick={resetFilters}>
                 Réinitialiser
               </FooterButton>
 
@@ -1829,8 +1801,8 @@ export default function Femme() {
           <h2>Connexion requise</h2>
 
           <p>
-            Connectez-vous à votre compte pour ajouter cette pièce à vos
-            favoris et retrouver votre sélection plus tard.
+            Connectez-vous à votre compte pour ajouter cette pièce à vos favoris
+            et retrouver votre sélection plus tard.
           </p>
 
           <ModalButton
