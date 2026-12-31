@@ -1,4 +1,3 @@
-
 import { useLayoutEffect, useRef } from "react";
 import {
   useLocation,
@@ -34,18 +33,15 @@ export default function ScrollToTop() {
   const currentKey = useRef(null);
   const pendingRestore = useRef(null);
 
-  // Désactive la restauration automatique du navigateur :
-  // c'est notre composant qui gère le scroll.
   useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
   }, []);
 
-  // Sauvegarde la position pendant le défilement.
+  // Sauvegarde la position de la page actuellement affichée.
   useLayoutEffect(() => {
     const handleScroll = () => {
-      // Ne pas enregistrer le zéro pendant une restauration en attente.
       if (pendingRestore.current) return;
 
       if (currentKey.current) {
@@ -74,13 +70,11 @@ export default function ScrollToTop() {
   useLayoutEffect(() => {
     const newKey = location.key;
 
-    // Sauvegarde la page que l'on quitte.
+    // On sauvegarde la page que l'on quitte.
     if (currentKey.current && currentKey.current !== newKey) {
       savePosition(currentKey.current, window.scrollY);
     }
 
-    // En cas de rejeu StrictMode, on réinstalle simplement
-    // l'observateur si une restauration attend encore.
     if (currentKey.current === newKey) {
       if (!pendingRestore.current) return;
     } else {
@@ -90,11 +84,16 @@ export default function ScrollToTop() {
         const positions = readPositions();
         const savedY = positions[newKey] ?? 0;
 
-        pendingRestore.current = savedY > 0
-          ? { key: newKey, y: savedY }
-          : null;
+        if (savedY > 0) {
+          pendingRestore.current = {
+            key: newKey,
+            y: savedY,
+          };
 
-        if (!savedY) {
+          // On attend les vrais produits avant de restaurer.
+          window.scrollTo(0, 0);
+        } else {
+          pendingRestore.current = null;
           window.scrollTo(0, 0);
         }
       } else {
@@ -104,18 +103,26 @@ export default function ScrollToTop() {
       }
     }
 
-    let observer;
+    let resizeObserver;
+    let mutationObserver;
 
     const tryRestore = () => {
       const pending = pendingRestore.current;
 
       if (!pending || pending.key !== newKey) return true;
 
+      // Si une page indique qu'elle charge encore ses produits,
+      // on attend qu'elle soit prête.
+      const loadingPage = document.querySelector(
+        '[data-scroll-ready="false"]'
+      );
+
+      if (loadingPage) return false;
+
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
 
-      // On attend que les produits et le contenu soient chargés
-      // et que la page puisse atteindre la position mémorisée.
+      // La page doit pouvoir atteindre l'ancienne position.
       if (maxScroll < pending.y) return false;
 
       window.scrollTo({
@@ -127,29 +134,44 @@ export default function ScrollToTop() {
       pendingRestore.current = null;
       savePosition(newKey, pending.y);
 
-      if (observer) observer.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
 
       return true;
     };
 
     if (!tryRestore()) {
       if ("ResizeObserver" in window) {
-        observer = new ResizeObserver(() => {
+        resizeObserver = new ResizeObserver(() => {
           tryRestore();
         });
 
-        observer.observe(document.documentElement);
+        resizeObserver.observe(document.documentElement);
 
         if (document.body) {
-          observer.observe(document.body);
+          resizeObserver.observe(document.body);
         }
+      }
+
+      if ("MutationObserver" in window) {
+        mutationObserver = new MutationObserver(() => {
+          tryRestore();
+        });
+
+        mutationObserver.observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["data-scroll-ready"],
+        });
       }
 
       window.addEventListener("resize", tryRestore);
     }
 
     return () => {
-      if (observer) observer.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
       window.removeEventListener("resize", tryRestore);
     };
   }, [location.key, navigationType]);

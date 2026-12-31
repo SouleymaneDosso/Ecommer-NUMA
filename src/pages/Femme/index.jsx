@@ -1097,32 +1097,47 @@ export default function Femme() {
      SCROLL LOCK FILTRES
   ======================================================= */
 
- useEffect(() => {
-  if (!showFilters) return;
+  useEffect(() => {
+    if (!showFilters) return;
 
-  const body = document.body;
-  const html = document.documentElement;
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
 
-  const previousBodyOverflow = body.style.overflow;
-  const previousHtmlOverflow = html.style.overflow;
+    const previousBodyStyle = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
 
-  body.style.overflow = "hidden";
-  html.style.overflow = "hidden";
+    const previousHtmlOverflow = html.style.overflow;
 
-  const handleEscape = (e) => {
-    if (e.key === "Escape") {
-      setShowFilters(false);
-    }
-  };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
 
-  window.addEventListener("keydown", handleEscape);
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setShowFilters(false);
+      }
+    };
 
-  return () => {
-    body.style.overflow = previousBodyOverflow;
-    html.style.overflow = previousHtmlOverflow;
-    window.removeEventListener("keydown", handleEscape);
-  };
-}, [showFilters]);
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      Object.assign(body.style, previousBodyStyle);
+      html.style.overflow = previousHtmlOverflow;
+      window.scrollTo(0, scrollY);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showFilters]);
 
   /* =======================================================
      STOCK
