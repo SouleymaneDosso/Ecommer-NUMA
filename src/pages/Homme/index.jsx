@@ -866,6 +866,26 @@ const ModalButton = styled.button`
   cursor: pointer;
 `;
 
+const getHommeStorageKey = (pathname, search) =>
+  `numa_homme_state:${pathname}${search}`;
+
+const readHommeState = (key) => {
+  try {
+    const saved = sessionStorage.getItem(key);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveHommeState = (key, state) => {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(state));
+  } catch (error) {
+    console.warn("Sauvegarde de la liste impossible :", error);
+  }
+};
+
 /* =========================================================
    COMPONENT HOMME
 ========================================================= */
@@ -879,20 +899,36 @@ export default function Homme() {
 
   const token = localStorage.getItem("token");
 
+  const listStateKey = getHommeStorageKey(location.pathname, location.search);
+
+  const savedListState = useRef(readHommeState(listStateKey));
+
   const [products, setProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [videos, setVideos] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [imageIndexes, setImageIndexes] = useState({});
 
-  const [filter, setFilter] = useState("tout");
-  const [sort, setSort] = useState("default");
-  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState(
+    () => savedListState.current?.filter ?? "tout",
+  );
 
-  const [collectionView, setCollectionView] = useState("all");
+  const [sort, setSort] = useState(
+    () => savedListState.current?.sort ?? "default",
+  );
+
+  const [search, setSearch] = useState(
+    () => savedListState.current?.search ?? "",
+  );
+
+  const [collectionView, setCollectionView] = useState(
+    () => savedListState.current?.collectionView ?? "all",
+  );
 
   const [loading, setLoading] = useState(true);
-  const [limit, setLimit] = useState(12);
+
+  const [limit, setLimit] = useState(() => savedListState.current?.limit ?? 12);
+
   const [showModal, setShowModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -900,43 +936,60 @@ export default function Homme() {
   const [videoIndex, setVideoIndex] = useState(0);
   const [videoError, setVideoError] = useState(false);
 
-  /* =======================================================
-     SYNCHRONISATION AVEC LES PARAMÈTRES DE L'URL
+  const initialSearch = useRef(location.search);
 
-     Exemples :
-     /homme?categorie=haut&section=homme
-     /homme?categorie=bas&section=homme
-     /homme?collection=new
-     /homme?collection=promo
-  ======================================================= */
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
+useEffect(() => {
+  // Au premier montage, on conserve l'état restauré.
+  if (initialSearch.current === location.search) {
+    return;
+  }
 
-    const categorieParam = params.get("categorie");
-    const collectionParam = params.get("collection");
+  initialSearch.current = location.search;
 
-    const validCategories = ["tout", "haut", "bas", "robe", "chaussure"];
+  const params = new URLSearchParams(location.search);
 
-    const validCollections = ["all", "new", "promo"];
+  const categorieParam = params.get("categorie");
+  const collectionParam = params.get("collection");
 
-    const nextFilter = validCategories.includes(categorieParam)
-      ? categorieParam
-      : "tout";
+  const validCategories = ["tout", "haut", "bas", "robe", "chaussure"];
+  const validCollections = ["all", "new", "promo"];
 
-    const nextCollection = validCollections.includes(collectionParam)
-      ? collectionParam
-      : "all";
+  const nextFilter = validCategories.includes(categorieParam)
+    ? categorieParam
+    : "tout";
 
-    setFilter(nextFilter);
-    setCollectionView(nextCollection);
+  const nextCollection = validCollections.includes(collectionParam)
+    ? collectionParam
+    : "all";
 
-    // On repart sur un affichage propre à chaque navigation du Header.
-    setSort("default");
-    setSearch("");
-    setLimit(12);
-    setShowFilters(false);
-  }, [location.search]);
+  setFilter(nextFilter);
+  setCollectionView(nextCollection);
+  setSort("default");
+  setSearch("");
+  setLimit(12);
+  setShowFilters(false);
+}, [location.search]);
+
+
+useEffect(() => {
+  saveHommeState(listStateKey, {
+    filter,
+    sort,
+    search,
+    collectionView,
+    limit,
+  });
+}, [
+  listStateKey,
+  filter,
+  sort,
+  search,
+  collectionView,
+  limit,
+]);
+
+
 
   /* =======================================================
      FETCH PRODUITS + VIDÉOS
@@ -1407,6 +1460,20 @@ export default function Homme() {
     );
   }
 
+
+const openProduct = (productId) => {
+  // Sauvegarde immédiate avant de quitter la liste.
+  saveHommeState(listStateKey, {
+    filter,
+    sort,
+    search,
+    collectionView,
+    limit,
+  });
+
+  navigate(`/produit/${productId}`);
+};
+
   /* =======================================================
      AFFICHAGE PRODUIT
   ======================================================= */
@@ -1436,7 +1503,7 @@ export default function Homme() {
         style={{
           animationDelay: `${Math.min(index * 0.035, 0.3)}s`,
         }}
-        onClick={() => navigate(`/produit/${p._id}`)}
+        onClick={() => openProduct(p._id)}
       >
         <ImageWrapper $isdark={$isdark}>
           {p.images.map((img, imageIndex) => (
@@ -1629,7 +1696,7 @@ export default function Homme() {
                     style={{ gridColumn: "1 / -1" }}
                     onClick={() =>
                       editorialProduct &&
-                      navigate(`/produit/${editorialProduct._id}`)
+                     openProduct(editorialProduct._id)
                     }
                   >
                     <img
