@@ -22,12 +22,9 @@ function readPositions() {
 
 function writePositions(positions) {
   try {
-    sessionStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(positions)
-    );
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(positions));
   } catch (error) {
-    console.warn("NUMA : impossible de sauvegarder le scroll.", error);
+    console.warn("NUMA : sauvegarde du scroll impossible.", error);
   }
 }
 
@@ -39,16 +36,16 @@ export default function ScrollToTop() {
   const positions = useRef(readPositions());
   const restoring = useRef(false);
 
-  // Désactive la restauration automatique du navigateur.
+  // Désactive la restauration native pour éviter les conflits.
   useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
   }, []);
 
-  // Sauvegarde la position pendant le défilement.
+  // Enregistre continuellement la position de la page actuelle.
   useLayoutEffect(() => {
-    const saveCurrentPosition = () => {
+    const savePosition = () => {
       if (restoring.current) return;
 
       const key = currentKey.current;
@@ -58,27 +55,26 @@ export default function ScrollToTop() {
       writePositions(positions.current);
     };
 
-    window.addEventListener("scroll", saveCurrentPosition, {
+    window.addEventListener("scroll", savePosition, {
       passive: true,
     });
 
-    window.addEventListener("pagehide", saveCurrentPosition);
+    window.addEventListener("pagehide", savePosition);
 
     return () => {
-      window.removeEventListener("scroll", saveCurrentPosition);
-      window.removeEventListener("pagehide", saveCurrentPosition);
+      window.removeEventListener("scroll", savePosition);
+      window.removeEventListener("pagehide", savePosition);
     };
   }, []);
 
-  // Gère les nouvelles pages et les retours dans l'historique.
+  // Gestion des changements de page.
   useLayoutEffect(() => {
     const newKey = location.key;
     const previousKey = currentKey.current;
 
-    // Évite de rejouer le traitement si la clé n'a pas changé.
     if (previousKey === newKey) return;
 
-    // Sauvegarde la page que l'utilisateur quitte.
+    // Sauvegarde de la page quittée.
     if (previousKey) {
       positions.current[previousKey] = window.scrollY;
       writePositions(positions.current);
@@ -86,28 +82,40 @@ export default function ScrollToTop() {
 
     currentKey.current = newKey;
 
-    // Nouvelle navigation : commencer en haut.
+    // Nouvelle navigation : toujours commencer en haut.
     if (navigationType !== "POP") {
+      restoring.current = false;
+
+      positions.current[newKey] = 0;
+      writePositions(positions.current);
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "auto",
+      });
+
+      return;
+    }
+
+    // Retour / avance : récupérer la position de cette entrée.
+    const latestPositions = readPositions();
+    positions.current = latestPositions;
+
+    const savedY = Math.max(
+      0,
+      Number(latestPositions[newKey]) || 0
+    );
+
+    if (savedY === 0) {
       restoring.current = false;
 
       window.scrollTo({
         top: 0,
         left: 0,
-        behavior: "instant",
+        behavior: "auto",
       });
 
-      positions.current[newKey] = 0;
-      writePositions(positions.current);
-
-      return;
-    }
-
-    // Retour ou avance dans l'historique : restaurer la position.
-    const savedY = Number(positions.current[newKey]) || 0;
-
-    if (savedY <= 0) {
-      restoring.current = false;
-      window.scrollTo(0, 0);
       return;
     }
 
@@ -116,15 +124,17 @@ export default function ScrollToTop() {
     let frameId = null;
     let resizeObserver = null;
     let mutationObserver = null;
+    let cancelled = false;
     let stableFrames = 0;
     let previousHeight = -1;
-    let cancelled = false;
+    let attempts = 0;
 
     const cleanup = () => {
       cancelled = true;
 
       if (frameId !== null) {
         cancelAnimationFrame(frameId);
+        frameId = null;
       }
 
       resizeObserver?.disconnect();
@@ -142,13 +152,15 @@ export default function ScrollToTop() {
         document.documentElement.scrollHeight - window.innerHeight
       );
 
+      const targetY = Math.min(savedY, maxScroll);
+
       window.scrollTo({
-        top: Math.min(savedY, maxScroll),
+        top: targetY,
         left: 0,
-        behavior: "instant",
+        behavior: "auto",
       });
 
-      positions.current[newKey] = window.scrollY;
+      positions.current[newKey] = targetY;
       writePositions(positions.current);
 
       restoring.current = false;
@@ -158,53 +170,58 @@ export default function ScrollToTop() {
     const checkRestore = () => {
       if (cancelled) return;
 
-      // Si une page utilise cet attribut, on attend la fin de son chargement.
+      attempts++;
+
       const loadingElement = document.querySelector(
         '[data-scroll-ready="false"]'
       );
 
+      const height = document.documentElement.scrollHeight;
+      const maxScroll = Math.max(
+        0,
+        height - window.innerHeight
+      );
+
+      // On attend que les données nécessaires soient chargées.
       if (loadingElement) {
         stableFrames = 0;
-        return;
-      }
+      } else if (maxScroll >= savedY) {
+        // On attend quelques images pour laisser la mise en page se stabiliser.
+        if (height === previousHeight) {
+          stableFrames++;
+        } else {
+          stableFrames = 0;
+          previousHeight = height;
+        }
 
-      const height = document.documentElement.scrollHeight;
-      const maxScroll = Math.max(0, height - window.innerHeight);
-
-      // La page doit pouvoir retrouver la position enregistrée.
-      if (maxScroll < savedY) {
-        stableFrames = 0;
-        previousHeight = height;
-        return;
-      }
-
-      // Attend que la hauteur soit stable pendant plusieurs images.
-      if (height === previousHeight) {
-        stableFrames++;
+        if (stableFrames >= 4) {
+          finishRestore();
+          return;
+        }
       } else {
         stableFrames = 0;
         previousHeight = height;
       }
 
-      if (stableFrames >= 3) {
+      // Sécurité : ne jamais rester bloqué indéfiniment.
+      if (attempts >= 300) {
         finishRestore();
         return;
       }
 
+      // Nouvelle vérification, même si aucun observateur ne se déclenche.
       frameId = requestAnimationFrame(checkRestore);
     };
 
     function scheduleRestore() {
       if (cancelled || frameId !== null) return;
 
-      frameId = requestAnimationFrame(() => {
-        frameId = null;
-        checkRestore();
-      });
+      frameId = requestAnimationFrame(checkRestore);
     }
 
     if ("ResizeObserver" in window) {
       resizeObserver = new ResizeObserver(scheduleRestore);
+
       resizeObserver.observe(document.documentElement);
 
       if (document.body) {
