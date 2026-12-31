@@ -67,7 +67,6 @@ import ReceptionPrecommande from "./pages/ReceptionPrecommande";
 import { trackPage } from "./Utils/visitorTracking";
 import AdminStatistiques from "./pages/AdminStatistiques";
 import Conversation from "./pages/Conversation";
-import Avantpremiere from "./pages/Avant-premiere";
 import ReturnsPage from "./pages/ReturnsPage";
 import ReturnRequestPage from "./pages/ReturnRequestPage";
 import ReturnRequestDetailsPage from "./pages/ReturnRequestDetailsPage";
@@ -535,7 +534,6 @@ createRoot(document.getElementById("root")).render(
       <ToggleTheme>
         <Panier>
           <SEO />
-          <Avantpremiere />
           <Routes>
             {/* Pages publiques */}
             <Route
