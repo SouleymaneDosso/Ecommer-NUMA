@@ -938,58 +938,47 @@ export default function Homme() {
 
   const initialSearch = useRef(location.search);
 
+  useEffect(() => {
+    // Au premier montage, on conserve l'état restauré.
+    if (initialSearch.current === location.search) {
+      return;
+    }
 
-useEffect(() => {
-  // Au premier montage, on conserve l'état restauré.
-  if (initialSearch.current === location.search) {
-    return;
-  }
+    initialSearch.current = location.search;
 
-  initialSearch.current = location.search;
+    const params = new URLSearchParams(location.search);
 
-  const params = new URLSearchParams(location.search);
+    const categorieParam = params.get("categorie");
+    const collectionParam = params.get("collection");
 
-  const categorieParam = params.get("categorie");
-  const collectionParam = params.get("collection");
+    const validCategories = ["tout", "haut", "bas", "robe", "chaussure"];
+    const validCollections = ["all", "new", "promo"];
 
-  const validCategories = ["tout", "haut", "bas", "robe", "chaussure"];
-  const validCollections = ["all", "new", "promo"];
+    const nextFilter = validCategories.includes(categorieParam)
+      ? categorieParam
+      : "tout";
 
-  const nextFilter = validCategories.includes(categorieParam)
-    ? categorieParam
-    : "tout";
+    const nextCollection = validCollections.includes(collectionParam)
+      ? collectionParam
+      : "all";
 
-  const nextCollection = validCollections.includes(collectionParam)
-    ? collectionParam
-    : "all";
+    setFilter(nextFilter);
+    setCollectionView(nextCollection);
+    setSort("default");
+    setSearch("");
+    setLimit(12);
+    setShowFilters(false);
+  }, [location.search]);
 
-  setFilter(nextFilter);
-  setCollectionView(nextCollection);
-  setSort("default");
-  setSearch("");
-  setLimit(12);
-  setShowFilters(false);
-}, [location.search]);
-
-
-useEffect(() => {
-  saveHommeState(listStateKey, {
-    filter,
-    sort,
-    search,
-    collectionView,
-    limit,
-  });
-}, [
-  listStateKey,
-  filter,
-  sort,
-  search,
-  collectionView,
-  limit,
-]);
-
-
+  useEffect(() => {
+    saveHommeState(listStateKey, {
+      filter,
+      sort,
+      search,
+      collectionView,
+      limit,
+    });
+  }, [listStateKey, filter, sort, search, collectionView, limit]);
 
   /* =======================================================
      FETCH PRODUITS + VIDÉOS
@@ -1448,7 +1437,7 @@ useEffect(() => {
 
   if (loading) {
     return (
-      <PageWrapper $isdark={$isdark}>
+      <PageWrapper $isdark={$isdark} data-scroll-ready="false">
         {renderCollectionHeader()}
 
         <SkeletonGrid $isdark={$isdark}>
@@ -1460,19 +1449,18 @@ useEffect(() => {
     );
   }
 
+  const openProduct = (productId) => {
+    // Sauvegarde immédiate avant de quitter la liste.
+    saveHommeState(listStateKey, {
+      filter,
+      sort,
+      search,
+      collectionView,
+      limit,
+    });
 
-const openProduct = (productId) => {
-  // Sauvegarde immédiate avant de quitter la liste.
-  saveHommeState(listStateKey, {
-    filter,
-    sort,
-    search,
-    collectionView,
-    limit,
-  });
-
-  navigate(`/produit/${productId}`);
-};
+    navigate(`/produit/${productId}`);
+  };
 
   /* =======================================================
      AFFICHAGE PRODUIT
@@ -1574,7 +1562,7 @@ const openProduct = (productId) => {
   ======================================================= */
 
   return (
-    <PageWrapper $isdark={$isdark}>
+    <PageWrapper $isdark={$isdark} data-scroll-ready="true">
       {renderCollectionHeader()}
 
       {/* GRANDE VIDÉO HOMME */}
@@ -1695,8 +1683,7 @@ const openProduct = (productId) => {
                     $isdark={$isdark}
                     style={{ gridColumn: "1 / -1" }}
                     onClick={() =>
-                      editorialProduct &&
-                     openProduct(editorialProduct._id)
+                      editorialProduct && openProduct(editorialProduct._id)
                     }
                   >
                     <img

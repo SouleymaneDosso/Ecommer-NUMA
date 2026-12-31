@@ -1417,7 +1417,7 @@ export default function Femme() {
 
   if (loading) {
     return (
-      <PageWrapper $isdark={$isdark}>
+      <PageWrapper $isdark={$isdark} data-scroll-ready="false">
         {renderCollectionHeader()}
 
         <SkeletonGrid $isdark={$isdark}>
@@ -1541,7 +1541,7 @@ export default function Femme() {
   ======================================================= */
 
   return (
-    <PageWrapper $isdark={$isdark}>
+    <PageWrapper $isdark={$isdark} data-scroll-ready="true">
       {renderCollectionHeader()}
 
       {/* GRANDE VIDÉO FEMME */}
