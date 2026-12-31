@@ -624,6 +624,7 @@ const isOverlayVisible =
   slides.length > 0 &&
   Boolean(slides[currentIndex]);
 
+
 useEffect(() => {
   if (!isOverlayVisible) return;
 
@@ -639,7 +640,6 @@ useEffect(() => {
     overflow: body.style.overflow,
   };
 
-  // Bloquer le scroll
   body.style.position = "fixed";
   body.style.top = `-${scrollY}px`;
   body.style.left = "0";
@@ -648,20 +648,14 @@ useEffect(() => {
   body.style.overflow = "hidden";
 
   return () => {
-    // Restaurer les styles
     Object.assign(body.style, previousStyles);
 
-    // Restaurer la position exacte
-    requestAnimationFrame(() => {
-      window.scrollTo({
-        top: scrollY,
-        left: 0,
-        behavior: "instant",
-      });
-    });
+    // Ne pas restaurer une ancienne position après navigation.
+    if (window.location.pathname === "/") {
+      window.scrollTo(0, scrollY);
+    }
   };
 }, [isOverlayVisible]);
-
 
   /* SÉCURISER L'INDEX */
 
