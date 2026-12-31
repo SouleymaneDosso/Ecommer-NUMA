@@ -1,3 +1,4 @@
+
 import { useLayoutEffect, useRef } from "react";
 import {
   useLocation,
@@ -22,7 +23,7 @@ function savePosition(key, y) {
     positions[key] = y;
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(positions));
   } catch (error) {
-    console.warn("Impossible de sauvegarder le scroll :", error);
+    console.warn("Erreur sauvegarde scroll :", error);
   }
 }
 
@@ -30,28 +31,29 @@ export default function ScrollToTop() {
   const location = useLocation();
   const navigationType = useNavigationType();
 
-  const currentKey = useRef(null);
-  const pendingRestore = useRef(null);
+  const currentKey = useRef(location.key);
+  const positions = useRef(readPositions());
 
+  // Désactive la restauration automatique du navigateur.
   useLayoutEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
+    window.history.scrollRestoration = "manual";
   }, []);
 
-  // Sauvegarde la position de la page actuellement affichée.
+  // Sauvegarde continue de la position de la page actuelle.
   useLayoutEffect(() => {
     const handleScroll = () => {
-      if (pendingRestore.current) return;
+      const key = currentKey.current;
+      if (!key) return;
 
-      if (currentKey.current) {
-        savePosition(currentKey.current, window.scrollY);
-      }
-    };
+      positions.current[key] = window.scrollY;
 
-    const handlePageHide = () => {
-      if (currentKey.current && !pendingRestore.current) {
-        savePosition(currentKey.current, window.scrollY);
+      try {
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(positions.current)
+        );
+      } catch (error) {
+        console.warn("Erreur sauvegarde scroll :", error);
       }
     };
 
@@ -59,121 +61,82 @@ export default function ScrollToTop() {
       passive: true,
     });
 
-    window.addEventListener("pagehide", handlePageHide);
-
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("pagehide", handlePageHide);
     };
   }, []);
 
+  // Gère les changements de page.
   useLayoutEffect(() => {
-    const newKey = location.key;
+    const previousKey = currentKey.current;
 
-    // On sauvegarde la page que l'on quitte.
-    if (currentKey.current && currentKey.current !== newKey) {
-      savePosition(currentKey.current, window.scrollY);
+    // On conserve la dernière position de la page quittée.
+    if (previousKey && previousKey !== location.key) {
+      positions.current[previousKey] = window.scrollY;
     }
 
-    if (currentKey.current === newKey) {
-      if (!pendingRestore.current) return;
-    } else {
-      currentKey.current = newKey;
+    currentKey.current = location.key;
 
-      if (navigationType === "POP") {
-        const positions = readPositions();
-        const savedY = positions[newKey] ?? 0;
+    if (navigationType === "POP") {
+      const savedY = positions.current[location.key] ?? 0;
 
-        if (savedY > 0) {
-          pendingRestore.current = {
-            key: newKey,
-            y: savedY,
-          };
+      // Attend le rendu de la page avant de restaurer.
+      let attempts = 0;
+      let frame;
 
-          // On attend les vrais produits avant de restaurer.
-          window.scrollTo(0, 0);
-        } else {
-          pendingRestore.current = null;
-          window.scrollTo(0, 0);
+      const restore = () => {
+        attempts++;
+
+        const maxScroll =
+          document.documentElement.scrollHeight -
+          window.innerHeight;
+
+        if (maxScroll >= savedY || attempts >= 30) {
+          window.scrollTo({
+            top: Math.min(savedY, Math.max(0, maxScroll)),
+            left: 0,
+            behavior: "instant",
+          });
+
+          positions.current[location.key] = window.scrollY;
+
+          try {
+            sessionStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify(positions.current)
+            );
+          } catch (error) {
+            console.warn("Erreur restauration scroll :", error);
+          }
+
+          return;
         }
-      } else {
-        pendingRestore.current = null;
-        window.scrollTo(0, 0);
-        savePosition(newKey, 0);
-      }
+
+        frame = requestAnimationFrame(restore);
+      };
+
+      frame = requestAnimationFrame(restore);
+
+      return () => cancelAnimationFrame(frame);
     }
 
-    let resizeObserver;
-    let mutationObserver;
+    // PUSH et REPLACE : nouvelle page en haut.
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
 
-    const tryRestore = () => {
-      const pending = pendingRestore.current;
+    positions.current[location.key] = 0;
 
-      if (!pending || pending.key !== newKey) return true;
-
-      // Si une page indique qu'elle charge encore ses produits,
-      // on attend qu'elle soit prête.
-      const loadingPage = document.querySelector(
-        '[data-scroll-ready="false"]'
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(positions.current)
       );
-
-      if (loadingPage) return false;
-
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-
-      // La page doit pouvoir atteindre l'ancienne position.
-      if (maxScroll < pending.y) return false;
-
-      window.scrollTo({
-        top: pending.y,
-        left: 0,
-        behavior: "auto",
-      });
-
-      pendingRestore.current = null;
-      savePosition(newKey, pending.y);
-
-      resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
-
-      return true;
-    };
-
-    if (!tryRestore()) {
-      if ("ResizeObserver" in window) {
-        resizeObserver = new ResizeObserver(() => {
-          tryRestore();
-        });
-
-        resizeObserver.observe(document.documentElement);
-
-        if (document.body) {
-          resizeObserver.observe(document.body);
-        }
-      }
-
-      if ("MutationObserver" in window) {
-        mutationObserver = new MutationObserver(() => {
-          tryRestore();
-        });
-
-        mutationObserver.observe(document.documentElement, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ["data-scroll-ready"],
-        });
-      }
-
-      window.addEventListener("resize", tryRestore);
+    } catch (error) {
+      console.warn("Erreur sauvegarde scroll :", error);
     }
-
-    return () => {
-      resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
-      window.removeEventListener("resize", tryRestore);
-    };
   }, [location.key, navigationType]);
 
   return null;
