@@ -848,12 +848,6 @@ export default function Femme() {
   const savedListState = useRef(readFemmeState(listStateKey));
   const initialSearch = useRef(location.search);
 
-  // Remonte en haut une fois la page affichée (sauf au retour arrière).
-  useLayoutEffect(() => {
-    if (!loading && navigationType !== "POP") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }
-  }, [loading]);
 
   const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
@@ -891,6 +885,13 @@ export default function Femme() {
   const videoRef = useRef(null);
   const [videoIndex, setVideoIndex] = useState(0);
   const [videoError, setVideoError] = useState(false);
+
+    // Remonte en haut une fois la page affichée (sauf au retour arrière).
+  useLayoutEffect(() => {
+    if (!loading && navigationType !== "POP") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [loading]);
 
   useEffect(() => {
     // Ne pas écraser les états restaurés au premier affichage.
@@ -959,13 +960,15 @@ export default function Femme() {
 
     const query = params.toString();
 
-    navigate(
-      {
-        pathname: location.pathname,
-        search: query ? `?${query}` : "",
-      },
-      { replace: true },
-    );
+    const nextSearch = query ? `?${query}` : "";
+
+// Changement fait par la page : ne pas réinitialiser les filtres.
+initialSearch.current = nextSearch;
+
+navigate(
+  { pathname: location.pathname, search: nextSearch },
+  { replace: true, state: { keepScroll: true } },
+);
   };
 
   const changeCategory = (category) => {
