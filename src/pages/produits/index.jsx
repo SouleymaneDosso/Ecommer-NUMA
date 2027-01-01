@@ -10,7 +10,8 @@ import Recommendations from "../../components/Recommendations";
 import { LoaderWrapper, Loader } from "../../Utils/Rotate";
 import ProductDescription from "../../components/ProductDescription";
 import ProductDetailsInfo from "../../components/ProductDetailsInfo";
-
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import { useParams, useNavigationType } from "react-router-dom";
 // ======================================================
 // CONFIGURATION
 // ======================================================
@@ -820,7 +821,7 @@ function useProductSEO(product) {
 
 export default function Produit() {
   const { id } = useParams();
-
+const navigationType = useNavigationType();
   const [produit, setProduit] = useState(null);
   const [videos, setVideos] = useState([]);
 
@@ -832,6 +833,12 @@ export default function Produit() {
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  // Remonte en haut une fois le produit affiché (sauf au retour arrière).
+useLayoutEffect(() => {
+  if (!loading && navigationType !== "POP") {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }
+}, [id, loading, navigationType]);
 
   // Thème calculé directement à partir de la couleur sélectionnée.
   const colorTheme = useMemo(
@@ -1052,12 +1059,14 @@ export default function Produit() {
   // ======================================================
 
   if (loading) {
-    return (
+  return (
+    <div data-scroll-ready="false">
       <LoaderWrapper>
         <Loader />
       </LoaderWrapper>
-    );
-  }
+    </div>
+  );
+}
 
   // ======================================================
   // ERREUR
