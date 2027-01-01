@@ -205,9 +205,16 @@ export default function CompteClient() {
       if (data.statutLivraison === "DELIVERED") {
         message = "🎉 Votre commande a été livrée";
       }
+      if (!data.statutLivraison) {
+        if (data.statusCommande === "SHIPPED")
+          message = "🚚 Votre commande est en route";
+        if (data.statusCommande === "DELIVERED")
+          message = "🎉 Votre commande a été livrée";
+      }
+      if (data.statusCommande === "CANCELLED")
+        message = "❌ Votre commande a été annulée";
 
       toast.success(message);
-
       playSound();
     };
 
@@ -338,7 +345,13 @@ export default function CompteClient() {
   // TOTAL PAYÉ
   // ======================================================
 
-  const totalPaid = commandes.reduce((total, c) => {
+  // ⬇️ 1. LIGNE AJOUTÉE
+  const commandesActives = commandes.filter(
+    (c) => c.statusCommande !== "CANCELLED",
+  );
+
+  // ⬇️ 2. commandes → commandesActives
+  const totalPaid = commandesActives.reduce((total, c) => {
     if (c.modePaiement === "cod") {
       return total + (c.statusCommande === "DELIVERED" ? c.total : 0);
     }
@@ -354,11 +367,11 @@ export default function CompteClient() {
   // TOTAL COMMANDES
   // ======================================================
 
-  const totalAmount = commandes.reduce(
+  // ⬇️ 3. commandes → commandesActives
+  const totalAmount = commandesActives.reduce(
     (total, c) => total + Number(c.total || 0),
     0,
   );
-
   // ======================================================
   // PAIEMENTS PRÉCOMMANDE
   // ======================================================
@@ -1415,31 +1428,35 @@ export default function CompteClient() {
                   commande.statusCommande === "DELIVERED" ||
                   commande.livraison?.statut === "DELIVERED";
 
-                const statut = estLivree
-                  ? "DELIVERED"
-                  : commande.livraison?.statut || "NOT_STARTED";
+                const statutLivraison =
+                  commande.livraison?.statut || "NOT_STARTED";
 
-                const status = paiementRejete
-                  ? {
-                      label: "Paiement rejeté",
-                      type: "danger",
-                      icon: <FiCreditCard />,
-                    }
-                  : getStatus(statut);
+                const expedieeParAdmin =
+                  commande.statusCommande === "SHIPPED" &&
+                  ["NOT_STARTED", "SEARCHING"].includes(statutLivraison);
+
+                const estAnnulee = commande.statusCommande === "CANCELLED";
+
+                const statut = estAnnulee
+                  ? "CANCELLED"
+                  : estLivree
+                    ? "DELIVERED"
+                    : expedieeParAdmin
+                      ? "IN_DELIVERY"
+                      : statutLivraison;
+
+                const status =
+                  paiementRejete && !estAnnulee
+                    ? {
+                        label: "Paiement rejeté",
+                        type: "danger",
+                        icon: <FiCreditCard />,
+                      }
+                    : getStatus(statut);
 
                 const isOpen = expanded[commande._id];
 
                 const hasLivreur = Boolean(commande.livraison?.livreurId);
-
-                // const canTrack =
-                //   !paiementRejete &&
-                //   (commande.modePaiement === "cod"
-                //     ? ["CONFIRMED", "SHIPPED", "DELIVERED"].includes(
-                //         commande.statusCommande,
-                //       )
-                //     : ["PAID", "SHIPPED", "DELIVERED"].includes(
-                //         commande.statusCommande,
-                //       ));
 
                 const canTrack =
                   !paiementRejete &&
@@ -1535,7 +1552,7 @@ export default function CompteClient() {
                             PAIEMENT REJETÉ
                         ============================== */}
 
-                        {paiementRejete && (
+                        {paiementRejete && !estAnnulee && (
                           <RejectedPaymentBox>
                             <RejectedPaymentHeader>
                               <RejectedPaymentIcon>
@@ -1584,77 +1601,83 @@ export default function CompteClient() {
                           </RejectedPaymentBox>
                         )}
 
-                        {commande.modePaiement === "installments" && (
-                          <InstallmentPaymentBox>
-                            <h4>Paiement en 3 tranches</h4>
+                        {commande.modePaiement === "installments" &&
+                          !estAnnulee && (
+                            <InstallmentPaymentBox>
+                              <h4>Paiement en 3 tranches</h4>
 
-                            {commande.paiements?.map((paiement) => (
-                              <PaymentStep key={paiement._id || paiement.step}>
-                                <div>
-                                  <strong>Tranche {paiement.step}</strong>
-
-                                  <span>
-                                    {Number(
-                                      paiement.amountExpected,
-                                    ).toLocaleString()}{" "}
-                                    FCFA
-                                  </span>
-                                </div>
-
-                                <PaymentStatus $status={paiement.status}>
-                                  {paiement.status === "PAID" && "✓ Payée"}
-
-                                  {paiement.status === "PENDING" &&
-                                    "⏳ En vérification"}
-
-                                  {paiement.status === "UNPAID" && "À payer"}
-
-                                  {paiement.status === "REJECTED" &&
-                                    "❌ Rejeté"}
-                                </PaymentStatus>
-                              </PaymentStep>
-                            ))}
-
-                            {(() => {
-                              const prochaineTranche = commande.paiements?.find(
-                                (p) => p.status !== "PAID",
-                              );
-
-                              if (!prochaineTranche) {
-                                return (
-                                  <PaymentComplete>
-                                    ✓ Paiement entièrement confirmé
-                                  </PaymentComplete>
-                                );
-                              }
-
-                              if (prochaineTranche.status === "PENDING") {
-                                return (
-                                  <PaymentWaiting>
-                                    Votre paiement est en attente de validation
-                                    par notre équipe.
-                                  </PaymentWaiting>
-                                );
-                              }
-
-                              return (
-                                <PayNextButton
-                                  type="button"
-                                  onClick={() =>
-                                    navigate(`/paiement-suite/${commande._id}`)
-                                  }
+                              {commande.paiements?.map((paiement) => (
+                                <PaymentStep
+                                  key={paiement._id || paiement.step}
                                 >
-                                  {paiementRejete?.step &&
-                                  Number(paiementRejete.step) ===
-                                    Number(prochaineTranche.step)
-                                    ? `Repayer la tranche ${prochaineTranche.step}`
-                                    : `Payer la tranche ${prochaineTranche.step}`}
-                                  <FiArrowRight />
-                                </PayNextButton>
-                              );
-                            })()}
-                          </InstallmentPaymentBox>
-                        )}
+                                  <div>
+                                    <strong>Tranche {paiement.step}</strong>
+
+                                    <span>
+                                      {Number(
+                                        paiement.amountExpected,
+                                      ).toLocaleString()}{" "}
+                                      FCFA
+                                    </span>
+                                  </div>
+
+                                  <PaymentStatus $status={paiement.status}>
+                                    {paiement.status === "PAID" && "✓ Payée"}
+
+                                    {paiement.status === "PENDING" &&
+                                      "⏳ En vérification"}
+
+                                    {paiement.status === "UNPAID" && "À payer"}
+
+                                    {paiement.status === "REJECTED" &&
+                                      "❌ Rejeté"}
+                                  </PaymentStatus>
+                                </PaymentStep>
+                              ))}
+
+                              {(() => {
+                                const prochaineTranche =
+                                  commande.paiements?.find(
+                                    (p) => p.status !== "PAID",
+                                  );
+
+                                if (!prochaineTranche) {
+                                  return (
+                                    <PaymentComplete>
+                                      ✓ Paiement entièrement confirmé
+                                    </PaymentComplete>
+                                  );
+                                }
+
+                                if (prochaineTranche.status === "PENDING") {
+                                  return (
+                                    <PaymentWaiting>
+                                      Votre paiement est en attente de
+                                      validation par notre équipe.
+                                    </PaymentWaiting>
+                                  );
+                                }
+
+                                return (
+                                  <PayNextButton
+                                    type="button"
+                                    onClick={() =>
+                                      navigate(
+                                        `/paiement-suite/${commande._id}`,
+                                      )
+                                    }
+                                  >
+                                    {paiementRejete?.step &&
+                                    Number(paiementRejete.step) ===
+                                      Number(prochaineTranche.step)
+                                      ? `Repayer la tranche ${prochaineTranche.step}`
+                                      : `Payer la tranche ${prochaineTranche.step}`}
+                                    <FiArrowRight />
+                                  </PayNextButton>
+                                );
+                              })()}
+                            </InstallmentPaymentBox>
+                          )}
 
                         {canTrack && (
                           <TrackingAction>

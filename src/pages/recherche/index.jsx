@@ -13,7 +13,6 @@ const GENRES = [
   { value: "", label: "Tous" },
   { value: "homme", label: "Homme" },
   { value: "femme", label: "Femme" },
-  { value: "unisex", label: "Unisexe" },
 ];
 
 /* ===============================
@@ -60,6 +59,24 @@ const formatPrice = (value) => {
 };
 
 const imageOf = (p) => p.images?.find((img) => img.isMain)?.url || p.images?.[0]?.url;
+
+// Ramène "Homme", "HOMMES", "Unisexe"... à homme / femme / unisex
+const normalizeGenre = (value) =>
+  String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^hommes$/, "homme")
+    .replace(/^femmes$/, "femme")
+    .replace(/^unisexe$/, "unisex");
+
+const genresOf = (p) => [p.genre ?? p.sexe ?? p.gender].flat().map(normalizeGenre).filter(Boolean);
+
+// Filtre de sécurité : l'API peut ignorer le paramètre "genre"
+function filterByGenre(list, genre) {
+  // si aucun produit n'indique son genre, on ne peut rien vérifier ici
+  if (!genre || !list.some((p) => genresOf(p).length)) return list;
+  return list.filter((p) => genresOf(p).includes(genre));
+}
 
 function sortProducts(list, sort) {
   const price = (p) => Number(p.price) || 0;
@@ -571,14 +588,16 @@ export default function Search() {
     ...new Set([...categorySource.map((p) => p.categorie), categorie].filter(Boolean)),
   ].sort((a, b) => String(a).localeCompare(String(b), "fr"));
 
-  const products = sortProducts(data, sort);
+  const matching = filterByGenre(data, genre);
+  const products = sortProducts(matching, sort);
+  const genreUnknown = Boolean(genre) && data.length > 0 && !data.some((p) => genresOf(p).length);
 
   /* ---------- Suggestions ---------- */
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const suggestions = !loading && text.trim() === q ? data.slice(0, 5) : [];
+  const suggestions = !loading && text.trim() === q ? matching.slice(0, 5) : [];
   const showList = open && suggestions.length > 0;
 
   /* ---------- Position de scroll ---------- */
@@ -762,6 +781,12 @@ export default function Search() {
                 </Select>
               </Meta>
             </Toolbar>
+
+            {genreUnknown && !loading && (
+              <Warning role="alert">
+                Le genre n'est pas renseigné dans ces résultats : le filtre ne peut pas être vérifié.
+              </Warning>
+            )}
 
             {badRange && (
               <Warning role="alert">
