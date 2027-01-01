@@ -67,9 +67,15 @@ export default function ScrollToTop() {
     const newKey = location.key;
     if (currentKey.current === newKey) return;
 
-    // Ne pas relire window.scrollY ici pour la page quittée : le DOM est
-    // déjà celui de la nouvelle page. L'écouteur "scroll" l'a enregistrée.
+  
     currentKey.current = newKey;
+
+    // Changement de filtre : on ne touche pas au défilement.
+    if (navigationType === "REPLACE" && location.state?.keepScroll) {
+      positions.current[newKey] = window.scrollY;
+      writePositions(positions.current);
+      return;
+    }
 
     // Retour / avance : position enregistrée. Nouvelle navigation : haut.
     const savedY =
