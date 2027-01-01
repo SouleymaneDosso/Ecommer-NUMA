@@ -326,13 +326,13 @@ export default function CompteClient() {
   // LOGOUT
   // ======================================================
 
- const logout = () => {
-  socket.disconnect();
+  const logout = () => {
+    socket.disconnect();
 
-  localStorage.removeItem("token");
+    localStorage.removeItem("token");
 
-  navigate("/login");
-};
+    navigate("/login");
+  };
 
   // ======================================================
   // TOTAL PAYÉ
@@ -1411,7 +1411,13 @@ export default function CompteClient() {
               {commandes.map((commande) => {
                 const paiementRejete = getRejectedPayment(commande);
 
-                const statut = commande.livraison?.statut || "NOT_STARTED";
+                const estLivree =
+                  commande.statusCommande === "DELIVERED" ||
+                  commande.livraison?.statut === "DELIVERED";
+
+                const statut = estLivree
+                  ? "DELIVERED"
+                  : commande.livraison?.statut || "NOT_STARTED";
 
                 const status = paiementRejete
                   ? {
@@ -1453,7 +1459,9 @@ export default function CompteClient() {
                       }
                     >
                       <OrderMain>
-                        <OrderNumber> no commande : 
+                        <OrderNumber>
+                          {" "}
+                          no commande :
                           {commande.numeroCommande ||
                             "Numéro de commande indisponible"}
                         </OrderNumber>
@@ -1651,21 +1659,33 @@ export default function CompteClient() {
                         {canTrack && (
                           <TrackingAction>
                             <TrackingActionInfo>
-                              <TrackingActionIcon $active={hasLivreur}>
-                                {hasLivreur ? <FiTruck /> : <FiMapPin />}
+                              <TrackingActionIcon
+                                $active={hasLivreur || estLivree}
+                              >
+                                {estLivree ? (
+                                  <FiCheckCircle />
+                                ) : hasLivreur ? (
+                                  <FiTruck />
+                                ) : (
+                                  <FiMapPin />
+                                )}
                               </TrackingActionIcon>
 
                               <div>
                                 <TrackingActionTitle>
-                                  {hasLivreur
-                                    ? "Votre livraison est en cours"
-                                    : "Suivre votre commande"}
+                                  {estLivree
+                                    ? "Votre commande a été livrée"
+                                    : hasLivreur
+                                      ? "Votre livraison est en cours"
+                                      : "Suivre votre commande"}
                                 </TrackingActionTitle>
 
                                 <TrackingActionText>
-                                  {hasLivreur
-                                    ? "Consultez la position de votre livreur en temps réel."
-                                    : "Consultez l'état actuel de votre commande."}
+                                  {estLivree
+                                    ? "Consultez le récapitulatif de votre commande."
+                                    : hasLivreur
+                                      ? "Consultez la position de votre livreur en temps réel."
+                                      : "Consultez l'état actuel de votre commande."}
                                 </TrackingActionText>
                               </div>
                             </TrackingActionInfo>
@@ -1676,7 +1696,9 @@ export default function CompteClient() {
                                 navigate(`/suivi-commande/${commande._id}`)
                               }
                             >
-                              {hasLivreur ? "Suivre" : "Voir le suivi"}
+                              {hasLivreur && !estLivree
+                                ? "Suivre"
+                                : "Voir le suivi"}
                               <FiArrowRight />
                             </TrackButton>
                           </TrackingAction>
