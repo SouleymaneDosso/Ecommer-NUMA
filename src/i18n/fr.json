@@ -27,9 +27,11 @@
   "forYou": "Pour vous",
   "ourStory": "À propos de Numa",
   "aboutParagraph1": "Numa est une marque de vêtements premium, créée par des stylistes spécialisés depuis 6 ans. Elle incarne l'originalité, la simplicité et le confort. Chaque pièce est conçue comme une œuvre d'art avec une attention particulière aux détails et à l'authenticité.",
-  "aboutParagraph2": "Numa a pour objectif de dynamiser la mode ivoirienne en y apportant des styles uniques inspirés des tendances européennes et américaines. Nos créations se distinguent par leur originalité et leur pérennité : nos designs ne se démodent pas. Le logo Numa, toujours brodé, reflète notre engagement envers la qualité et l'élégance.",
+  "aboutParagraph2": "Numa a pour objectif de dynamiser la mode ivoirienne en y apportant des styles uniques créés par les meilleurs designers.",
   "aboutParagraph3": "Née à Abidjan le 17 décembre 2025, Numa se concentre sur le e-commerce pour faciliter l'achat à distance. Chaque article est accompagné de toutes les informations nécessaires pour permettre aux clients de faire leur choix en toute confiance. Nous privilégions une communication respectueuse et attentive et proposons une livraison express pour garantir une expérience rapide et agréable.",
   "ourPresence": "Notre présence en Afrique",
+  
+  *
   "numaInAbidjan": "Numa est basée à Abidjan, Côte d'Ivoire.",
   "numaAfrica": "Basée à Abidjan, Numa ambitionne de rayonner dans toute l'Afrique grâce à ses créations uniques et son e-commerce performant.",
   "termsTitle": "Conditions d’Utilisation",
@@ -37,7 +39,7 @@
   "termsSection1Title": "1. Utilisation du site",
   "termsSection1Text": "Vous vous engagez à utiliser le site Numa uniquement à des fins légales et conformément aux lois en vigueur. Toute utilisation frauduleuse, abusive ou illégale est strictement interdite.",
   "termsSection2Title": "2. Création de compte",
-  "termsSection2Text": "Pour passer une commande, vous pouvez créer un compte sur notre site. Vous êtes responsable de la confidentialité de vos informations et de toutes les activités effectuées depuis votre compte.",
+  "termsSection2Text": "Pour passer une commande, vous devez créer un compte sur notre site tout en haut de la page cliquer sur les trois traits cliquer sur espace compte ensuite creer mon compte. Vous êtes responsable de la confidentialité de vos informations et de toutes les activités effectuées depuis votre compte.",
   "termsSection3Title": "3. Propriété intellectuelle",
   "termsSection3Text": "Tous les contenus du site, y compris les textes, images, logos et designs, sont la propriété de Numa ou de ses partenaires. Toute reproduction ou utilisation sans autorisation est interdite.",
   "termsSection4Title": "4. Commandes et paiement",
@@ -62,13 +64,13 @@
     "q1": "Comment puis-je passer une commande sur Numa ?",
     "a1": "Vous pouvez commander directement depuis notre site e-commerce. Sélectionnez vos articles, ajoutez-les au panier et suivez les instructions pour le paiement et la livraison.",
     "q2": "Quels modes de paiement acceptez-vous ?",
-    "a2": "Nous acceptons les paiements par carte bancaire (Visa, MasterCard), mobile money et PayPal pour une expérience sécurisée et pratique.",
+    "a2": "Nous acceptons les paiements par carte bancaire (Visa, MasterCard), mobile money  pour une expérience sécurisée et pratique.",
     "q3": "Livrez-vous en dehors de la Côte d’Ivoire ?",
-    "a3": "Oui, nous livrons dans toute l’Afrique et certains pays européens. Les délais et frais varient selon la destination.",
+    "a3": "Oui, nous livrons dans tous les pays du monde . Les délais et frais varient selon la destination.",
     "q4": "Comment suivre ma commande ?",
-    "a4": "Après confirmation de votre commande, vous recevrez un numéro de suivi que vous pourrez utiliser pour suivre votre livraison en temps réel.",
+    "a4": "Après confirmation de votre commande, vous recevrez un mail qui contient le numero de commande. dans votre espace compte il y'a un bouton pour chaque commande qui permet de rechercher un livreur et de suivre votre commande en temps réel.",
     "q5": "Puis-je retourner un article si je ne suis pas satisfait ?",
-    "a5": "Oui, vous pouvez retourner un article dans un délai de 7 jours après réception, sous réserve que l’article soit en parfait état. Contactez notre service client pour plus d’informations."
+    "a5": "Oui, vous pouvez retourner un article dans un délai de 7 jours après réception, sous réserve que l’article soit en parfait état. Contactez notre service client pour plus d’informations. Demander un retour directement depuis votre espace compte un numero est disponible sur chaque commande pour effectuer une demande de retour."
   },
     "delivery": {
     "title": "Politique de Livraison",
@@ -89,6 +91,7 @@
     "title": "Politique de Retour",
     "intro": "Chez Numa, nous voulons que vous soyez entièrement satisfait(e) de vos achats. Si pour une raison quelconque vous n’êtes pas satisfait(e) de votre commande, nous offrons une politique de retour simple et transparente.",
     "conditionsTitle": "Conditions de retour",
+
     "condition1": "Les retours sont acceptés dans un délai de 7 jours après la réception de votre commande.",
     "condition2": "Les articles doivent être dans leur état d’origine, non portés, non lavés et avec toutes les étiquettes attachées.",
     "condition3": "Les articles soldés ou personnalisés ne sont pas éligibles au retour.",
