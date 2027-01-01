@@ -75,11 +75,15 @@ export default function ScrollToTop() {
     const savedY =
       navigationType === "POP" ? Number(positions.current[newKey]) || 0 : 0;
 
-    if (savedY <= 0) {
-      restoring.current = false;
-      window.scrollTo(0, 0);
-      return;
-    }
+  if (savedY <= 0) {
+  restoring.current = false;
+  const toTop = () =>
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  toTop();
+  // Safari : on réapplique à l'image suivante.
+  const id = requestAnimationFrame(toTop);
+  return () => cancelAnimationFrame(id);
+}
 
     restoring.current = true;
 
