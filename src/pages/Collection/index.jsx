@@ -1,5 +1,3 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-
 import styled, { keyframes } from "styled-components";
 import { FiArrowUpRight } from "react-icons/fi";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
