@@ -1,6 +1,13 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import styled, { keyframes } from "styled-components";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useNavigationType } from "react-router-dom";
 import { FiChevronDown, FiArrowUpRight, FiPlay } from "react-icons/fi";
 import { LoaderWrapper, Loader } from "../Utils/Rotate";
 
@@ -578,6 +585,7 @@ const EmptyState = styled.div`
 
 export default function Nouveautes() {
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
 
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -593,6 +601,13 @@ export default function Nouveautes() {
 
   const videoRef = useRef(null);
   const carouselRefs = useRef({});
+
+  // Remonte en haut une fois la page affichée (sauf au retour arrière).
+  useLayoutEffect(() => {
+    if (!loading && navigationType !== "POP") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [loading, navigationType]);
 
   // ---------------------------------------------------
   // CHARGEMENT PRODUITS + VIDÉOS
@@ -848,9 +863,11 @@ export default function Nouveautes() {
 
   if (loading) {
     return (
-      <LoaderWrapper>
-        <Loader />
-      </LoaderWrapper>
+      <div data-scroll-ready="false" style={{ minHeight: "100vh" }}>
+        <LoaderWrapper>
+          <Loader />
+        </LoaderWrapper>
+      </div>
     );
   }
 
