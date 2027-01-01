@@ -80,7 +80,7 @@ const Page = styled.main`
   background: var(--paper);
   color: var(--ink);
   width: 100%;
-  overflow: hidden;
+  overflow-x: clip;
   transition:
     background 0.35s,
     color 0.35s;
@@ -921,14 +921,9 @@ export default function HomePremium() {
   const activeCollectionProduct =
     focusProducts[collectionIndex] || focusProducts[0];
   const collectionColor = getGarmentColor(activeCollectionProduct);
-  const promotionProduct =
-    products.find(
-      (p) =>
-        p?.promotion === true &&
-        p?.disponible === true &&
-        !isPreorder(p) &&
-        p.images?.[0]?.url,
-    ) || focusProducts[0];
+  const promotionProduct = products.find(
+    (p) => genreOf(p.badge) === "promo" && !isPreorder(p) && p.images?.[0]?.url,
+  );
 
   const videosByGenre = useMemo(() => {
     const result = { homme: [], femme: [] };
@@ -962,24 +957,27 @@ export default function HomePremium() {
 
   useEffect(() => {
     return universeProgress.on("change", (value) => {
-      setUniverse(value >= 0.1 ? "femme" : "homme");
+      setUniverse(value >= 0.5 ? "femme" : "homme");
     });
   }, [universeProgress]);
 
-  const selectUniverse = (value) => {
-    setUniverse(value);
+  // Précharge les deux images pour un changement sans attente.
+  useEffect(() => {
+    [menProducts[0], womenProducts[0]].forEach((product) => {
+      const url = media(product?.images?.[0]?.url);
+      if (url) new Image().src = url;
+    });
+  }, [menProducts, womenProducts]);
 
+  const selectUniverse = (value) => {
     const section = universeRef.current;
     if (!section) return;
 
     const top = window.scrollY + section.getBoundingClientRect().top;
-
-    // Position correspondant au changement d'univers
-    const target =
-      value === "homme" ? top + 2 : top + window.innerHeight * 0.15;
+    const distance = section.offsetHeight - window.innerHeight;
 
     window.scrollTo({
-      top: target,
+      top: top + distance * (value === "homme" ? 0.25 : 0.75),
       behavior: reduceMotion ? "auto" : "smooth",
     });
   };
@@ -1260,15 +1258,15 @@ export default function HomePremium() {
       </CollectionExperience>
 
       {/* PROMOTIONS : FOND SELON LE VÊTEMENT PROMOTIONNEL */}
-      <Campaign $color={getGarmentColor(promotionProduct)}>
-        <motion.div
-          className="visual"
-          initial={{ clipPath: "inset(0 100% 0 0)" }}
-          whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {promotionProduct?.images?.[0]?.url && (
+      {promotionProduct && (
+        <Campaign $color={getGarmentColor(promotionProduct)}>
+          <motion.div
+            className="visual"
+            initial={{ clipPath: "inset(0 100% 0 0)" }}
+            whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+          >
             <motion.img
               src={media(promotionProduct.images[0].url)}
               alt={promotionProduct.title || "Campagne NUMA"}
@@ -1278,17 +1276,19 @@ export default function HomePremium() {
               viewport={{ once: true }}
               transition={{ duration: 1.5 }}
             />
-          )}
-        </motion.div>
-        <Reveal className="copy" y={45}>
-          <small>03 — L'ESPRIT NUMA</small>
-          <h2>Nos promotions</h2>
-          <p>Découvrez nos offres et promotions sur une sélection de pièces.</p>
-          <Link to="/promo">
-            Explorer les promotions <ArrowRight size={17} />
-          </Link>
-        </Reveal>
-      </Campaign>
+          </motion.div>
+          <Reveal className="copy" y={45}>
+            <small>03 — L'ESPRIT NUMA</small>
+            <h2>Nos promotions</h2>
+            <p>
+              Découvrez nos offres et promotions sur une sélection de pièces.
+            </p>
+            <Link to="/promo">
+              Explorer les promotions <ArrowRight size={17} />
+            </Link>
+          </Reveal>
+        </Campaign>
+      )}
 
       {/* VIDÉOS */}
       <VideoSection>
