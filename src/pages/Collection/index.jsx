@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 
 import styled, { keyframes } from "styled-components";
 import { FiArrowUpRight } from "react-icons/fi";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 
 /* =====================================================
    CONFIGURATION
@@ -645,6 +646,7 @@ const Skeleton = styled.div`
 export default function Collection() {
   const navigate = useNavigate();
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -667,6 +669,13 @@ export default function Collection() {
   const heroRef = useRef(null);
   const videoRef = useRef(null);
   const carouselRefs = useRef({});
+
+ 
+useLayoutEffect(() => {
+  if (!loading && navigationType !== "POP") {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }
+}, [loading]); 
 
   /* =====================================================
      SYNCHRONISATION URL -> FILTRES
@@ -745,7 +754,7 @@ export default function Collection() {
           pathname: location.pathname,
           search: query ? `?${query}` : "",
         },
-        { replace: true },
+       { replace: true, state: { keepScroll: true } },
       );
     },
     [location.pathname, location.search, navigate],
@@ -1145,7 +1154,7 @@ export default function Collection() {
 
   if (loading) {
     return (
-      <Page>
+      <Page data-scroll-ready="false">
         <Container>
           <SkeletonGrid>
             {Array.from({ length: 8 }).map((_, index) => (
