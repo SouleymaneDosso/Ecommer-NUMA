@@ -5,6 +5,7 @@ import {
   useContext,
   useRef,
   Fragment,
+  useLayoutEffect,
 } from "react";
 
 import styled, { keyframes } from "styled-components";
@@ -20,7 +21,7 @@ import {
   FiCheck,
 } from "react-icons/fi";
 
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 import { ThemeContext } from "../../Utils/Context";
 import Boutonsfavoris from "../../components/Boutonsfavoris";
 
@@ -893,7 +894,7 @@ const saveHommeState = (key, state) => {
 export default function Homme() {
   const navigate = useNavigate();
   const location = useLocation();
-
+  const navigationType = useNavigationType();
   const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
 
@@ -937,6 +938,12 @@ export default function Homme() {
   const [videoError, setVideoError] = useState(false);
 
   const initialSearch = useRef(location.search);
+
+  useLayoutEffect(() => {
+    if (!loading && navigationType !== "POP") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [loading]);
 
   useEffect(() => {
     // Au premier montage, on conserve l'état restauré.
@@ -1123,6 +1130,7 @@ export default function Homme() {
     if (!showFilters) return;
 
     const scrollY = window.scrollY;
+    const pathname = window.location.pathname;
     const body = document.body;
     const html = document.documentElement;
 
@@ -1157,7 +1165,9 @@ export default function Homme() {
       Object.assign(body.style, previousBodyStyle);
       html.style.overflow = previousHtmlOverflow;
 
-      window.scrollTo(0, scrollY);
+      if (window.location.pathname === pathname) {
+        window.scrollTo(0, scrollY);
+      }
 
       window.removeEventListener("keydown", handleEscape);
     };

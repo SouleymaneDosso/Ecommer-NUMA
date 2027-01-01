@@ -5,6 +5,7 @@ import {
   useContext,
   useRef,
   Fragment,
+  useLayoutEffect,
 } from "react";
 
 import styled, { keyframes } from "styled-components";
@@ -20,7 +21,7 @@ import {
   FiCheck,
 } from "react-icons/fi";
 
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 import { ThemeContext } from "../../Utils/Context";
 import Boutonsfavoris from "../../components/Boutonsfavoris";
 
@@ -841,10 +842,18 @@ const saveFemmeState = (key, state) => {
 export default function Femme() {
   const navigate = useNavigate();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const listStateKey = getFemmeStorageKey(location.pathname, location.search);
 
   const savedListState = useRef(readFemmeState(listStateKey));
   const initialSearch = useRef(location.search);
+
+  // Remonte en haut une fois la page affichée (sauf au retour arrière).
+  useLayoutEffect(() => {
+    if (!loading && navigationType !== "POP") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [loading]);
 
   const { theme } = useContext(ThemeContext);
   const $isdark = theme === "light";
@@ -1101,6 +1110,7 @@ export default function Femme() {
     if (!showFilters) return;
 
     const scrollY = window.scrollY;
+    const pathname = window.location.pathname;
     const body = document.body;
     const html = document.documentElement;
 
@@ -1134,7 +1144,9 @@ export default function Femme() {
     return () => {
       Object.assign(body.style, previousBodyStyle);
       html.style.overflow = previousHtmlOverflow;
-      window.scrollTo(0, scrollY);
+      if (window.location.pathname === pathname) {
+        window.scrollTo(0, scrollY);
+      }
       window.removeEventListener("keydown", handleEscape);
     };
   }, [showFilters]);
