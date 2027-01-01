@@ -1,6 +1,3 @@
-
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { useParams } from "react-router-dom";
 import styled from "styled-components";
 
 import AddToCartBar from "../../components/AddToCartBar";
@@ -10,7 +7,13 @@ import Recommendations from "../../components/Recommendations";
 import { LoaderWrapper, Loader } from "../../Utils/Rotate";
 import ProductDescription from "../../components/ProductDescription";
 import ProductDetailsInfo from "../../components/ProductDetailsInfo";
-import { useState, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useCallback,
+} from "react";
 import { useParams, useNavigationType } from "react-router-dom";
 // ======================================================
 // CONFIGURATION
@@ -139,12 +142,12 @@ function getColorName(color) {
   if (typeof color === "object") {
     return String(
       color.name ??
-      color.nom ??
-      color.label ??
-      color.value ??
-      color.couleur ??
-      color.color ??
-      ""
+        color.nom ??
+        color.label ??
+        color.value ??
+        color.couleur ??
+        color.color ??
+        "",
     ).trim();
   }
 
@@ -169,7 +172,7 @@ function getColorCode(color) {
     possibleValues.find(
       (value) =>
         typeof value === "string" &&
-        /^(#([0-9a-f]{3,8})|rgb|hsl)/i.test(value.trim())
+        /^(#([0-9a-f]{3,8})|rgb|hsl)/i.test(value.trim()),
     ) || ""
   );
 }
@@ -196,7 +199,10 @@ function parseColor(color) {
     let raw = hex[1];
 
     if (raw.length === 3) {
-      raw = raw.split("").map((char) => char + char).join("");
+      raw = raw
+        .split("")
+        .map((char) => char + char)
+        .join("");
     }
 
     return [
@@ -208,7 +214,7 @@ function parseColor(color) {
 
   // RGB / RGBA
   const rgb = value.match(
-    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i
+    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i,
   );
 
   if (rgb) {
@@ -243,9 +249,8 @@ function getReadableTheme(background) {
         : Math.pow((channel + 0.055) / 1.055, 2.4);
     })
     .reduce(
-      (total, value, index) =>
-        total + value * [0.2126, 0.7152, 0.0722][index],
-      0
+      (total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index],
+      0,
     );
 
   const isDark = luminance < 0.32;
@@ -254,9 +259,7 @@ function getReadableTheme(background) {
     background,
     foreground: isDark ? "#ffffff" : "#202020",
     muted: isDark ? "rgba(255,255,255,.72)" : "#666666",
-    border: isDark
-      ? "rgba(255,255,255,.22)"
-      : "rgba(0,0,0,.13)",
+    border: isDark ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.13)",
   };
 }
 
@@ -297,10 +300,7 @@ function getAbsoluteUrl(url, base = API_URL || SEO_BASE_URL) {
 function getProductVideos(response, productId) {
   const videos = Array.isArray(response)
     ? response
-    : response?.videos ||
-      response?.data?.videos ||
-      response?.data ||
-      [];
+    : response?.videos || response?.data?.videos || response?.data || [];
 
   if (!Array.isArray(videos)) return [];
 
@@ -339,7 +339,7 @@ function getProductStock(product) {
         total +
         Object.values(sizes).reduce(
           (sum, quantity) => sum + Math.max(0, Number(quantity) || 0),
-          0
+          0,
         )
       );
     }, 0);
@@ -433,7 +433,7 @@ const ColorAtmosphere = styled.section`
   color: ${({ $foreground }) => $foreground};
 
   transition:
-    background-color 550ms cubic-bezier(.22, 1, .36, 1),
+    background-color 550ms cubic-bezier(0.22, 1, 0.36, 1),
     color 350ms ease;
 
   @media (max-width: 850px) {
@@ -481,7 +481,7 @@ const ProductName = styled.h1`
 const ProductPrice = styled.div`
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .4px;
+  letter-spacing: 0.4px;
 `;
 
 const IntroSection = styled.section`
@@ -551,7 +551,7 @@ const SectionTitle = styled.h2`
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(27px, 3vw, 38px);
   font-weight: 400;
-  letter-spacing: -.7px;
+  letter-spacing: -0.7px;
 `;
 
 // ======================================================
@@ -590,10 +590,10 @@ const ErrorMessage = styled.div`
     color: #ffffff;
     font-size: 11px;
     cursor: pointer;
-    transition: opacity .2s ease;
+    transition: opacity 0.2s ease;
 
     &:hover {
-      opacity: .8;
+      opacity: 0.8;
     }
   }
 `;
@@ -611,10 +611,10 @@ const AddedFeedback = styled.div`
   color: #ffffff;
 
   font-size: 12px;
-  letter-spacing: .3px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.13);
+  letter-spacing: 0.3px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.13);
 
-  animation: feedbackAppear .3s ease both;
+  animation: feedbackAppear 0.3s ease both;
 
   @keyframes feedbackAppear {
     from {
@@ -658,9 +658,7 @@ function updateMeta(selector, attribute, key, content) {
 function updateCanonical(url) {
   if (!url || typeof document === "undefined") return;
 
-  let canonical = document.head.querySelector(
-    'link[rel="canonical"]'
-  );
+  let canonical = document.head.querySelector('link[rel="canonical"]');
 
   if (!canonical) {
     canonical = document.createElement("link");
@@ -753,19 +751,18 @@ function useProductSEO(product) {
     if (!product?._id) return;
 
     const productUrl = `${SEO_BASE_URL}/produit/${encodeURIComponent(
-      product._id
+      product._id,
     )}`;
 
     const title = `${product.title || "Produit"} | NUMA`;
 
     const description = cleanDescription(
       product.description ||
-        `${product.title || "Cette pièce"} — Découvrez cette pièce NUMA et commandez en ligne en Côte d'Ivoire.`
+        `${product.title || "Cette pièce"} — Découvrez cette pièce NUMA et commandez en ligne en Côte d'Ivoire.`,
     );
 
     const mainImage =
-      product.images?.find((image) => image?.isMain) ||
-      product.images?.[0];
+      product.images?.find((image) => image?.isMain) || product.images?.[0];
 
     const imageUrl = getAbsoluteUrl(mainImage?.url, SEO_BASE_URL);
 
@@ -773,17 +770,42 @@ function useProductSEO(product) {
 
     updateMeta('meta[name="description"]', "name", "description", description);
     updateMeta('meta[property="og:type"]', "property", "og:type", "product");
-    updateMeta('meta[property="og:site_name"]', "property", "og:site_name", "NUMA");
+    updateMeta(
+      'meta[property="og:site_name"]',
+      "property",
+      "og:site_name",
+      "NUMA",
+    );
     updateMeta('meta[property="og:title"]', "property", "og:title", title);
-    updateMeta('meta[property="og:description"]', "property", "og:description", description);
+    updateMeta(
+      'meta[property="og:description"]',
+      "property",
+      "og:description",
+      description,
+    );
     updateMeta('meta[property="og:url"]', "property", "og:url", productUrl);
-    updateMeta('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
+    updateMeta(
+      'meta[name="twitter:card"]',
+      "name",
+      "twitter:card",
+      "summary_large_image",
+    );
     updateMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
-    updateMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
+    updateMeta(
+      'meta[name="twitter:description"]',
+      "name",
+      "twitter:description",
+      description,
+    );
 
     if (imageUrl) {
       updateMeta('meta[property="og:image"]', "property", "og:image", imageUrl);
-      updateMeta('meta[name="twitter:image"]', "name", "twitter:image", imageUrl);
+      updateMeta(
+        'meta[name="twitter:image"]',
+        "name",
+        "twitter:image",
+        imageUrl,
+      );
     }
 
     updateCanonical(productUrl);
@@ -791,7 +813,7 @@ function useProductSEO(product) {
     const structuredData = buildProductStructuredData(
       product,
       productUrl,
-      description
+      description,
     );
 
     let jsonLd = document.getElementById("numa-product-jsonld");
@@ -821,7 +843,7 @@ function useProductSEO(product) {
 
 export default function Produit() {
   const { id } = useParams();
-const navigationType = useNavigationType();
+  const navigationType = useNavigationType();
   const [produit, setProduit] = useState(null);
   const [videos, setVideos] = useState([]);
 
@@ -834,16 +856,16 @@ const navigationType = useNavigationType();
   const [retryCount, setRetryCount] = useState(0);
   const [addedFeedback, setAddedFeedback] = useState(false);
   // Remonte en haut une fois le produit affiché (sauf au retour arrière).
-useLayoutEffect(() => {
-  if (!loading && navigationType !== "POP") {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }
-}, [id, loading, navigationType]);
+  useLayoutEffect(() => {
+    if (!loading && navigationType !== "POP") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [id, loading, navigationType]);
 
   // Thème calculé directement à partir de la couleur sélectionnée.
   const colorTheme = useMemo(
     () => getColorTheme(selectedColor),
-    [selectedColor]
+    [selectedColor],
   );
 
   // SEO dynamique.
@@ -888,21 +910,18 @@ useLayoutEffect(() => {
             Accept: "application/json",
           },
           signal: controller.signal,
-        }
+        },
       );
 
       // Les vidéos sont facultatives : leur indisponibilité
       // ne doit pas empêcher l'affichage du produit.
-      const videosRequest = fetch(
-        `${API_URL}/api/videos/produits`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-          },
-          signal: controller.signal,
-        }
-      ).catch(() => null);
+      const videosRequest = fetch(`${API_URL}/api/videos/produits`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+        signal: controller.signal,
+      }).catch(() => null);
 
       try {
         const [productResponse, videosResponse] = await Promise.all([
@@ -912,11 +931,13 @@ useLayoutEffect(() => {
 
         if (!productResponse.ok) {
           if (productResponse.status === 404) {
-            throw new Error("Ce produit n'existe pas ou n'est plus disponible.");
+            throw new Error(
+              "Ce produit n'existe pas ou n'est plus disponible.",
+            );
           }
 
           throw new Error(
-            `Impossible de charger le produit (erreur ${productResponse.status}).`
+            `Impossible de charger le produit (erreur ${productResponse.status}).`,
           );
         }
 
@@ -975,9 +996,7 @@ useLayoutEffect(() => {
         setSelectedColor(normalizedProduct.couleurs[0] ?? null);
         setSelectedSize(normalizedProduct.tailles[0] ?? null);
 
-        setVideos(
-          getProductVideos(videosData, normalizedProduct._id)
-        );
+        setVideos(getProductVideos(videosData, normalizedProduct._id));
       } catch (fetchError) {
         if (!active || fetchError.name === "AbortError") return;
 
@@ -987,7 +1006,7 @@ useLayoutEffect(() => {
         setVideos([]);
         setError(
           fetchError.message ||
-            "Une erreur est survenue pendant le chargement du produit."
+            "Une erreur est survenue pendant le chargement du produit.",
         );
       } finally {
         if (active) {
@@ -1030,8 +1049,7 @@ useLayoutEffect(() => {
     if (!produit?.images?.length) return [];
 
     const mainImage =
-      produit.images.find((image) => image?.isMain) ||
-      produit.images[0];
+      produit.images.find((image) => image?.isMain) || produit.images[0];
 
     return [
       mainImage,
@@ -1043,30 +1061,25 @@ useLayoutEffect(() => {
     ? `${SEO_BASE_URL}/produit/${encodeURIComponent(produit._id)}`
     : "";
 
-  const badgeLabel =
-    produit?.badge ||
-    (produit?.isNew ? "Nouveau" : "");
+  const badgeLabel = produit?.badge || (produit?.isNew ? "Nouveau" : "");
 
   const formattedPrice = formatPrice(produit?.price);
 
-  const totalStock = useMemo(
-    () => getProductStock(produit),
-    [produit]
-  );
+  const totalStock = useMemo(() => getProductStock(produit), [produit]);
 
   // ======================================================
   // CHARGEMENT
   // ======================================================
 
   if (loading) {
-  return (
-    <div data-scroll-ready="false">
-      <LoaderWrapper>
-        <Loader />
-      </LoaderWrapper>
-    </div>
-  );
-}
+    return (
+      <div data-scroll-ready="false">
+        <LoaderWrapper>
+          <Loader />
+        </LoaderWrapper>
+      </div>
+    );
+  }
 
   // ======================================================
   // ERREUR
@@ -1126,21 +1139,15 @@ useLayoutEffect(() => {
               </ProductBadge>
             )}
 
-            <ProductName>
-              {produit.title || "Produit NUMA"}
-            </ProductName>
+            <ProductName>{produit.title || "Produit NUMA"}</ProductName>
 
-            <ProductPrice>
-              {formattedPrice} FCFA
-            </ProductPrice>
+            <ProductPrice>{formattedPrice} FCFA</ProductPrice>
           </ProductHeader>
 
           {/* DESCRIPTION */}
 
           <IntroSection $border={colorTheme.border}>
-            <Eyebrow $muted={colorTheme.muted}>
-              À propos de cette pièce
-            </Eyebrow>
+            <Eyebrow $muted={colorTheme.muted}>À propos de cette pièce</Eyebrow>
 
             <ProductDescription
               description={produit.description || ""}
@@ -1157,9 +1164,7 @@ useLayoutEffect(() => {
           {/* ACHAT */}
 
           <PurchaseSection $border={colorTheme.border}>
-            <Eyebrow $muted={colorTheme.muted}>
-              Votre sélection
-            </Eyebrow>
+            <Eyebrow $muted={colorTheme.muted}>Votre sélection</Eyebrow>
 
             <AddToCartBar
               produit={produit}
@@ -1176,13 +1181,9 @@ useLayoutEffect(() => {
           {/* DÉTAILS */}
 
           <DetailsSection>
-            <Eyebrow $muted={colorTheme.muted}>
-              Détails du produit
-            </Eyebrow>
+            <Eyebrow $muted={colorTheme.muted}>Détails du produit</Eyebrow>
 
-            <ProductDetailsInfo
-              details={produit.details}
-            />
+            <ProductDetailsInfo details={produit.details} />
           </DetailsSection>
         </ColorAtmosphere>
       </ProductLayout>
@@ -1191,13 +1192,9 @@ useLayoutEffect(() => {
 
       <AdditionalSections>
         <ContentSection>
-          <SectionEyebrow>
-            Votre expérience
-          </SectionEyebrow>
+          <SectionEyebrow>Votre expérience</SectionEyebrow>
 
-          <SectionTitle>
-            Les avis clients
-          </SectionTitle>
+          <SectionTitle>Les avis clients</SectionTitle>
 
           <Comments
             commentaires={produit.commentaires}
@@ -1207,17 +1204,11 @@ useLayoutEffect(() => {
         </ContentSection>
 
         <ContentSection>
-          <SectionEyebrow>
-            Notre sélection
-          </SectionEyebrow>
+          <SectionEyebrow>Notre sélection</SectionEyebrow>
 
-          <SectionTitle>
-            Vous pourriez aimer
-          </SectionTitle>
+          <SectionTitle>Vous pourriez aimer</SectionTitle>
 
-          <Recommendations
-            currentId={produit._id}
-          />
+          <Recommendations currentId={produit._id} />
         </ContentSection>
       </AdditionalSections>
 
