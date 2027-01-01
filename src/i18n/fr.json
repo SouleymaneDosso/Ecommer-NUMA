@@ -30,8 +30,7 @@
   "aboutParagraph2": "Numa a pour objectif de dynamiser la mode ivoirienne en y apportant des styles uniques créés par les meilleurs designers.",
   "aboutParagraph3": "Née à Abidjan le 17 décembre 2025, Numa se concentre sur le e-commerce pour faciliter l'achat à distance. Chaque article est accompagné de toutes les informations nécessaires pour permettre aux clients de faire leur choix en toute confiance. Nous privilégions une communication respectueuse et attentive et proposons une livraison express pour garantir une expérience rapide et agréable.",
   "ourPresence": "Notre présence en Afrique",
-  
-  *
+
   "numaInAbidjan": "Numa est basée à Abidjan, Côte d'Ivoire.",
   "numaAfrica": "Basée à Abidjan, Numa ambitionne de rayonner dans toute l'Afrique grâce à ses créations uniques et son e-commerce performant.",
   "termsTitle": "Conditions d’Utilisation",
@@ -47,7 +46,7 @@
   "termsSection5Title": "5. Limitation de responsabilité",
   "termsSection5Text": "Numa ne pourra être tenue responsable des dommages indirects, pertes de données ou retards liés à l’utilisation du site ou à la livraison des produits, dans les limites autorisées par la loi.",
   "termsConclusion": "En utilisant le site Numa, vous acceptez ces conditions et vous engagez à les respecter. Nous vous remercions pour votre confiance et votre fidélité.",
-   "contactTitle": "Contactez-nous",
+  "contactTitle": "Contactez-nous",
   "contactIntro": "Pour toute question, suggestion ou partenariat, contactez notre équipe. Nous répondrons dans les plus brefs délais.",
   "contactName": "Votre nom",
   "contactEmail": "Votre email",
@@ -72,7 +71,7 @@
     "q5": "Puis-je retourner un article si je ne suis pas satisfait ?",
     "a5": "Oui, vous pouvez retourner un article dans un délai de 7 jours après réception, sous réserve que l’article soit en parfait état. Contactez notre service client pour plus d’informations. Demander un retour directement depuis votre espace compte un numero est disponible sur chaque commande pour effectuer une demande de retour."
   },
-    "delivery": {
+  "delivery": {
     "title": "Politique de Livraison",
     "intro": "Chez Numa, nous nous engageons à vous offrir une expérience d’achat agréable et rapide. Nos services de livraison sont conçus pour garantir que vos articles arrivent en parfait état et dans les meilleurs délais.",
     "timeTitle": "Délais de livraison",
@@ -80,21 +79,21 @@
     "timeAfrica": "Livraison standard en Afrique : 3 à 7 jours ouvrables, selon le pays de destination.",
     "timeInternational": "Livraison internationale : 7 à 15 jours ouvrables, selon la zone géographique et le transporteur.",
     "feesTitle": "Frais de livraison",
-    "feesText": "Les frais de livraison sont calculés automatiquement lors de la validation de votre commande, en fonction de votre adresse et du mode de livraison choisi. Nous proposons des options adaptées à vos besoins : express ou standard.",
+    "feesText": "les frais de livraison sont communiqués par le livreur lors de la prise en charge de la commande. Ils varient selon la destination et le poids du colis. Nous nous efforçons de maintenir des tarifs compétitifs pour tous nos clients.",
     "trackingTitle": "Suivi de commande",
-    "trackingText": "Après la confirmation de votre commande, vous recevrez un numéro de suivi pour suivre votre livraison en temps réel. Vous serez informé(e) par email ou WhatsApp de chaque étape de l’acheminement de votre colis.",
+    "trackingText": "Après la confirmation de votre commande, vous recevrez un email contenant un lien de suivi. Vous pouvez également suivre votre commande directement depuis votre espace compte.",
     "packagingTitle": "Emballage et sécurité",
     "packagingText": "Tous nos articles sont soigneusement emballés pour garantir qu’ils arrivent en parfait état. Chaque colis Numa reflète notre attention aux détails et notre engagement envers la qualité.",
     "conclusion": "Nous nous engageons à rendre votre expérience d’achat avec Numa simple, rapide et sécurisée, du clic jusqu’à la réception de votre commande."
   },
-   "return": {
+  "return": {
     "title": "Politique de Retour",
     "intro": "Chez Numa, nous voulons que vous soyez entièrement satisfait(e) de vos achats. Si pour une raison quelconque vous n’êtes pas satisfait(e) de votre commande, nous offrons une politique de retour simple et transparente.",
     "conditionsTitle": "Conditions de retour",
 
     "condition1": "Les retours sont acceptés dans un délai de 7 jours après la réception de votre commande.",
     "condition2": "Les articles doivent être dans leur état d’origine, non portés, non lavés et avec toutes les étiquettes attachées.",
-    "condition3": "Les articles soldés ou personnalisés ne sont pas éligibles au retour.",
+    "condition3": "Les articles  personnalisés ne sont pas éligibles au retour.",
     "processTitle": "Processus de retour",
     "process1": "Contactez notre service client à",
     "or": "ou via WhatsApp au",
