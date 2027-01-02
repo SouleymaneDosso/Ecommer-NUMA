@@ -6,7 +6,10 @@ import {
   useMemo,
   useCallback,
   memo,
+  useContext,
 } from "react";
+
+import { ThemeContext} from "../Utils/Context";
 import styled from "styled-components";
 import { useNavigate, useNavigationType } from "react-router-dom";
 import { FiFilter, FiChevronDown, FiArrowUpRight } from "react-icons/fi";
@@ -19,7 +22,7 @@ import { LoaderWrapper, Loader } from "../Utils/Rotate";
 const PageWrapper = styled.main`
   width: 100%;
   min-height: 100vh;
-  background: #ffffff;
+   background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#fff")};
   padding: 0;
   margin: 0;
 `;
@@ -31,6 +34,7 @@ const PageContainer = styled.div`
   padding: 0;
 `;
 
+
 const Toolbar = styled.div`
   display: flex;
   justify-content: space-between;
@@ -38,8 +42,9 @@ const Toolbar = styled.div`
   gap: 1.5rem;
   padding: 1rem 1.5rem;
   margin: 0;
-  border-top: 1px solid #dddddd;
-  border-bottom: 1px solid #dddddd;
+  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#ddd")};
+  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#333" : "#ddd")};
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#fff")};
 
   @media (max-width: 700px) {
     align-items: stretch;
@@ -48,6 +53,7 @@ const Toolbar = styled.div`
     padding: 1rem 0.75rem;
   }
 `;
+
 
 const Sidebar = styled.div`
   display: flex;
@@ -66,7 +72,7 @@ const FilterLabel = styled.span`
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #666666;
+   color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#666666")};
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 1.3px;
@@ -89,7 +95,7 @@ const FilterButton = styled.button`
   padding: 0;
   border: none;
   background: transparent;
-  color: ${({ $active }) => ($active ? "#000000" : "#666666")};
+  color: ${({ $active, $isdark }) => ($active ? ($isdark ? "#ffffff" : "#000000") : ($isdark ? "#ffffff" : "#666666"))};
   font-size: 0.7rem;
   font-weight: ${({ $active }) => ($active ? 700 : 500)};
   cursor: pointer;
@@ -100,15 +106,18 @@ const Thumb = styled.span`
   width: 58px;
   height: 72px;
   padding: 2px;
-  border: 1px solid ${({ $active }) => ($active ? "#000000" : "#dddddd")};
-  background: #ffffff;
+border: 1px solid ${({ $active, $isdark }) =>
+  $active
+    ? ($isdark ? "#ffffff" : "#000000")
+    : ($isdark ? "#333333" : "#dddddd")};
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#ffffff")};
 
   img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background: #f5f5f5;
+    background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#ffffff")};
   }
 `;
 
@@ -121,12 +130,12 @@ const ToolbarRight = styled.div`
 `;
 
 const CountBadge = styled.span`
-  color: #666666;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#666666")};
   font-size: 0.78rem;
   white-space: nowrap;
 
   strong {
-    color: #000000;
+    color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#000000")};
   }
 `;
 
@@ -139,7 +148,7 @@ const SortSelect = styled.select`
   border: none;
   outline: none;
   background: transparent;
-  color: #000000;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#000000")};
   padding: 0.6rem 2rem 0.6rem 0.5rem;
   font-family: inherit;
   font-size: 0.78rem;
@@ -152,7 +161,7 @@ const SortIcon = styled(FiChevronDown)`
   right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  color: #666666;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#666666")};
   pointer-events: none;
 `;
 
@@ -211,7 +220,7 @@ const ImageArea = styled.div`
   width: 100%;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: #f5f5f5;
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#ffffff")};
   margin: 0;
   padding: 0;
 `;
@@ -258,19 +267,27 @@ const ProductDots = styled.div`
   gap: 6px;
   padding: 7px 10px;
   border-radius: 20px;
-  background: rgba(30, 29, 26, 0.45);
+  background: ${({ $isdark }) => ($isdark ? "rgba(30, 29, 26, 0.45)" : "rgba(255, 255, 255, 0.45)")};
   pointer-events: none;
 `;
+
 
 const ProductDot = styled.span`
   display: block;
   width: ${({ $active }) => ($active ? "17px" : "5px")};
   height: 5px;
   border-radius: 10px;
-  background: ${({ $active }) =>
-    $active ? "#fff" : "rgba(255,255,255,0.55)"};
+
+  background: ${({ $active, $isdark }) =>
+    $active
+      ? ($isdark ? "#ffffff" : "#000000")
+      : ($isdark
+          ? "rgba(255,255,255,0.45)"
+          : "rgba(0,0,0,0.35)")};
+
   transition: width 0.2s ease;
 `;
+
 
 const ProductInfo = styled.div`
   padding: 0.9rem 0.65rem 1rem;
@@ -281,7 +298,7 @@ const ProductInfo = styled.div`
 `;
 
 const ProductTitle = styled.h3`
-  color: #000000;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#000000")};
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1rem;
   font-weight: 400;
@@ -308,7 +325,7 @@ const PriceGroup = styled.div`
 `;
 
 const ProductPrice = styled.span`
-  color: #000000;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#000000")};
   font-size: 0.9rem;
   font-weight: 700;
 `;
@@ -327,8 +344,8 @@ const ProductArrow = styled.span`
   width: 27px;
   height: 27px;
   flex-shrink: 0;
-  border: 1px solid #dddddd;
-  color: #000000;
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#dddddd")};
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#000000")};
   border-radius: 50%;
   opacity: 0;
   transform: translateX(-4px);
@@ -347,13 +364,13 @@ const ProductArrow = styled.span`
 const EmptyState = styled.div`
   padding: 5rem 1.5rem;
   text-align: center;
-  border: 1px solid #dddddd;
-  background: #ffffff;
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#333333" : "#dddddd")};
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#ffffff")};
   margin: 1rem;
 `;
 
 const EmptyTitle = styled.h2`
-  color: #000000;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#000000")};
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.6rem;
   font-weight: 400;
@@ -361,7 +378,7 @@ const EmptyTitle = styled.h2`
 `;
 
 const EmptyText = styled.p`
-  color: #666666;
+  color: ${({ $isdark }) => ($isdark ? "#ffffff" : "#666666")};
   font-size: 0.88rem;
   margin: 0;
 `;
@@ -391,7 +408,7 @@ const getPriceData = (product) => {
 // une photo ne redessine plus toute la page.
 // ==============================
 
-const PromoCard = memo(function PromoCard({ product, index, onOpen }) {
+const PromoCard = memo(function PromoCard({ product, index, onOpen, isdark }) {
   const [imageIndex, setImageIndex] = useState(0);
   const frameRef = useRef(null);
 
@@ -412,7 +429,7 @@ const PromoCard = memo(function PromoCard({ product, index, onOpen }) {
   };
 
   return (
-    <ProductCard
+    <ProductCard 
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
       role="link"
       tabIndex={0}
@@ -425,7 +442,7 @@ const PromoCard = memo(function PromoCard({ product, index, onOpen }) {
         }
       }}
     >
-      <ImageArea>
+      <ImageArea >
         <ProductCarousel onScroll={handleScroll}>
           {images.map((img, idx) => (
             <ProductSlide key={img._id || img.url || idx}>
@@ -441,25 +458,25 @@ const PromoCard = memo(function PromoCard({ product, index, onOpen }) {
         </ProductCarousel>
 
         {images.length > 1 && (
-          <ProductDots>
+          <ProductDots $isdark={isdark}>
             {images.map((_, idx) => (
-              <ProductDot key={idx} $active={imageIndex === idx} />
+              <ProductDot key={idx} $active={imageIndex === idx} $isdark={isdark} />
             ))}
           </ProductDots>
         )}
       </ImageArea>
 
       <ProductInfo>
-        <ProductTitle>{product.title}</ProductTitle>
+        <ProductTitle $isdark={isdark}>{product.title}</ProductTitle>
 
         <ProductBottom>
-          <PriceGroup>
-            <ProductPrice>
+          <PriceGroup >
+            <ProductPrice $isdark={isdark}>
               {formatPrice(priceData.currentPrice)} FCFA
             </ProductPrice>
 
             {priceData.hasDiscount && (
-              <OldPrice>{formatPrice(priceData.previousPrice)} FCFA</OldPrice>
+              <OldPrice >{formatPrice(priceData.previousPrice)} FCFA</OldPrice>
             )}
           </PriceGroup>
 
@@ -479,6 +496,9 @@ const PromoCard = memo(function PromoCard({ product, index, onOpen }) {
 export default function PromoLuxury() {
   const navigate = useNavigate();
   const navigationType = useNavigationType();
+const themeContext = useContext(ThemeContext);
+const theme = themeContext?.theme;
+ const $isdark = theme === "light";
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -590,35 +610,35 @@ export default function PromoLuxury() {
     [navigate],
   );
 
-  if (loading) {
-    return (
-      <div data-scroll-ready="false" style={{ minHeight: "100vh" }}>
-        <LoaderWrapper>
-          <Loader />
-        </LoaderWrapper>
-      </div>
-    );
-  }
+if (loading) {
+  return (
+    <PageWrapper $isdark={$isdark} data-scroll-ready="false">
+      <LoaderWrapper>
+        <Loader />
+      </LoaderWrapper>
+    </PageWrapper>
+  );
+}
 
   return (
-    <PageWrapper>
-      <PageContainer>
-        <Toolbar>
+    <PageWrapper $isdark={$isdark} data-scroll-ready="true">
+      <PageContainer >
+        <Toolbar $isdark={$isdark}>
           <Sidebar>
-            <FilterLabel>
+            <FilterLabel $isdark={$isdark}>
               <FiFilter size={13} />
               Catégories
             </FilterLabel>
 
             {genres.map(({ name, image }) => (
-              <FilterButton
+              <FilterButton $isdark={$isdark}
                 key={name}
                 type="button"
                 $active={genreFilter === name}
                 aria-pressed={genreFilter === name}
                 onClick={() => setGenreFilter(name)}
               >
-                <Thumb $active={genreFilter === name}>
+                <Thumb $active={genreFilter === name} $isdark={$isdark}>
                   {image && <img src={image} alt="" decoding="async" />}
                 </Thumb>
                 {name}
@@ -627,13 +647,13 @@ export default function PromoLuxury() {
           </Sidebar>
 
           <ToolbarRight>
-            <CountBadge>
+            <CountBadge $isdark={$isdark}>
               <strong>{filteredProducts.length}</strong>{" "}
               {filteredProducts.length > 1 ? "articles" : "article"}
             </CountBadge>
 
             <SortWrapper>
-              <SortSelect
+              <SortSelect $isdark={$isdark}
                 aria-label="Trier les promotions"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -644,15 +664,17 @@ export default function PromoLuxury() {
                 <option value="title-asc">Nom A → Z</option>
                 <option value="title-desc">Nom Z → A</option>
               </SortSelect>
-              <SortIcon />
+              <SortIcon $isdark={$isdark} />
             </SortWrapper>
           </ToolbarRight>
         </Toolbar>
 
         {filteredProducts.length === 0 ? (
-          <EmptyState>
-            <EmptyTitle>Aucune promotion disponible</EmptyTitle>
-            <EmptyText>
+          <EmptyState $isdark={$isdark}>
+            <EmptyTitle $isdark={$isdark}>
+              Aucune promotion disponible
+            </EmptyTitle>
+            <EmptyText $isdark={$isdark}>
               Aucune offre ne correspond à cette catégorie pour le moment.
             </EmptyText>
           </EmptyState>
@@ -664,6 +686,7 @@ export default function PromoLuxury() {
                 product={product}
                 index={index}
                 onOpen={openProduct}
+                isdark={$isdark}
               />
             ))}
           </Grid>

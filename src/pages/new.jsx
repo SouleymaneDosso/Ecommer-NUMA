@@ -876,7 +876,7 @@ export default function Nouveautes() {
   // ---------------------------------------------------
 
   return (
-    <PageWrapper>
+    <PageWrapper data-scroll-ready="true">
       <Container>
         <Toolbar>
           <Filters>

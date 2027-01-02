@@ -1,8 +1,8 @@
 import styled, { keyframes } from "styled-components";
 import { FiArrowUpRight } from "react-icons/fi";
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useContext } from "react";
 import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
-
+import { ThemeContext} from "../../Utils/Context";
 /* =====================================================
    CONFIGURATION
 ===================================================== */
@@ -64,17 +64,21 @@ const shimmer = keyframes`
    PAGE
 ===================================================== */
 
+
 const Page = styled.main`
-  --bg: #fff;
-  --ink: #080808;
-  --muted: #777;
-  --line: #dedede;
+  --bg: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#ffffff")};
+  --ink: ${({ $isdark }) => ($isdark ? "#f5f5f5" : "#080808")};
+  --muted: ${({ $isdark }) => ($isdark ? "#999999" : "#777777")};
+  --line: ${({ $isdark }) => ($isdark ? "#292929" : "#dedede")};
+  --surface: ${({ $isdark }) => ($isdark ? "#141414" : "#ffffff")};
+  --hover: ${({ $isdark }) => ($isdark ? "#252525" : "#f2f2f2")};
 
   width: 100%;
   min-height: 100vh;
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
+  transition: background 0.3s ease, color 0.3s ease;
 
   * {
     box-sizing: border-box;
@@ -84,7 +88,14 @@ const Page = styled.main`
   video {
     max-width: 100%;
   }
+
+  input,
+  select,
+  button {
+    font-family: inherit;
+  }
 `;
+
 
 const Container = styled.div`
   width: 100%;
@@ -99,7 +110,7 @@ const Hero = styled.section`
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: #fff;
+  background: ${({ $isdark }) => ($isdark ? "#0a0a0a" : "#fff")};
 `;
 
 const HeroTrack = styled.div`
@@ -135,7 +146,7 @@ const HeroSignature = styled.div`
   left: 5%;
   bottom: 35px;
   z-index: 2;
-  color: #fff;
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#080808")};
   font-size: 9px;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -153,7 +164,7 @@ const HeroProgress = styled.div`
   width: 100%;
   height: 2px;
   overflow: hidden;
-  background: #dedede;
+  background: var(--line);
 `;
 
 const HeroProgressThumb = styled.div`
@@ -162,7 +173,7 @@ const HeroProgressThumb = styled.div`
   left: ${({ $progress }) => `${$progress}%`};
   width: 22%;
   height: 2px;
-  background: #080808;
+  background: var(--ink);
   transition: left 0.12s linear;
 `;
 
@@ -211,22 +222,29 @@ const Filters = styled.div`
   }
 `;
 
+
 const FilterSelect = styled.select`
   min-width: 130px;
   max-width: 190px;
   padding: 10px 28px 10px 10px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--line);
   border-radius: 0;
   outline: none;
-  background: #fff;
-  color: #080808;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 9px;
   letter-spacing: 0.7px;
   text-transform: uppercase;
   cursor: pointer;
+  color-scheme: ${({ $isdark }) => ($isdark ? "dark" : "light")};
 
   &:focus {
-    border-color: #080808;
+    border-color: var(--ink);
+  }
+
+  option {
+    background: var(--surface);
+    color: var(--ink);
   }
 
   @media (max-width: 600px) {
@@ -237,19 +255,26 @@ const FilterSelect = styled.select`
   }
 `;
 
+
+
 const SearchInput = styled.input`
   min-width: 150px;
   max-width: 210px;
   padding: 10px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--line);
   border-radius: 0;
   outline: none;
-  background: #fff;
-  color: #080808;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 16px;
+  color-scheme: ${({ $isdark }) => ($isdark ? "dark" : "light")};
+
+  &::placeholder {
+    color: var(--muted);
+  }
 
   &:focus {
-    border-color: #080808;
+    border-color: var(--ink);
   }
 
   @media (max-width: 600px) {
@@ -259,11 +284,13 @@ const SearchInput = styled.input`
   }
 `;
 
+
+
 const ResetButton = styled.button`
   padding: 10px 12px;
-  border: 1px solid #080808;
-  background: #080808;
-  color: #fff;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
   font-size: 8px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -271,14 +298,15 @@ const ResetButton = styled.button`
   transition: 0.2s;
 
   &:hover {
-    background: #fff;
-    color: #080808;
+    background: var(--bg);
+    color: var(--ink);
   }
 
   @media (max-width: 600px) {
     flex: 1;
   }
 `;
+
 
 const ResultCount = styled.div`
   padding: 0 3% 20px;
@@ -341,7 +369,7 @@ const ImageArea = styled.div`
   aspect-ratio: 3 / 4;
   min-height: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface); 
 `;
 
 const ProductCarousel = styled.div`
@@ -391,7 +419,8 @@ const Badge = styled.span`
   z-index: 3;
   top: 13px;
   left: 13px;
-  color: #080808;
+  color: var(--ink);
+background: var(--surface);
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -414,8 +443,8 @@ const ProductArrow = styled.div`
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #fff;
-  color: #000;
+  background: var(--surface);
+  color: var(--ink);
   opacity: 0;
   transform: translateY(6px);
   transition: 0.3s;
@@ -495,8 +524,9 @@ const ProductProgress = styled.div`
   height: 2px;
   flex-shrink: 0;
   overflow: hidden;
-  background: #dedede;
+  background: ${({ $isdark }) => ($isdark ? "#202020" : "#dedede")};
 `;
+
 
 const ProductProgressThumb = styled.div`
   position: absolute;
@@ -504,9 +534,10 @@ const ProductProgressThumb = styled.div`
   left: ${({ $progress }) => `${$progress}%`};
   width: 25%;
   height: 2px;
-  background: #080808;
+  background: var(--ink);
   transition: left 0.12s linear;
 `;
+
 
 /* =====================================================
    EDITORIAL IMAGE
@@ -516,7 +547,7 @@ const EditorialImage = styled.section`
   width: 100%;
   grid-column: 1 / -1;
   overflow: hidden;
-  background: #fff;
+ background: var(--bg);
   margin: 0;
 `;
 
@@ -536,7 +567,7 @@ const VideoSection = styled.section`
   grid-column: 1 / -1;
   position: relative;
   overflow: hidden;
-  background: #111;
+  background: var(--bg);
   margin: 0;
 `;
 
@@ -582,13 +613,13 @@ const VideoProgress = styled.div`
   width: 100%;
   height: 3px;
   overflow: hidden;
-  background: #dedede;
+  background: ${({ $isdark }) => ($isdark ? "#202020" : "#dedede")};
 `;
 
 const VideoProgressFill = styled.div`
   width: ${({ $progress }) => `${$progress}%`};
   height: 100%;
-  background: #080808;
+  background: ${({ $isdark }) => ($isdark ? "#fff" : "#080808")}; 
   transition: width 0.1s linear;
 `;
 
@@ -599,8 +630,8 @@ const VideoProgressFill = styled.div`
 const EmptyState = styled.div`
   padding: 110px 20px;
   text-align: center;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#202020" : "#dedede")};
+  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#202020" : "#dedede")};
 
   h2 {
     font-family: Georgia, serif;
@@ -630,12 +661,17 @@ const SkeletonGrid = styled.div`
   }
 `;
 
+
 const Skeleton = styled.div`
   aspect-ratio: 3 / 4;
-  background: linear-gradient(90deg, #eee, #fff, #eee);
+  background: ${({ $isdark }) =>
+    $isdark
+      ? "linear-gradient(90deg, #141414, #252525, #141414)"
+      : "linear-gradient(90deg, #eee, #fff, #eee)"};
   background-size: 500px 100%;
   animation: ${shimmer} 1.4s infinite linear;
 `;
+
 
 /* =====================================================
    MAIN COMPONENT
@@ -645,6 +681,9 @@ export default function Collection() {
   const navigate = useNavigate();
   const location = useLocation();
   const navigationType = useNavigationType();
+const themeContext = useContext(ThemeContext);
+const theme = themeContext?.theme;
+ const $isdark = theme === "light";
 
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -1152,11 +1191,11 @@ useLayoutEffect(() => {
 
   if (loading) {
     return (
-      <Page data-scroll-ready="false">
+      <Page $isdark={$isdark} data-scroll-ready="false">
         <Container>
           <SkeletonGrid>
             {Array.from({ length: 8 }).map((_, index) => (
-              <Skeleton key={index} />
+              <Skeleton key={index} $isdark={$isdark} />
             ))}
           </SkeletonGrid>
         </Container>
@@ -1169,12 +1208,12 @@ useLayoutEffect(() => {
   ===================================================== */
 
   return (
-    <Page>
+    <Page $isdark={$isdark} data-scroll-ready="true">
       <Container>
         {/* CAMPAIGN HERO */}
 
         {campaignImages.length > 0 && (
-          <Hero>
+          <Hero $isdark={$isdark}>
             <HeroTrack ref={heroRef} onScroll={handleHeroScroll}>
               {campaignImages.map((image, index) => (
                 <HeroSlide key={`${image.url}-${index}`}>
@@ -1206,7 +1245,7 @@ useLayoutEffect(() => {
         {/* FILTERS */}
 
         <Filters>
-          <FilterSelect
+          <FilterSelect $isdark={$isdark}
             aria-label="Filtrer par genre"
             value={genre}
             onChange={(event) => changeGenre(event.target.value)}
@@ -1216,7 +1255,7 @@ useLayoutEffect(() => {
             <option value="femme">Femme</option>
           </FilterSelect>
 
-          <FilterSelect
+          <FilterSelect $isdark={$isdark}
             aria-label="Filtrer par catégorie"
             value={category}
             onChange={(event) => changeCategory(event.target.value)}
@@ -1248,7 +1287,7 @@ useLayoutEffect(() => {
             <option value="desc">Prix décroissant</option>
           </FilterSelect>
 
-          <SearchInput
+          <SearchInput $isdark={$isdark}
             type="search"
             placeholder="Rechercher une pièce..."
             aria-label="Rechercher un produit"
@@ -1293,7 +1332,7 @@ useLayoutEffect(() => {
                   key={product._id}
                   onClick={() => navigate(`/produit/${product._id}`)}
                 >
-                  <ImageArea>
+                  <ImageArea $isdark={$isdark}>
                     {product.bestSeller === true && <Badge>Best seller</Badge>}
 
                     <ProductArrow className="product-arrow">
@@ -1335,8 +1374,8 @@ useLayoutEffect(() => {
                   </ProductInfo>
 
                   {product.images?.length > 1 && (
-                    <ProductProgress>
-                      <ProductProgressThumb
+                    <ProductProgress $isdark={$isdark}>
+                      <ProductProgressThumb 
                         $progress={productProgress[product._id] || 0}
                       />
                     </ProductProgress>
@@ -1350,7 +1389,7 @@ useLayoutEffect(() => {
             {/* VIDEO */}
 
             {activeVideo && !videoError && (
-              <VideoSection>
+              <VideoSection $isdark={$isdark}>
                 <CampaignVideo
                   ref={videoRef}
                   key={activeVideo._id || activeVideo.videoUrl}
@@ -1382,7 +1421,7 @@ useLayoutEffect(() => {
             )}
 
             {activeVideo && !videoError && (
-              <VideoProgress>
+              <VideoProgress $isdark={$isdark}>
                 <VideoProgressFill $progress={videoProgress} />
               </VideoProgress>
             )}

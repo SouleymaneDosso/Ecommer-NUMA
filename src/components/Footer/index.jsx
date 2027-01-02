@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
@@ -11,7 +11,7 @@ import {
 } from "react-icons/fi";
 import { FaTiktok } from "react-icons/fa6";
 import { useTranslation } from "react-i18next";
-
+import { ThemeContext} from "../../Utils/Context";
 const API = import.meta.env.VITE_API_URL;
 
 /* =========================================================
@@ -55,9 +55,9 @@ const spin = keyframes`
 
 const FooterWrapper = styled.footer`
   width: 100%;
-  background: #fff;
-  color: #000;
-  border-top: 1px solid #e5e5e5;
+   background: ${({ $isdark }) => ($isdark ? "#fff" : "#191919")}; 
+  color: ${({ $isdark }) => ($isdark ? "#202020" : "#fff")};
+  border-top:  1px solid ${({ $isdark }) => ($isdark ? "#e5e5e5" : "#202020")};
 `;
 
 const FooterIntro = styled.div`
@@ -79,7 +79,7 @@ const FooterIntro = styled.div`
 const IntroLabel = styled.span`
   display: block;
   margin-bottom: 9px;
-  color: #777;
+  color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 2.5px;
@@ -98,7 +98,7 @@ const IntroTitle = styled.h2`
 const IntroText = styled.p`
   max-width: 260px;
   margin: 0;
-  color: #777;
+  color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   font-size: 11px;
   line-height: 1.7;
 
@@ -118,8 +118,8 @@ const NewsletterSection = styled.section`
   grid-template-columns: 1fr minmax(280px, 0.85fr);
   align-items: center;
   gap: 35px;
-  border-top: 1px solid #e5e5e5;
-  border-bottom: 1px solid #e5e5e5;
+  border-top: 1px solid ${({ $isdark }) => ($isdark ? "#e5e5e5" : "#202020")};
+  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#e5e5e5" : "#202020")};
 
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
@@ -135,7 +135,7 @@ const NewsletterContent = styled.div`
 `;
 
 const Eyebrow = styled.span`
-  color: #777;
+  color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 2.5px;
@@ -154,7 +154,7 @@ const NewsletterTitle = styled.h3`
 const NewsletterSubtitle = styled.p`
   max-width: 420px;
   margin: 3px 0 0;
-  color: #777;
+  color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   font-size: 11px;
   line-height: 1.7;
 `;
@@ -163,7 +163,7 @@ const NewsletterForm = styled.form`
   display: flex;
   width: 100%;
   align-items: center;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#202020" : "#000")};
 
   &:focus-within {
     border-bottom-width: 2px;
@@ -184,15 +184,15 @@ const EmailInput = styled.input`
   border: none;
   outline: none;
   background: transparent;
-  color: #000;
+  color: ${({ $isdark }) => ($isdark ? "#202020" : "#000")};
   font-size: 16px;
 
   &::placeholder {
-    color: #999;
+    color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   }
 
   @media (max-width: 500px) {
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid ${({ $isdark }) => ($isdark ? "#202020" : "#000")};
   }
 `;
 
@@ -203,9 +203,9 @@ const SubmitButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border: 1px solid #000;
-  background: #000;
-  color: #fff;
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#202020" : "#000")};
+  background: ${({ $isdark }) => ($isdark ? "#202020" : "#000")}; 
+  color: ${({ $isdark }) => ($isdark ? "#fff" : "#fff")};
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -214,8 +214,8 @@ const SubmitButton = styled.button`
   transition: background 0.25s ease, color 0.25s ease;
 
   &:hover:not(:disabled) {
-    background: #fff;
-    color: #000;
+    background: ${({ $isdark }) => ($isdark ? "#fff" : "#ccc")};
+    color: ${({ $isdark }) => ($isdark ? "#000" : "#000")};
   }
 
   &:disabled {
@@ -231,8 +231,8 @@ const SubmitButton = styled.button`
 const Spinner = styled.div`
   width: 16px;
   height: 16px;
-  border: 2px solid #777;
-  border-top-color: #fff;
+  border: 2px solid ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
+  border-top-color: ${({ $isdark }) => ($isdark ? "#fff" : "#000")};
   border-radius: 50%;
   animation: ${spin} 0.7s linear infinite;
 `;
@@ -286,7 +286,7 @@ const Brand = styled.div`
 
 const BrandCaption = styled.span`
   margin-top: 5px;
-  color: #777;
+  color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -296,7 +296,7 @@ const BrandCaption = styled.span`
 const BrandText = styled.p`
   max-width: 290px;
   margin: 4px 0 0;
-  color: #777;
+  color: ${({ $isdark }) => ($isdark ? "#777" : "#ccc")};
   font-size: 11px;
   line-height: 1.8;
 `;
@@ -313,8 +313,8 @@ const IconWrapper = styled.a`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #ddd;
-  color: #000;
+  border: 1px solid ${({ $isdark }) => ($isdark ? "#202020" : "#ddd")};
+  color: ${({ $isdark }) => ($isdark ? "#000" : "#000")};
   font-size: 14px;
   transition: all 0.25s ease;
 
@@ -642,7 +642,9 @@ const CloseBtn = styled.button`
 
 export default function Footer() {
   const { t } = useTranslation();
-
+const themeContext = useContext(ThemeContext);
+const theme = themeContext?.theme;
+ const $isdark = theme === "dark";
   const [openIndex, setOpenIndex] = useState(null);
 
   const [email, setEmail] = useState("");
@@ -870,7 +872,7 @@ useEffect(() => {
 
   return (
     <>
-      <FooterWrapper>
+      <FooterWrapper $isdark={$isdark}>
         {/* INTRODUCTION */}
 
         <FooterIntro>
