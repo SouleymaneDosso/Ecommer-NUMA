@@ -354,6 +354,15 @@ function LivreurAdmin() {
   const [erreurMotif, setErreurMotif] = useState("");
 
   const navigate = useNavigate();
+  const pageRef = useRef(null);
+const doitRemonter = useRef(false);
+
+useEffect(() => {
+  if (!doitRemonter.current || !message) return;
+
+  doitRemonter.current = false;
+  pageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+}, [message]);
 
   const token = localStorage.getItem("tokenLivreur");
 
@@ -1123,18 +1132,11 @@ if (socket.connected) {
 
       const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        throw new Error(data.message || "Action impossible");
-      }
+            await chargerTout();
 
       setActionCourse(null);
-
-      await chargerTout();
-
-      setMessage(data.message);
-
-      // Le message s'affiche en haut de la page
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      doitRemonter.current = true;
+      setMessage(data.message || "Votre demande a été envoyée.");
     } catch (error) {
       console.error(error);
 
@@ -1250,7 +1252,7 @@ if (socket.connected) {
   // ======================================================
 
   return (
-    <Page>
+    <Page ref={pageRef}>
       {/* ==========================================
           HEADER
       ========================================== */}
